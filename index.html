@@ -73,7 +73,8 @@ h3{font-size:14px;margin:16px 0 6px;color:var(--muted);text-transform:uppercase;
 .w-word{font-size:28px;font-weight:700;letter-spacing:.01em}
 .w-pos{color:var(--muted)}
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.say{cursor:pointer;border-bottom:1px dotted var(--muted)}
+.say{cursor:pointer;border-radius:4px;-webkit-tap-highlight-color:transparent}
+.say:active{background:var(--surface2)}
 .say:hover{color:var(--accent)}
 .spk{border:none;background:var(--surface2);border-radius:999px;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0;color:var(--accent)}
 .spk svg{width:16px;height:16px}
@@ -83,6 +84,13 @@ ul.plain li{padding:6px 0}
 .ex:first-of-type{border-top:none}
 .tr{margin-top:6px}
 .reveal{border:none;background:none;color:var(--accent);padding:0;font-size:14px}
+.exrow{display:flex;align-items:flex-start;gap:10px}
+.extext{flex:1}
+.exref{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;padding:0}
+.exref svg{width:16px;height:16px}
+.exref:hover{color:var(--accent);border-color:var(--accent)}
+.exref:disabled{opacity:.4}
+.exspin{margin:8px}
 .exbtns{display:flex;gap:6px;margin-top:8px}
 .exbtns button{border:1px solid var(--line);background:none;border-radius:8px;padding:4px 10px;font-size:13px}
 .exbtns button:disabled{opacity:.5;cursor:default}
@@ -112,6 +120,26 @@ nav.tabs svg{width:24px;height:24px}
 label.set{display:block;margin:14px 0 6px;font-weight:600}
 .progress{font-size:14px;color:var(--muted);text-align:center;margin-top:8px}
 .cat-title{font-size:24px;font-weight:700;padding-left:17px}
+.hdr-r{display:flex;align-items:center;gap:8px}
+.netoff{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;background:var(--surface2);border:1px solid var(--line);color:var(--bad);display:flex;align-items:center;justify-content:center;z-index:20}
+.netoff svg{width:18px;height:18px}
+.hdr-l{display:flex;align-items:center;gap:10px}
+.iconbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);display:inline-flex;align-items:center;justify-content:center;padding:0}
+.iconbtn svg{width:20px;height:20px}
+.iconbtn.on{color:var(--accent);border-color:var(--accent)}
+.editbtn{margin-left:auto;width:36px;height:36px;color:var(--muted)}
+.editbtn svg{width:17px;height:17px}
+#searchq{margin-bottom:4px}
+.title-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.linkbtn{border:none;background:none;color:var(--accent);font-size:15px;padding:6px 0;display:block}
+.brow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.brow .full{flex:1}
+.bnum{width:20px;text-align:right;color:var(--muted);font-size:14px;flex:none}
+.bprog{font-size:13px;color:var(--muted);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.catp{color:var(--good);font-size:14px;font-weight:600;margin-left:6px}
+.bdel{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--muted);font-size:20px;line-height:1;padding:0}
+.tools .btn:last-child{grid-column:1 / -1}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:12px;padding:12px 16px;z-index:30;max-width:90%;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .full:disabled{opacity:.75}
 textarea.full{resize:vertical;line-height:1.4;display:block}
 .res{margin-top:12px;padding:14px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--good)}
@@ -189,6 +217,13 @@ header.top.static{position:static}
 .legend span{display:flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .legend b{color:var(--text)}
+.stt{width:100%;border-collapse:collapse}
+.stt th{font-size:16px;color:var(--text);font-weight:700;text-align:right;padding:0 14px 8px 0;white-space:nowrap}
+.stt th:last-child{text-align:left}
+.stt td{padding:9px 18px 9px 0;text-align:right;font-weight:700;font-size:19px;font-variant-numeric:tabular-nums;width:1%}
+.stt td:last-child{text-align:left;font-weight:600;font-size:17px;width:auto;display:flex;align-items:center;gap:10px}
+.stt i{width:26px;height:26px;border-radius:7px;display:inline-block;flex:none}
+.s-new2{background:var(--accent)} .s-rev{background:var(--good)} .s-full{background:var(--warn)} .s-skip{background:#c9c9cc}
 .pct{color:var(--good)}
 @media (prefers-reduced-motion: reduce){.rv,.dot.on i,.barv i,.stack i{animation:none}}
 </style>
@@ -333,6 +368,7 @@ const wordCount = d => Object.values(d.langs||{}).reduce((s,l)=>s+Object.keys(l.
 function schedulePush(){ if (!sbUser) return; clearTimeout(pushTimer); pushTimer = setTimeout(push, 1500); }
 async function push(){
   if (!sb || !sbUser) return;
+  if (!navigator.onLine){ SY.status = "Нет интернета — изменения сохранятся в облако, когда сеть появится."; return; }
   SY.busy = true; SY.err = "";
   const {data, error} = await sb.from("user_data").upsert({user_id:sbUser.id, data:cloudData(), updated_at:new Date().toISOString()}).select("updated_at").single();
   SY.busy = false;
@@ -342,6 +378,7 @@ async function push(){
 }
 async function pull(){
   if (!sb || !sbUser || SY.busy) return;
+  if (!navigator.onLine){ SY.status = "Нет интернета — изменения сохранятся в облако, когда сеть появится."; return; }
   SY.busy = true; SY.err = "";
   const {data, error} = await sb.from("user_data").select("data,updated_at").maybeSingle();
   SY.busy = false;
@@ -468,7 +505,7 @@ async function gemini(prompt, schema, fast=false){
   const all = [first, ...(S.settings.aiModels||[]).map(m=>m.id).filter(id=>id!==first)];
   // перегруженные недавно модели — в конец очереди на 15 минут
   const order = [...all.filter(id=>!(busy[id] > now)), ...all.filter(id=>busy[id] > now)].slice(0, 4);
-  let lastErr;
+  let lastErr, sawLimit = false;
   for (const model of order){
     const gen = {responseMimeType:"application/json", responseSchema:schema, temperature:0.7};
     if (!noThink.has(model)) gen.thinkingConfig = {thinkingLevel:"minimal"};
@@ -479,10 +516,18 @@ async function gemini(prompt, schema, fast=false){
     } catch(e){
       lastErr = e;
       if (e.status===400 && /thinking/i.test(e.raw) && gen.thinkingConfig){ noThink.add(model); order.splice(order.indexOf(model)+1, 0, model); continue; } // повторить ту же модель без этой настройки
-      if (e.status===429 || e.status===404 || e.status>=500 || e.status===0){ busy[model] = Date.now() + 15*60000; save(); continue; } // перегружена / нет доступа — следующая модель
+      if (e.status===404){ // модель больше недоступна — убираем её из списка насовсем
+        S.settings.aiModels = (S.settings.aiModels||[]).filter(m=>m.id!==model);
+        if (S.settings.aiModel===model) S.settings.aiModel = S.settings.aiModels.find(m=>!/lite/i.test(m.id))?.id || S.settings.aiModels[0]?.id;
+        if (S.settings.aiFast===model) S.settings.aiFast = S.settings.aiModels.find(m=>/lite/i.test(m.id))?.id || S.settings.aiModel;
+        save(); continue;
+      }
+      if (e.status===429) sawLimit = true;
+      if (e.status===429 || e.status>=500 || e.status===0){ busy[model] = Date.now() + (e.status===429 ? 2 : 15)*60000; save(); continue; } // перегружена — следующая модель
       throw e;
     }
   }
+  if (sawLimit){ const err = new Error("Достигнут лимит бесплатных запросов. Подождите минуту и попробуйте снова."); err.limit = true; throw err; }
   throw lastErr;
 }
 async function aiModels(){
@@ -498,7 +543,7 @@ const STR = {type:"STRING"}, BOOL = {type:"BOOLEAN"}, LVL = {type:"STRING", enum
 const ARR = items => ({type:"ARRAY", items});
 const OBJ = props => ({type:"OBJECT", properties:props, required:Object.keys(props)});
 const PAIR = OBJ({en:STR, ru:STR});
-const SCH_ANALYZE = OBJ({isEnglish:BOOL, headword:STR, correction:STR, alternatives:ARR(OBJ({headword:STR, note:STR})), senses:ARR(OBJ({ru:STR, level:LVL}))});
+const SCH_ANALYZE = OBJ({isEnglish:BOOL, kind:{type:"STRING", enum:["word","phrase","sentence"]}, items:ARR(OBJ({headword:STR, ru:STR, level:LVL})), headword:STR, correction:STR, alternatives:ARR(OBJ({headword:STR, note:STR})), senses:ARR(OBJ({ru:STR, level:LVL}))});
 const SCH_CARD = OBJ({pos:STR, patterns:ARR(PAIR), meaning:STR, level:LVL, freq:{type:"INTEGER"}, style:STR, irregular:OBJ({has:BOOL, label:STR, forms:STR, speak:BOOL}),
   collocations:ARR(PAIR), examples:ARR(PAIR), synonyms:ARR(STR), antonyms:ARR(STR), family:ARR(PAIR)});
 const SCH_EX = OBJ({en:STR, ru:STR, level:LVL});
@@ -511,7 +556,9 @@ ${exact ? "1. Use exactly this as the headword (the learner already chose it). c
 2. correction: a short explanation in Russian of what you changed, e.g. "прошедшее время от go", "множественное число от child", "исправлена опечатка". Empty string if nothing changed.
 3. alternatives: only if the typed form can also belong to a DIFFERENT dictionary word (e.g. "left" → "leave" (уходить) or the adjective "left" (левый)), list the other options: headword + short Russian note. Otherwise an empty array.`}
 4. senses: group the meanings of the headword. Similar or related meanings must be ONE group (e.g. "bad": плохой, нехороший, вредный, испорченный — one group). Make separate groups only for really different meanings that a learner must tell apart, which is common for phrasal verbs (e.g. "bring up": воспитывать / поднимать тему / стошнить; "bank": банк / берег реки). Each group: ru (main Russian translations, 1–5 words) and level (CEFR). If there is basically one meaning, return exactly one group. At most 5 groups, most common first.
-5. isEnglish: false if the input is not English at all.`;
+5. isEnglish: false if the input is not English at all.
+6. kind: "word" for a single word; "phrase" for a collocation, set phrase, idiom or phrasal verb (no full subject + verb clause), e.g. "take advantage of", "in a hurry", "give up"; "sentence" for a full sentence or clause with its own subject and verb, e.g. "My friend is the best", "I can't wait to see you".
+7. items: ONLY if kind = "sentence": the words and expressions from this sentence that are worth learning for an intermediate learner, in dictionary form, set phrases kept whole (e.g. "can't wait to do something"), skipping very basic words (I, my, is, the, a, be, have, go, good…). Each: headword, ru (short Russian translation in this sentence), level. At most 6, most useful first. If kind = "sentence", headword may be the most useful item. Otherwise items = empty array.`;
 }
 function promptCard(head, sense, avoid){
   return `${avoid ? `IMPORTANT: these collocations overlap the patterns, do not use them: ${avoid.join("; ")}.\n` : ""}Create ONE vocabulary flashcard for a Russian-speaking learner of English.
@@ -602,30 +649,30 @@ function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.rando
 let V = { tab:"learn", screen:null, menu:false };
 
 /* ---------- Отрисовка карточки ---------- */
-function renderCard(w){
+function renderCard(w, editable){
   const c = w.card;
   const list = (arr) => arr.map(x => `<li>${say(x[0])} <span class="muted">— ${esc(x[1])}</span></li>`).join("");
   const words = (arr) => arr.map(x => say(x)).join(", ");
   let h = `<div class="card">
-    <div class="w-head"><span class="w-word">${esc(c.word)}</span> ${spk(c.word)} <span class="w-pos">${esc(c.pos)}</span></div>
+    <div class="w-head"><span class="w-word">${esc(c.word)}</span> ${spk(c.word)} <span class="w-pos">${esc(c.pos)}</span>${editable ? `<button class="iconbtn editbtn" data-act="editcard" aria-label="Редактировать" title="Редактировать"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>` : ""}</div>
     ${(c.pat||[]).length ? `<div class="pat"><span class="small muted">Употребляется:</span>${c.pat.map(p=>`<div>${say(p[0])} <span class="muted">— ${esc(p[1])}</span></div>`).join("")}</div>` : ""}
     <p style="margin:10px 0 0">${esc(c.meaning)}</p>
     ${w.seenAs ? `<p class="small muted" style="margin:4px 0 0">Встретилось как: ${say(w.seenAs)}</p>` : ""}
+    ${w.seenIn ? `<p class="small muted" style="margin:4px 0 0">Встретилось в: <i>${say(w.seenIn)}</i></p>` : ""}
     <div class="meta"><span class="chip">Уровень: ${esc(c.level)}</span><span class="chip">Частотность: ${c.freq}/10</span><span class="chip">Стиль: ${esc(c.style)}</span></div>`;
   if (c.irr) h += `<div class="irr"><b>${esc(c.irr.label)}:</b> ${c.irr.say ? `<span class="say" data-say="${esc(c.irr.forms.replace(/—/g,","))}">${esc(c.irr.forms)}</span>` : esc(c.irr.forms)}</div>`;
   h += `<h3>Сочетания</h3><ul class="plain">${list(c.coll)}</ul>`;
   h += `<h3>Примеры (${esc(c.level)})</h3>`;
+  const REFRESH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
   c.ex.forEach((e,i) => {
     const busy = V.exBusy && V.exBusy.wid===w.id && V.exBusy.i===i, msg = V.exMsg && V.exMsg.wid===w.id && V.exMsg.i===i ? V.exMsg.msg : "";
-    const lv = e[2] && e[2]!==c.level ? ` <span class="chip">${esc(e[2])}</span>` : "";
-    h += `<div class="ex"><div>${say(e[0])}${lv}</div>
-      <div class="tr"><button class="reveal" data-reveal="${i}">Показать перевод</button><span class="muted" id="tr${i}" hidden>${esc(e[1])}</span></div>
-      ${busy ? `<div class="busy small"><span class="spin"></span>ИИ пишет новый пример…</div>`
-        : `<div class="exbtns">${[["replace","Заменить"],["easier","Проще"],["harder","Сложнее"]].map(([m,t])=>`<button data-exm="${m}" data-exi="${i}" data-exw="${w.id}" ${V.exBusy?"disabled":""}>${t}</button>`).join("")}</div>`}
+    h += `<div class="ex"><div class="exrow"><div class="extext">${say(e[0])}</div>
+      ${busy ? `<span class="spin exspin" title="ИИ пишет новый пример"></span>`
+        : `<button class="exref" data-exm="replace" data-exi="${i}" data-exw="${w.id}" aria-label="Другой пример" title="Другой пример" ${V.exBusy?"disabled":""}>${REFRESH}</button>`}</div>
       ${msg ? `<div class="small" style="color:var(--bad);margin-top:6px">${esc(msg)}</div>` : ""}</div>`;
   });
-  if (c.syn.length) h += `<p style="margin:14px 0 4px"><b>Синонимы:</b> ${words(c.syn)}</p>`;
-  if (c.ant.length) h += `<p style="margin:4px 0"><b>Антонимы:</b> ${words(c.ant)}</p>`;
+  if (c.syn.length) h += `<p style="margin:14px 0 4px"><span class="muted">Синонимы:</span> ${words(c.syn)}</p>`;
+  if (c.ant.length) h += `<p style="margin:4px 0"><span class="muted">Антонимы:</span> ${words(c.ant)}</p>`;
   h += `<h3>Семья слов</h3><ul class="plain">${list(c.fam)}</ul>`;
   h += `<p class="small muted" style="margin:10px 0 0">Категории: ${w.cats.map(id=>esc(catName(id))).join(", ")} · ${statusChip(w)}</p>`;
   return h + `</div>`;
@@ -647,7 +694,7 @@ function ring(val, max, cls, label){
   const r = 34, C = 2*Math.PI*r, p = max ? Math.min(1, val/max) : 0;
   return `<div class="ring"><div class="rwrap"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="${r}" class="rt"/>
     ${p>0 ? `<circle cx="40" cy="40" r="${r}" class="rv ${cls}" style="--len:${(p*C).toFixed(1)};--c:${C.toFixed(1)}" transform="rotate(-90 40 40)"/>` : ""}</svg>
-    <div class="rc"><b>${val}</b><span>${max ? "из "+max : "на сегодня нет"}</span></div></div><div class="rl">${label}</div></div>`;
+    <div class="rc"><b>${val}</b><span>из ${max}</span></div></div><div class="rl">${label}</div></div>`;
 }
 function stackBar(n, l, k){
   const t = n+l+k || 1;
@@ -657,6 +704,18 @@ function stackBar(n, l, k){
 function counts(list){
   const k = list.filter(isKnown).length, l = list.filter(w=>w.status==="learning" && !isKnown(w)).length;
   return [list.length-k-l, l, k];
+}
+// Таблица «Всего / 7 дней»: что сделано со словами
+function statsTable(sel){
+  const ws = words().filter(w=>inCat(w, sel||"all")), wk = Date.now() - 7*DAY, recent = t => (t||0) >= wk;
+  const learned = ws.filter(w=>w.status==="learning"), skipped = ws.filter(w=>w.status==="skipped");
+  const reviewed = ws.filter(w=>(w.revCount||0) > 0), full = learned.filter(w=>w.stage >= KNOWN_STAGE);
+  const rows = [
+    ["s-new2", "Выучено новых слов", learned.length, learned.filter(w=>recent(w.started)).length],
+    ["s-rev",  "Повторено", reviewed.length, reviewed.filter(w=>recent(w.lastRev)).length],
+    ["s-full", "Полностью выучено", full.length, full.filter(w=>recent(w.knownAt)).length]];
+  return `<table class="stt"><thead><tr><th>Всего</th><th>7 дней</th><th></th></tr></thead><tbody>
+    ${rows.map(([c,t,a,b])=>`<tr><td>${a}</td><td>${b}</td><td><i class="${c}"></i>${t}</td></tr>`).join("")}</tbody></table>`;
 }
 function viewProgress(sel){
   const g = LOG(), days = [];
@@ -672,12 +731,7 @@ function viewProgress(sel){
     <div class="dots">${days.map(d=>`<div class="dot ${d.n?"on":""} ${d.today?"today":""}"><i></i><span>${d.wd}</span></div>`).join("")}</div></div>
   <div class="card"><div class="st-top"><span class="small muted">Активность за неделю</span><b>${week}</b></div>
     <div class="chart">${days.map(d=>`<div class="col"><div class="barv"><i style="height:${d.n*100/max}%" class="${d.today?"today":""}"></i></div><span class="${d.today?"on":""}">${d.wd}</span></div>`).join("")}</div></div>
-  <div class="card"><div class="st-top"><span class="small muted">Все слова</span><b>${words().length}</b></div>${stackBar(n,l,k)}</div>`;
-  if (sel!=="all"){
-    const [cn,cl,ck] = counts(words().filter(w=>inCat(w,sel)));
-    const pct = cn+cl+ck ? Math.round(ck*100/(cn+cl+ck)) : 0;
-    h += `<div class="card"><div class="st-top"><b>${esc(catName(sel))}</b><b class="pct">${pct}%</b></div>${stackBar(cn,cl,ck)}</div>`;
-  }
+  <div class="card">${statsTable("all")}</div>`;
   return h;
 }
 function plural(n,a,b,c){ const m10=n%10, m100=n%100; return m10===1&&m100!==11?a : m10>=2&&m10<=4&&(m100<10||m100>=20)?b : c; }
@@ -700,9 +754,17 @@ function viewLearn(){
 }
 
 function viewDict(){
-  let h = header("Словарь",{flag:true});
-  h += `<div class="list">${L().cats.map(c=>{ const n=words().filter(w=>w.cats.includes(c.id)).length;
-      return `<button class="item" data-cat="${c.id}"><span>${esc(c.name)}</span><span class="muted small">${n} ›</span></button>`; }).join("") || `<div class="item muted">Категорий пока нет</div>`}</div>`;
+  let h = `<header class="top"><div class="hdr-l"><h1>Словарь</h1><button class="iconbtn ${V.search!=null?"on":""}" data-act="search" aria-label="Поиск"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div>${flagHtml()}</header>`;
+  if (V.search!=null){
+    const q = V.search.trim().toLowerCase();
+    h += `<input class="full" id="searchq" type="search" placeholder="Найти слово или перевод" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(V.search)}">`;
+    if (q){
+      const found = words().filter(w=>w.card.word.toLowerCase().includes(q) || (w.card.meaning||"").toLowerCase().includes(q)).sort((a,b)=>a.card.word.localeCompare(b.card.word));
+      return h + `<div class="list">${found.map(w=>`<button class="item" data-word="${w.id}"><span><b>${esc(w.card.word)}</b> <span class="muted small">— ${esc(w.card.meaning.split(";")[0])}</span></span>${statusChip(w)}</button>`).join("") || `<div class="item muted">Ничего не найдено</div>`}</div>`;
+    }
+  }
+  h += `<div class="list">${L().cats.map(c=>{ const n=words().filter(w=>w.cats.includes(c.id)).length; const k = words().filter(w=>w.cats.includes(c.id) && isKnown(w)).length, p = n ? Math.round(k*100/n) : 0;
+      return `<button class="item" data-cat="${c.id}"><span>${esc(c.name)} <span class="catp">${p}%</span></span><span class="muted small">${n} ›</span></button>`; }).join("") || `<div class="item muted">Категорий пока нет</div>`}</div>`;
   h += V.addCat
     ? `<div class="card"><input class="full" id="newcat" placeholder="Название категории, например книга" maxlength="60"><div class="row" style="margin-top:10px"><button class="btn sec" data-act="cancelcat">Отмена</button><button class="btn" data-act="savecat">Создать</button></div></div>`
     : `<button class="addbtn" data-act="addcat">+ Добавить категорию</button>`;
@@ -711,11 +773,29 @@ function viewDict(){
 
 function addForm(){
   const a = V.adding;
+  let h = addFormInner();
+  if (a?.queue){ // режим списка: прогресс сверху, «Пропустить» вместо «Отмена»
+    if (!a.busy) h = h.replace(/data-act="canceladd">Отмена</g, 'data-act="bskip">Пропустить<');
+    else h = h.replace(/data-act="canceladd"([^>]*)>Отмена</, 'data-act="canceladd"$1>Остановить<');
+    h = h.replace('<div class="card">', `<div class="card"><div class="bprog">Слово ${a.qi+1} из ${a.queue.length}: <b>${esc(a.queue[a.qi])}</b></div>`);
+  }
+  return h;
+}
+function addFormInner(){
+  const a = V.adding;
   if (!L().cats.length) return `<div class="card"><div class="notice" style="margin-top:0">Сначала создайте категорию: «+ Добавить категорию».</div><button class="btn sec" data-act="canceladd">Закрыть</button></div>`;
   const catSel = `<label class="set small" for="addcatsel" style="margin:12px 0 4px">В категорию</label>
     <select class="full" id="addcatsel">${L().cats.map(c=>`<option value="${c.id}" ${c.id===a.cat?"selected":""}>${esc(c.name)}</option>`).join("")}</select>`;
   if (a.busy) return `<div class="card"><div class="busy"><span class="spin"></span>${esc(a.busy)}</div><button class="btn sec" data-act="canceladd" style="margin-top:12px">Отмена</button></div>`;
   if (a.res){
+    if (a.sentence){
+      const r = a.res;
+      return `<div class="card"><div class="small muted">Это предложение. Что из него учить?</div>
+        <p style="margin:6px 0 4px;font-size:17px">${say(a.sentence)}</p>
+        ${r.items.map((it,i)=>{ const has = existingFor(it.headword).length;
+          return `<label class="mean ${has?"dis":""}"><input type="checkbox" data-pick="${i}" ${a.picked.has(i)?"checked":""} ${has?"disabled":""}><span><b>${esc(it.headword)}</b> <span class="muted">— ${esc(it.ru)}</span> <span class="muted small">${esc(it.level)}${has?" · уже есть":""}</span></span></label>`; }).join("")}
+        ${catSel}<div class="row rate" style="margin-top:12px"><button class="btn sec" data-act="canceladd">Отмена</button><button class="btn" data-act="makecards" ${a.picked.size?"":"disabled"}>Создать${a.picked.size>1?` (${a.picked.size})`:""}</button></div>${a.msg||""}</div>`;
+    }
     const r = a.res, ex = existingFor(r.headword), multi = (r.senses||[]).length > 1;
     const block = ex.find(w=>!w.card.sense) || (!multi && ex[0]), here = block && block.cats.includes(a.cat);
     let h = `<div class="card"><div class="w-head"><span class="w-word" style="font-size:24px">${esc(r.headword)}</span> ${spk(r.headword)}</div>`;
@@ -735,9 +815,16 @@ function addForm(){
 
     return h;
   }
+  if (a.bulkDone) return `<div class="card"><b>Готово</b>${a.bulkDone}<button class="btn" data-act="canceladd" style="margin-top:12px">Закрыть</button></div>`;
+  if (a.bulk){ const rows = a.bulkRows || (a.bulkRows = [""]);
+    return `<div class="card"><div class="small muted" style="margin-bottom:6px">Несколько слов — каждое в своём поле. Можно слово, фразу или предложение.</div>
+    ${rows.map((v,i)=>`<div class="brow"><span class="bnum">${i+1}</span><input class="full" data-brow="${i}" value="${esc(v)}" placeholder="${["advantage","wait for","bring up"][i]||"ещё слово"}" autocapitalize="off" autocomplete="off" spellcheck="false" enterkeyhint="next">${rows.length>1 ? `<button class="bdel" data-bdel="${i}" aria-label="Убрать">×</button>` : ""}</div>`).join("")}
+    <button class="linkbtn" data-act="browadd">+ Ещё слово</button>
+    ${catSel}<div class="row rate" style="margin-top:12px"><button class="btn sec" data-act="bulkoff">Одно слово</button><button class="btn" data-act="bulkgo">Создать карточки</button></div>${a.msg||""}</div>`; }
   return `<div class="card"><input class="full" id="newword" placeholder="Слово или словосочетание" value="${esc(a.text||"")}" autocapitalize="off" autocomplete="off" spellcheck="false">
     ${catSel}
-    <div class="row" style="margin-top:12px"><button class="btn sec" data-act="canceladd">Отмена</button><button class="btn" data-act="createword">Создать карточку</button></div>${a.msg||""}</div>`;
+    <div class="row" style="margin-top:12px"><button class="btn sec" data-act="canceladd">Отмена</button><button class="btn" data-act="createword">Создать карточку</button></div>
+    <button class="linkbtn" data-act="bulkon" style="margin-top:12px">Добавить сразу несколько слов</button>${a.msg||""}</div>`;
 }
 function existingFor(head){ const k = head.toLowerCase(); return words().filter(w=>w.card.word.toLowerCase()===k); }
 function defaultAddCat(){
@@ -748,7 +835,9 @@ function defaultAddCat(){
 
 function viewCategory(catId){
   const list = words().filter(w=>w.cats.includes(catId)).sort((a,b)=>a.card.word.localeCompare(b.card.word));
-  let h = header("",{back:true}) + `<h1 class="page-title">${esc(catName(catId))}</h1>`;
+  let h = header("",{back:true}) + (V.catRename===catId
+    ? `<div class="card"><input class="full" id="catname" value="${esc(catName(catId))}" maxlength="60"><div class="row rate" style="margin-top:10px"><button class="btn sec" data-act="catrencancel">Отмена</button><button class="btn" data-act="catrensave">Сохранить</button></div></div>`
+    : `<div class="title-row"><h1 class="page-title">${esc(catName(catId))}</h1><button class="linkbtn" data-act="catren">Переименовать</button></div>`);
   h += `<div class="list">${list.map(w=>`<button class="item" data-word="${w.id}"><span><b>${esc(w.card.word)}</b> <span class="muted small">— ${esc(w.card.meaning.split(";")[0])}</span></span>${statusChip(w)}</button>`).join("") || `<div class="item muted">В категории пока нет слов</div>`}</div>`;
   const only = list.filter(w=>w.cats.length===1).length, shared = list.length - only;
   h += V.catDelAsk===catId
@@ -759,6 +848,41 @@ function viewCategory(catId){
   return h;
 }
 
+// Ручное редактирование всех текстов карточки
+const pairLines = arr => (arr||[]).map(p => p[1] ? `${p[0]} — ${p[1]}` : p[0]).join("\n");
+const parsePairs = txt => txt.split("\n").map(s=>s.trim()).filter(Boolean).map(s=>{ const m = s.split(/\s+[—–-]\s+/); return [m[0].trim(), (m.slice(1).join(" — ")||"").trim()]; });
+function editForm(w){
+  const c = w.card, f = (id, label, val, rows) => `<label class="set small" for="${id}">${label}</label>` + (rows
+    ? `<textarea class="full" id="${id}" rows="${rows}" spellcheck="false">${esc(val||"")}</textarea>`
+    : `<input class="full" id="${id}" value="${esc(val||"")}" autocomplete="off" spellcheck="false">`);
+  return `<div class="card"><b>Редактирование карточки</b>
+    <p class="small muted" style="margin:4px 0 0">В списках — по одному в строке, английское и перевод через « — ».</p>
+    ${f("e-word","Слово",c.word)}${f("e-pos","Часть речи",c.pos)}
+    ${f("e-pat","Употребляется",pairLines(c.pat),2)}
+    ${f("e-meaning","Значение",c.meaning,3)}
+    ${f("e-irr","Неправильные формы",c.irr?c.irr.forms:"")}
+    ${f("e-coll","Сочетания",pairLines(c.coll),3)}
+    ${f("e-ex","Примеры",(c.ex||[]).map(e=>e[0]).join("\n"),4)}
+    ${f("e-syn","Синонимы (через запятую)",(c.syn||[]).join(", "))}
+    ${f("e-ant","Антонимы (через запятую)",(c.ant||[]).join(", "))}
+    ${f("e-fam","Семья слов",pairLines(c.fam),3)}
+    <label class="set small">Категории</label>${L().cats.map(ct=>`<label class="mean"><input type="checkbox" data-wcat="${ct.id}" ${w.cats.includes(ct.id)?"checked":""}><span>${esc(ct.name)}</span></label>`).join("")}
+    <div class="row rate" style="margin-top:14px"><button class="btn sec" data-act="editcancel">Отмена</button><button class="btn" data-act="editsave">Сохранить</button></div></div>`;
+}
+function saveEdit(id){
+  const w = L().words[id], c = w.card, v = k => (document.getElementById(k)?.value || "").trim();
+  if (!v("e-word")){ alertMsg("Слово не может быть пустым."); return; }
+  const cats = [...document.querySelectorAll("[data-wcat]")].filter(x=>x.checked).map(x=>x.dataset.wcat);
+  if (!cats.length){ alertMsg("Отметьте хотя бы одну категорию."); return; }
+  w.cats = cats;
+  c.word = v("e-word"); c.pos = v("e-pos"); c.meaning = v("e-meaning");
+  c.pat = parsePairs(v("e-pat")); c.coll = parsePairs(v("e-coll")); c.fam = parsePairs(v("e-fam"));
+  const old = c.ex || [];
+  c.ex = v("e-ex").split("\n").map(s=>s.trim()).filter(Boolean).map((s,i)=>[s, old[i]?.[0]===s ? old[i][1] : "", old[i]?.[2] || c.level]);
+  c.syn = v("e-syn").split(",").map(s=>s.trim()).filter(Boolean); c.ant = v("e-ant").split(",").map(s=>s.trim()).filter(Boolean);
+  const irr = v("e-irr"); c.irr = irr ? {label:c.irr?.label || "Особая форма", forms:irr, say:c.irr ? c.irr.say : true} : null;
+  save(); V.editCard = null; render();
+}
 function viewWord(id){
   const w = L().words[id];
   if (!w) return header("",{back:true}) + `<p class="muted hint">Слово не найдено.</p>`;
@@ -768,7 +892,8 @@ function viewWord(id){
         ${fromCat ? `<button class="btn sec" data-act="uncat">Убрать только из «${esc(catName(fromCat))}»</button>` : ""}
         <div class="row" style="margin-top:10px"><button class="btn sec" data-act="delcancel">Отмена</button><button class="btn danger" data-act="delword">Удалить</button></div></div>`
     : `<button class="btn sec" data-act="delask" style="color:var(--bad);margin-top:4px">Удалить слово</button>`;
-  return header("",{back:true}) + renderCard(w) + `<button class="btn" data-act="train" data-wid="${w.id}" style="margin-bottom:10px">Тренировка</button>` + del;
+  if (V.editCard===id) return header("",{back:true}) + editForm(w);
+  return header("",{back:true}) + renderCard(w, true) + `<button class="btn" data-act="train" data-wid="${w.id}" style="margin-bottom:10px">Тренировка</button>` + del;
 }
 
 // Карточка в занятии: сначала коротко, полностью — по кнопке «Развернуть»
@@ -832,6 +957,41 @@ function importBackup(file){
   };
   rd.readAsText(file);
 }
+
+/* ---------- Несколько слов сразу ---------- */
+function focusRow(i){ const f = document.querySelector(`[data-brow="${i}"]`); if (f){ f.focus(); f.setSelectionRange?.(f.value.length, f.value.length); } }
+async function bulkCreate(){
+  const a = V.adding; if (!a || a.busy) return;
+  const seen = new Set(), list = (a.bulkRows||[]).map(s=>s.trim()).filter(s=>s && !seen.has(s.toLowerCase()) && seen.add(s.toLowerCase())).slice(0, 50);
+  if (!list.length) return;
+  if (!aiReady()){ a.msg = `<div class="notice warn">Чтобы ИИ создавал карточки, добавьте ключ Gemini в «Настройках».</div>`; return render(); }
+  // каждое слово проходит те же шаги, что и одно: исправление, варианты, выбор значения, предложение
+  Object.assign(a, {bulk:false, queue:list, qi:0, made:[], skipped:[], failed:[], msg:""});
+  nextBulk();
+}
+// Следующее слово из списка (или итог, если слова кончились)
+function nextBulk(){
+  const a = V.adding; if (!a?.queue) return;
+  if (a.qi >= a.queue.length){
+    S.lastCat[S.lang] = a.cat; save();
+    a.busy = null; a.res = null; a.sentence = null;
+    a.bulkDone = `<p style="margin:8px 0 0">Создано карточек: <b>${a.made.length}</b>${a.made.length ? ` — ${esc(a.made.join(", "))}` : ""}.</p>`
+      + (a.skipped.length ? `<p class="small muted" style="margin:6px 0 0">Пропущено: ${esc(a.skipped.join(", "))}.</p>` : "")
+      + (a.failed.length ? `<p class="small" style="margin:6px 0 0;color:var(--bad)">Не получилось: ${esc(a.failed.join(", "))}. Попробуйте добавить их ещё раз.</p>` : "");
+    a.queue = null; return render();
+  }
+  a.text = a.queue[a.qi]; a.res = null; a.sentence = null; a.picked = null; a.pick = null; a.msg = "";
+  setTimeout(()=>analyze(a.text, false), a.qi ? 2500 : 0); // пауза между словами — чтобы не упираться в лимит бесплатных запросов
+}
+// Лимит бесплатных запросов: ждём и повторяем то же слово
+async function bulkWait(text){
+  const a = V.adding;
+  for (let s=40; s>0; s--){ if (V.adding!==a) return; a.busy = `Лимит бесплатных запросов ИИ — жду ${s} с и продолжу со слова «${text}»…`; render(); await new Promise(r=>setTimeout(r,1000)); }
+  if (V.adding===a) analyze(text, false);
+}
+// В режиме списка: записать результат по текущему слову и перейти к следующему
+function bulkStep(kind, what){ const a = V.adding; if (!a?.queue) return false; a.retries = 0; a[kind].push(...[].concat(what)); a.qi++; nextBulk(); return true; }
+function alertMsg(m){ V.exMsg = null; V.toast = m; render(); setTimeout(()=>{ V.toast = null; render(); }, 4000); }
 
 /* ---------- Тренировка: 3 этапа ---------- */
 const STAGES = ["Написание", "Словосочетания", "Своё предложение"];
@@ -996,6 +1156,8 @@ function render(){
   if (V.tab==="dict" && (!sc || sc.type==="cat")) h += V.adding
     ? `<div class="backdrop" data-act="canceladd"></div><div class="sheet">${addForm()}</div>`
     : `<button class="fab" data-act="addword">+ Слово</button>`;
+  if (!navigator.onLine) h += `<div class="netoff" title="Нет сети: изменения сохранятся в облако, когда появится интернет"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 5.2-2.8"/><path d="M19 12.9a10 10 0 0 0-2.4-1.7"/><path d="M2 8.8a15 15 0 0 1 4.2-2.7"/><path d="M22 8.8a15 15 0 0 0-11.3-3.8"/><circle cx="12" cy="20" r="1"/></svg></div>`;
+  if (V.toast) h += `<div class="toast">${esc(V.toast)}</div>`;
   document.getElementById("app").innerHTML = h;
   renderTabs();
   const f = document.getElementById("newword") || document.getElementById("newcat");
@@ -1003,7 +1165,7 @@ function render(){
 }
 
 /* ---------- Действия ---------- */
-function go(screen){ V.screen = screen; V.delAsk = null; V.catDelAsk = null; V.menu=false; window.scrollTo(0,0); render(); }
+function go(screen){ V.screen = screen; V.delAsk = null; V.catDelAsk = null; V.editCard = null; V.editCats = null; V.catRename = null; V.menu=false; window.scrollTo(0,0); render(); }
 function back(){
   const sc = V.screen;
   if (sc?.type==="word" && sc.from) return go(sc.from);
@@ -1035,6 +1197,8 @@ function rate(r){
     if (!s.again) s.again = {};
     if (!s.again[w.id]){ s.again[w.id]=1; s.queue.push(w.id); } // вернётся в конце этого занятия
   }
+  w.revCount = (w.revCount||0) + 1; w.lastRev = Date.now();
+  if (w.stage >= KNOWN_STAGE && !w.knownAt) w.knownAt = Date.now(); // дошло до 30 дней — «полностью выучено»
   logDay().reviews++; s.count++;
   save();
   nextInSession();
@@ -1055,7 +1219,14 @@ async function analyze(text, exact){
     const r = await gemini(promptAnalyze(text, exact), SCH_ANALYZE, true);
     if (V.adding!==a) return;
     a.busy = null;
-    if (r.isEnglish===false || !r.headword?.trim()){ a.msg = `<div class="notice warn">Это не похоже на английское слово. Проверьте написание.</div>`; return render(); }
+    if (r.kind==="sentence" && !exact){
+      r.items = (r.items||[]).filter(x=>x && x.headword).slice(0,6);
+      if (!r.items.length){ if (bulkStep("failed", text)) return; a.msg = `<div class="notice warn">В этом предложении ИИ не нашёл слов для изучения. Введите слово или выражение.</div>`; return render(); }
+      a.res = r; a.sentence = text;
+      a.picked = new Set(r.items.map((x,i)=>i).filter(i=>!existingFor(r.items[i].headword).length).slice(0,1));
+      return render();
+    }
+    if (r.isEnglish===false || !r.headword?.trim()){ if (bulkStep("failed", text)) return; a.msg = `<div class="notice warn">Это не похоже на английское слово. Проверьте написание.</div>`; return render(); }
     r.headword = r.headword.trim();
     if (exact) r.correction = a.text.toLowerCase()!==r.headword.toLowerCase() ? (r.correction || "") : "";
     r.senses = (r.senses||[]).filter(s=>s && s.ru).slice(0,5);
@@ -1064,10 +1235,37 @@ async function analyze(text, exact){
     if (r.senses.length > 1){ const i = r.senses.findIndex(s=>!ex.some(w=>(w.card.sense||"").toLowerCase()===s.ru.toLowerCase())); a.pick = i>=0 ? i : null; }
     if (r.senses.length <= 1 && !(r.alternatives||[]).length && !ex.length) return makeCards(); // спрашивать нечего — сразу создаём
     render();
-  } catch(e){ if (V.adding!==a) return; a.busy = null; a.msg = `<div class="notice warn">${esc(e.message)}</div>`; render(); }
+  } catch(e){ if (V.adding!==a) return; a.busy = null; if (a.queue){ if (e.limit && (a.retries = (a.retries||0) + 1) <= 3){ return bulkWait(text); } a.retries = 0; return bulkStep("failed", text); } a.msg = `<div class="notice warn">${esc(e.message)}</div>`; render(); }
+}
+// Предложение: по карточке на каждое выбранное слово, предложение сохраняется как «Встретилось в»
+async function makeSentenceCards(){
+  const a = V.adding, r = a.res, todo = [...(a.picked||[])].sort((x,y)=>x-y), ids = [];
+  if (!todo.length) return;
+  try {
+    for (let n=0; n<todo.length; n++){
+      const it = r.items[todo[n]];
+      a.busy = todo.length>1 ? `ИИ создаёт карточку ${n+1} из ${todo.length}…` : "ИИ создаёт карточку…"; render();
+      const card = await aiCard(it.headword, null);
+      if (V.adding!==a) return;
+      if (!card.coll.length || !card.ex.length || !card.meaning) throw new Error("ИИ вернул неполную карточку. Попробуйте ещё раз.");
+      const id = uid();
+      L().words[id] = { id, key:null, card, cats:[a.cat], status:"new", stage:0, due:0, note:"", added:Date.now()+n, started:0, seenAs:"", seenIn:a.sentence };
+      ids.push(id); a.picked.delete(todo[n]); save();
+    }
+  } catch(e){
+    if (V.adding!==a) return;
+    if (a.queue){ a.busy = null; if (ids.length) a.made.push(...ids.map(id=>L().words[id].card.word)); if (e.limit && !ids.length && (a.retries = (a.retries||0) + 1) <= 3) return bulkWait(a.text); return bulkStep("failed", a.text); }
+    a.busy = null; a.msg = `<div class="notice warn">${esc(e.message)}${ids.length ? ` Уже создано карточек: ${ids.length}.` : ""}</div>`; return render();
+  }
+  if (a.queue){ a.busy = null; return bulkStep("made", ids.map(id=>L().words[id].card.word)); }
+  S.lastCat[S.lang] = a.cat; save();
+  const from = V.screen; V.adding = null;
+  if (ids.length>1) return go({type:"cat", id:a.cat});
+  go({type:"word", id:ids[0], from});
 }
 async function makeCards(){
   const a = V.adding, r = a?.res; if (!r || a.busy) return;
+  if (a.sentence) return makeSentenceCards();
   a.busy = "ИИ создаёт карточку…"; a.msg = ""; render();
   let card;
   try {
@@ -1075,10 +1273,11 @@ async function makeCards(){
     card = await aiCard(r.headword, sense);
     if (V.adding!==a) return;
     if (!card.coll.length || !card.ex.length || !card.meaning) throw new Error("ИИ вернул неполную карточку. Попробуйте ещё раз.");
-  } catch(e){ if (V.adding!==a) return; a.busy = null; a.msg = `<div class="notice warn">${esc(e.message)}</div>`; return render(); }
+  } catch(e){ if (V.adding!==a) return; a.busy = null; if (a.queue){ if (e.limit && (a.retries = (a.retries||0) + 1) <= 3) return bulkWait(a.text); return bulkStep("failed", a.text); } a.msg = `<div class="notice warn">${esc(e.message)}</div>`; return render(); }
   const id = uid();
   L().words[id] = { id, key:null, card, cats:[a.cat], status:"new", stage:0, due:0, note:"", added:Date.now(), started:0,
     seenAs: a.text.toLowerCase()!==r.headword.toLowerCase() ? a.text : "" };
+  if (a.queue){ a.busy = null; return bulkStep("made", card.word); }
   S.lastCat[S.lang] = a.cat; save();
   const from = V.screen; V.adding = null;
   go({type:"word", id, from});
@@ -1116,7 +1315,7 @@ async function checkKey(){
 }
 
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-say],[data-act],[data-tab],[data-lang],[data-cat],[data-word],[data-rate],[data-reveal],[data-addhere],[data-alt],[data-exm]");
+  const t = e.target.closest("[data-say],[data-act],[data-tab],[data-lang],[data-cat],[data-word],[data-rate],[data-reveal],[data-addhere],[data-alt],[data-exm],[data-bdel]");
   if (!t){ if (V.menu){ V.menu=false; render(); } return; }
   if (t.dataset.say !== undefined && !t.dataset.act){ speak(t.dataset.say); return; }
   if (t.dataset.tab){ V.tab=t.dataset.tab; V.screen=null; V.adding=null; V.addCat=false; V.menu=false; window.scrollTo(0,0); return render(); }
@@ -1125,9 +1324,10 @@ document.addEventListener("click", e => {
   if (t.dataset.word) return go({type:"word", id:t.dataset.word, from:V.screen});
   if (t.dataset.rate) return rate(+t.dataset.rate);
   if (t.dataset.reveal !== undefined){ const el=document.getElementById("tr"+t.dataset.reveal); el.hidden=false; t.remove(); return; }
-  if (t.dataset.addhere){ const w=L().words[t.dataset.addhere]; const c=V.adding.cat; if(!w.cats.includes(c)) w.cats.push(c); S.lastCat[S.lang]=c; save(); V.adding=null; return go({type:"word", id:w.id, from:V.screen}); }
+  if (t.dataset.addhere){ const w=L().words[t.dataset.addhere]; const c=V.adding.cat; if(!w.cats.includes(c)) w.cats.push(c); S.lastCat[S.lang]=c; save(); if (bulkStep("made", w.card.word + " (добавлено и сюда)")) return; V.adding=null; return go({type:"word", id:w.id, from:V.screen}); }
   if (t.dataset.alt !== undefined && V.adding?.res){ const x = V.adding.res.alternatives[+t.dataset.alt]; if (x) analyze(x.headword, true); return; }
   if (t.dataset.exm) return rewriteExample(t.dataset.exw, +t.dataset.exi, t.dataset.exm);
+  if (t.dataset.bdel !== undefined && V.adding?.bulkRows){ V.adding.bulkRows.splice(+t.dataset.bdel, 1); if (!V.adding.bulkRows.length) V.adding.bulkRows.push(""); return render(); }
   const a = t.dataset.act;
   if (a==="back") return back();
   if (a==="delask"){ V.delAsk = V.screen.id; render(); window.scrollTo(0, document.body.scrollHeight); return; }
@@ -1156,6 +1356,18 @@ document.addEventListener("click", e => {
     if (a==="learnword"){ w.status="learning"; w.stage=0; w.due=dayStart()+DAY; s.count++; } else w.status="skipped";
     save(); return nextInSession();
   }
+  if (a==="search"){ V.search = V.search==null ? "" : null; render(); document.getElementById("searchq")?.focus(); return; }
+  if (a==="catren"){ V.catRename = V.screen.id; render(); document.getElementById("catname")?.focus(); return; }
+  if (a==="catrencancel"){ V.catRename = null; return render(); }
+  if (a==="catrensave"){ const nm = document.getElementById("catname").value.trim(); if (!nm) return; const c = L().cats.find(c=>c.id===V.screen.id); if (c){ c.name = nm; save(); } V.catRename = null; return render(); }
+  if (a==="editcard"){ V.editCard = V.screen.id; V.editCats = null; render(); window.scrollTo(0,0); return; }
+  if (a==="editcancel"){ V.editCard = null; return render(); }
+  if (a==="editsave") return saveEdit(V.screen.id);
+  if (a==="bulkon"){ V.adding.bulk = true; V.adding.msg = ""; V.adding.bulkRows = V.adding.bulkRows || [V.adding.text||""]; render(); focusRow(V.adding.bulkRows.length-1); return; }
+  if (a==="browadd"){ V.adding.bulkRows.push(""); render(); focusRow(V.adding.bulkRows.length-1); return; }
+  if (a==="bulkoff"){ V.adding.bulk = false; V.adding.msg = ""; return render(); }
+  if (a==="bulkgo") return bulkCreate();
+  if (a==="bskip"){ const ad = V.adding; return bulkStep("skipped", ad.text); }
   if (a==="addcat"){ V.addCat=true; return render(); }
   if (a==="cancelcat"){ V.addCat=false; return render(); }
   if (a==="savecat"){ const n=document.getElementById("newcat").value.trim(); if(!n) return; const c={id:uid(),name:n}; L().cats.push(c); S.lastCat[S.lang]=c.id; save(); V.addCat=false; return render(); }
@@ -1175,17 +1387,32 @@ document.addEventListener("click", e => {
   if (a==="import"){ document.getElementById("importfile").click(); return; }
   if (a==="reset"){ if (confirm("Удалить все слова, категории и прогресс на этом устройстве?")){ const k=S.settings; S=freshState(); Object.assign(S.settings,{aiKey:k.aiKey, aiModel:k.aiModel, aiFast:k.aiFast, aiModels:k.aiModels}); save(); V={tab:"learn",screen:null}; render(); } return; }
 });
+document.addEventListener("paste", e => {
+  const t = e.target; if (t.dataset?.brow === undefined || !V.adding?.bulkRows) return;
+  const lines = (e.clipboardData?.getData("text")||"").split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  if (lines.length < 2) return;
+  e.preventDefault(); const i = +t.dataset.brow; // вставили список — каждая строка в своё поле
+  V.adding.bulkRows.splice(i, 1, ...(t.value.trim() ? [t.value, ...lines] : lines)); render(); focusRow(i + lines.length - (t.value.trim()?0:1));
+});
 document.addEventListener("keydown", e => {
   if (e.key!=="Enter") return;
   if (e.target.id==="newword"){ e.preventDefault(); createWord(); }
+  if (e.target.dataset?.brow !== undefined && V.adding?.bulkRows){ e.preventDefault(); const i = +e.target.dataset.brow; V.adding.bulkRows[i] = e.target.value; if (i === V.adding.bulkRows.length-1){ if (!e.target.value.trim()) return; V.adding.bulkRows.push(""); render(); } focusRow(i+1); }
   if (e.target.id==="a-pass"){ e.preventDefault(); doAuth("in"); }
   if (e.target.id==="tin" && !e.shiftKey){ e.preventDefault(); trainCheck(); }
+  if (e.target.id==="catname"){ e.preventDefault(); document.querySelector('[data-act="catrensave"]').click(); }
   if (e.target.id==="newcat"){ e.preventDefault(); document.querySelector('[data-act="savecat"]').click(); }
 });
 document.addEventListener("input", e => {
   const t = e.target;
   if (t.dataset.note){ L().words[t.dataset.note].note = t.value; save(); }
   if (t.id==="newword" && V.adding){ V.adding.text = t.value; }
+  if (t.dataset.brow !== undefined && V.adding?.bulkRows){
+    const i = +t.dataset.brow, lines = t.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+    if (lines.length > 1){ V.adding.bulkRows.splice(i, 1, ...lines); render(); focusRow(i + lines.length - 1); } // вставили список — раскладываем по полям
+    else V.adding.bulkRows[i] = t.value;
+  }
+  if (t.id==="searchq"){ V.search = t.value; const pos = t.selectionStart; render(); const f = document.getElementById("searchq"); if (f){ f.focus(); f.setSelectionRange(pos, pos); } }
   if (t.id==="tin" && V.screen?.type==="train"){ V.screen.text = t.value; }
   if (t.id==="s-key"){ S.settings.aiKey=t.value.trim(); V.keyMsg=null; save(); }
   if (t.id==="s-rate"){ S.settings.rate=+t.value; document.getElementById("ratev").textContent=t.value; save(); }
@@ -1199,7 +1426,7 @@ document.addEventListener("change", e => {
   if (t.id==="importfile" && t.files?.[0]){ importBackup(t.files[0]); t.value = ""; }
   if (t.id==="s-auto"){ S.settings.autoSpeak=t.checked; save(); }
   if (t.id==="s-front"){ S.settings.front=t.value; save(); }
-  if (t.dataset.pick !== undefined && V.adding){ V.adding.pick = t.dataset.pick==="all" ? "all" : +t.dataset.pick; V.adding.msg=""; render(); }
+  if (t.dataset.pick !== undefined && V.adding){ if (V.adding.sentence){ const i = +t.dataset.pick; t.checked ? V.adding.picked.add(i) : V.adding.picked.delete(i); } else V.adding.pick = t.dataset.pick==="all" ? "all" : +t.dataset.pick; V.adding.msg=""; render(); }
   if (t.id==="s-model"){ S.settings.aiModel=t.value; save(); }
   if (t.id==="s-fast"){ S.settings.aiFast=t.value; save(); }
   if (t.id==="s-voice"){ S.settings.voice=t.value; save(); speak("advantage"); }
@@ -1207,6 +1434,9 @@ document.addEventListener("change", e => {
 
 render();
 initSync();
+if ("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")) navigator.serviceWorker.register("sw.js").catch(()=>{});
+window.addEventListener("online", ()=>{ render(); if (sbUser) pull(); });
+window.addEventListener("offline", ()=>render());
 </script>
 </body>
 </html>
