@@ -2,7 +2,7 @@
 // Страница — «сначала сеть»: если интернет есть, всегда берётся свежая версия (обновления приходят сразу),
 // если нет — открывается сохранённая. Значки и библиотека облака — из сохранённого.
 // Запросы к ИИ и к облаку не сохраняются.
-const CACHE = "heydi-v1";
+const CACHE = "heydi-v3"; // новая версия — чтобы телефон забрал новые значки (08.12.2026)
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"];
 
@@ -25,4 +25,20 @@ self.addEventListener("fetch", e => {
   const isShell = url.origin === location.origin || url.href.startsWith("https://cdn.jsdelivr.net/npm/@supabase/");
   if (!isShell) return; // ИИ, облако и всё остальное — напрямую
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; })));
+});
+
+// Напоминания: показать уведомление и открыть HEYDI по нажатию
+self.addEventListener("push", e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch(err){ d = {body: e.data ? e.data.text() : ""}; }
+  e.waitUntil(self.registration.showNotification(d.title || "HEYDI", {
+    body: d.body || "Пора повторить слова", icon: "icon-192.png", badge: "icon-192.png", tag: d.tag || "heydi", data: {url: "./"}
+  }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({type: "window", includeUncontrolled: true}).then(list => {
+    for (const c of list){ if ("focus" in c) return c.focus(); }
+    return self.clients.openWindow("./");
+  }));
 });

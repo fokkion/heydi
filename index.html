@@ -18,12 +18,19 @@
   --line:#e2dfd8; --accent:#2f5bd3; --accent-text:#ffffff; --good:#2e8b57; --warn:#c7851a; --bad:#c43d3d;
   --radius:14px;
 }
+/* Тема: по умолчанию как в системе; значок в «Настройках» включает светлую или тёмную принудительно */
 @media (prefers-color-scheme: dark){
-  :root{
+  :root:not([data-theme="light"]){
     --bg:#141416; --surface:#1e1e21; --surface2:#28282c; --text:#f2f2f4; --muted:#9a9aa2;
     --line:#333338; --accent:#6d8ff0; --accent-text:#0f1220; --good:#5cbf86; --warn:#e0a84a; --bad:#e46a6a;
   }
 }
+:root[data-theme="dark"]{
+  --bg:#141416; --surface:#1e1e21; --surface2:#28282c; --text:#f2f2f4; --muted:#9a9aa2;
+  --line:#333338; --accent:#6d8ff0; --accent-text:#0f1220; --good:#5cbf86; --warn:#e0a84a; --bad:#e46a6a;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{color-scheme:light}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);
   font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -33,7 +40,7 @@ input,select,textarea{font:inherit;color:var(--text)}
 #app{max-width:520px;margin:0 auto;min-height:100vh;padding:0 16px calc(166px + env(safe-area-inset-bottom))}
 header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(16px + env(safe-area-inset-top)) 0 8px;position:sticky;top:0;background:var(--bg);z-index:5}
 header.top h1{font-size:22px;margin:0;font-weight:700;padding-left:17px}
-.flag{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:15px;display:flex;align-items:center;gap:6px}
+.flag{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:15px;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .back{border:none;background:none;padding:6px 0 6px 17px;color:var(--accent);font-size:16px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 0}
 .muted{color:var(--muted)}
@@ -52,12 +59,16 @@ header.top h1{font-size:22px;margin:0;font-weight:700;padding-left:17px}
 .rate .b3{background:var(--bad);color:#fff}
 .btn.danger{background:var(--bad);color:#fff}
 select.full,input.full,textarea.full{width:100%;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.full:focus{outline:none;border-color:var(--accent)}
 .list{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:12px 0}
 .list .item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);background:none;border-left:none;border-right:none;border-top:none;width:100%;text-align:left}
 .list .item:last-child{border-bottom:none}
 .chip{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--surface2);color:var(--muted);white-space:nowrap}
 .chip.learning{color:var(--accent)}
 .chip.known{color:var(--good)}
+.chip.draft{color:var(--warn)}
+.draftbox{display:block;cursor:default}
+.draftbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .addbtn{border:1px dashed var(--line);background:none;border-radius:12px;padding:12px 16px;width:100%;text-align:left;color:var(--accent);font-weight:600}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stat{background:var(--surface2);border-radius:12px;padding:10px;text-align:center}
@@ -121,15 +132,19 @@ label.set{display:block;margin:14px 0 6px;font-weight:600}
 .progress{font-size:14px;color:var(--muted);text-align:center;margin-top:8px}
 .cat-title{font-size:24px;font-weight:700;padding-left:17px}
 .hdr-r{display:flex;align-items:center;gap:8px}
-.netoff{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;background:var(--surface2);border:1px solid var(--line);color:var(--bad);display:flex;align-items:center;justify-content:center;z-index:20}
+.netoff{display:inline-flex;margin-right:-4px;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--surface2);color:var(--bad);flex:none;margin-left:auto}
 .netoff svg{width:18px;height:18px}
 .hdr-l{display:flex;align-items:center;gap:10px}
-.iconbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);display:inline-flex;align-items:center;justify-content:center;padding:0}
-.iconbtn svg{width:20px;height:20px}
+.iconbtn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);display:inline-flex;align-items:center;justify-content:center;padding:0}
+.iconbtn svg{width:16px;height:16px}
 .iconbtn.on{color:var(--accent);border-color:var(--accent)}
 .editbtn{margin-left:auto;width:36px;height:36px;color:var(--muted)}
 .editbtn svg{width:17px;height:17px}
-#searchq{margin-bottom:4px}
+.searchbar{flex:1;display:flex;align-items:center;gap:8px;background:var(--surface2);border-radius:12px;padding:0 12px;height:42px;color:var(--muted)}
+.searchbar svg{width:18px;height:18px;flex:none}
+.searchbar input{flex:1;min-width:0;border:none;background:none;outline:none;font-size:17px;color:var(--text);padding:0;height:100%;-webkit-appearance:none;appearance:none}
+.searchbar input::-webkit-search-cancel-button{-webkit-appearance:none}
+.linkbtn.cancel{display:inline-block;font-size:16px;padding:6px 0 6px 4px;flex:none}
 .title-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .linkbtn{border:none;background:none;color:var(--accent);font-size:15px;padding:6px 0;display:block}
 .brow{display:flex;align-items:center;gap:8px;margin-top:8px}
@@ -159,6 +174,10 @@ textarea.full{resize:vertical;line-height:1.4;display:block}
 .steps span.done{background:var(--good);color:#fff}
 .tcard{padding:24px 16px}
 .task{font-size:22px;font-weight:700;margin:10px 0 6px}
+.spkbig{width:72px;height:72px;border-radius:50%;padding:0;margin:12px auto 4px;display:flex;align-items:center;justify-content:center}
+.spkic svg{width:34px;height:34px;display:block}
+.tcoll{margin:12px 0 2px;padding:10px 12px;border-radius:10px;background:var(--surface2);font-size:15px;line-height:1.7}
+.tcard .linkbtn{margin:8px auto 0}
 .spk.big{width:64px;height:64px}
 .spk.big svg{width:30px;height:30px}
 .notice.ok{border-left:4px solid var(--good);padding-left:13px}
@@ -181,7 +200,8 @@ header.top.static{position:static}
 .catsel{font-size:17px;font-weight:600;margin-top:4px}
 /* прогресс */
 :root{--c-new:#c9c4b8;--c-learn:var(--accent);--c-known:var(--good);--c-fire:#f08a24}
-@media (prefers-color-scheme: dark){:root{--c-new:#4a4a52}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c-new:#4a4a52}}
+:root[data-theme="dark"]{--c-new:#4a4a52}
 .rings{display:flex;justify-content:space-around}
 .ring{text-align:center}
 .rwrap{position:relative;width:104px;height:104px;margin:0 auto}
@@ -217,12 +237,12 @@ header.top.static{position:static}
 .legend span{display:flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .legend b{color:var(--text)}
-.stt{width:100%;border-collapse:collapse}
-.stt th{font-size:16px;color:var(--text);font-weight:700;text-align:right;padding:0 14px 8px 0;white-space:nowrap}
-.stt th:last-child{text-align:left}
-.stt td{padding:9px 18px 9px 0;text-align:right;font-weight:700;font-size:19px;font-variant-numeric:tabular-nums;width:1%}
-.stt td:last-child{text-align:left;font-weight:600;font-size:17px;width:auto;display:flex;align-items:center;gap:10px}
-.stt i{width:26px;height:26px;border-radius:7px;display:inline-block;flex:none}
+.stt{width:100%;border-collapse:collapse;table-layout:fixed}
+.stt th{font-size:14px;color:var(--text);font-weight:700;text-align:center;padding:0 0 6px;white-space:nowrap;width:58px}
+.stt th:last-child{text-align:left;width:auto}
+.stt td{padding:8px 0;text-align:center;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;width:58px}
+.stt td:last-child{text-align:left;font-weight:600;font-size:15px;width:auto;display:flex;align-items:center;gap:8px;white-space:nowrap;padding-left:8px}
+.stt i{width:20px;height:20px;border-radius:6px;display:inline-block;flex:none}
 .s-new2{background:var(--accent)} .s-rev{background:var(--good)} .s-full{background:var(--warn)} .s-skip{background:#c9c9cc}
 .pct{color:var(--good)}
 @media (prefers-reduced-motion: reduce){.rv,.dot.on i,.barv i,.stack i{animation:none}}
@@ -313,8 +333,12 @@ const STARTER = ["advantage","go","child","information","decision","improve"];
 
 const LANGS = { en:{flag:"🇬🇧",name:"Английский",tts:"en"}, tr:{flag:"🇹🇷",name:"Турецкий",tts:"tr"} };
 const POS_RU = {noun:"существительное",verb:"глагол",adjective:"прилагательное",adverb:"наречие"};
-const INTERVALS = [1,3,7,14,30,60,120,240]; // дни
-const KNOWN_STAGE = 4; // с интервала 30 дней слово считается выученным
+// Лестница повторений (как в ReWords): 6 повторений, первое через 30 минут, последнее — по настройке (60 дней по умолчанию)
+const MIN = 60000;
+const REPS = 6, KNOWN_STAGE = REPS; // после 6-го «Помню» слово «полностью выучено» и больше не повторяется
+function ladder(){ return [30*MIN, 1*DAY, 3*DAY, 7*DAY, 21*DAY, (S.settings.lastDays||60)*DAY]; }
+// когда следующее повторение после шага k (0 — сразу после «Учить»): минуты — точно по времени, дни — с утра нужного дня
+function nextDue(k){ const iv = ladder()[k]; return iv < DAY ? Date.now() + iv : dayStart() + iv; }
 const DAY = 86400000;
 
 /* ---------- Хранение ---------- */
@@ -344,8 +368,9 @@ for (const w of Object.values(S.langs.en.words)) if (LIB.en[w.key] && (w.card.ex
 /* ---------- Облако (Supabase): вход и синхронизация ---------- */
 const SB_URL = "https://pnyqgdhcemkkrzyuimbb.supabase.co";
 const SB_KEY = "sb_publishable_bPAvNlzFsogqzb4K4Nzh3w_wxj1yQXz"; // публичный ключ: доступ к данным закрыт правилами базы
-const LOCAL_ONLY = ["aiBusy", "voice"]; // настройки только этого устройства (ключ ИИ синхронизируется — хранится в защищённой записи пользователя)
-const AI_KEYS = ["aiKey", "aiModel", "aiFast", "aiModels"];
+const LOCAL_ONLY = ["aiBusy", "voice", "remind", "remindTime", "theme"]; // настройки только этого устройства (ключ ИИ синхронизируется — хранится в защищённой записи пользователя)
+const AI_KEYS = ["aiKey", "aiModel", "aiFast", "aiModels", "aiProvider", "claudeKey", "claudeModel"];
+const hasAiKey = st => !!(st?.aiKey || st?.claudeKey);
 let sb = null, sbUser = null, pushTimer = null, applying = false;
 const SY = { status:"", busy:false, err:"" };
 
@@ -358,7 +383,7 @@ function cloudData(){ const d = JSON.parse(JSON.stringify(S)); LOCAL_ONLY.forEac
 function applyCloud(d){
   const keep = {}; LOCAL_ONLY.forEach(k=>{ if (S.settings[k]!==undefined) keep[k] = S.settings[k]; });
   let keepAi = false;
-  if (!d.settings?.aiKey && S.settings.aiKey){ AI_KEYS.forEach(k=>{ if (S.settings[k]!==undefined) keep[k] = S.settings[k]; }); keepAi = true; } // в облаке ключа нет — оставляем ключ устройства
+  if (!hasAiKey(d.settings) && hasAiKey(S.settings)){ AI_KEYS.forEach(k=>{ if (S.settings[k]!==undefined) keep[k] = S.settings[k]; }); keepAi = true; } // в облаке ключа нет — оставляем ключ устройства
   const sync = S.sync || {};
   applying = true; S = d; S.settings = {...S.settings, ...keep}; S.sync = sync; applying = false;
   persist();
@@ -395,7 +420,7 @@ async function pull(){
     }
     return push();                                          // здесь изменения новее
   }
-  if (sync.dirty || (S.settings.aiKey && !data.data.settings?.aiKey)) return push(); // своё изменение или ключ ИИ ещё не в облаке
+  if (sync.dirty || (hasAiKey(S.settings) && !hasAiKey(data.data.settings))) return push(); // своё изменение или ключ ИИ ещё не в облаке
   SY.status = "Всё синхронизировано"; if (V.tab==="settings") render();
 }
 async function initSync(){
@@ -476,7 +501,8 @@ function speak(text, rate){
 /* ---------- ИИ (Gemini) ---------- */
 const API = "https://generativelanguage.googleapis.com/v1beta";
 const LEVELS = ["A1","A2","B1","B2","C1","C2"];
-function aiReady(){ return !!(S.settings.aiKey && S.settings.aiModel); }
+function aiReady(){ return isClaude() ? !!S.settings.claudeKey : !!(S.settings.aiKey && S.settings.aiModel); }
+const isClaude = () => S.settings.aiProvider === "claude";
 function aiError(status, body){
   const m = (body && body.error && body.error.message) || "";
   if (status===400 && /api.?key/i.test(m)) return "Ключ не подходит. Проверьте его в «Настройках».";
@@ -490,7 +516,7 @@ async function aiFetch(path, opts={}){
   let r;
   const ctl = new AbortController(), timer = setTimeout(()=>ctl.abort(), 30000);
   try { r = await fetch(API + path, {...opts, signal:ctl.signal, headers:{"Content-Type":"application/json", "x-goog-api-key":S.settings.aiKey}}); }
-  catch(e){ const err = new Error(e.name==="AbortError" ? "ИИ отвечает слишком долго. Попробуйте ещё раз." : "Нет связи с ИИ. Проверьте интернет."); err.status = 0; throw err; }
+  catch(e){ const err = new Error(e.name==="AbortError" ? "ИИ отвечает слишком долго. Попробуйте ещё раз." : "Нет связи с ИИ. Проверьте интернет."); err.status = 0; err.net = e.name!=="AbortError"; throw err; }
   finally { clearTimeout(timer); }
   if (!r.ok){ let b={}; try { b = await r.json(); } catch(e){} const err = new Error(aiError(r.status, b)); err.status = r.status; err.raw = b?.error?.message || ""; throw err; }
   return r.json();
@@ -500,6 +526,8 @@ const noThink = new Set(); // модели, которые не принимаю
 // Если модель перегружена или недоступна, автоматически пробуем следующую.
 async function gemini(prompt, schema, fast=false){
   if (!aiReady()) throw new Error("Сначала добавьте ключ ИИ в «Настройках».");
+  if (isClaude()) return claude(prompt, schema);
+  if (typeof prompt !== "string") prompt = prompt.sys + "\n\n" + prompt.user;
   const first = fast ? (S.settings.aiFast || S.settings.aiModel) : S.settings.aiModel;
   const busy = S.settings.aiBusy || (S.settings.aiBusy = {}), now = Date.now();
   const all = [first, ...(S.settings.aiModels||[]).map(m=>m.id).filter(id=>id!==first)];
@@ -539,6 +567,63 @@ async function aiModels(){
     .sort((a,b)=>b.score-a.score).map(({id,name})=>({id,name}));
 }
 
+/* ---------- ИИ (Claude) ---------- */
+const CLAUDE_MODELS = [{id:"claude-sonnet-5-5", name:"Claude Sonnet 5.5"}, {id:"claude-haiku-5-5", name:"Claude Haiku 5.5 (быстрее, дешевле)"}, {id:"claude-opus-5-5", name:"Claude Opus 5.5 (умнее, дороже)"}];
+let claudeLib = null, claudeClient = null, claudeClientKey = "", claudeNoFallback = false;
+async function claudeApi(){
+  if (!claudeLib) claudeLib = (await import("https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.18.0/+esm")).default;
+  if (!claudeClient || claudeClientKey !== S.settings.claudeKey){
+    claudeClient = new claudeLib({apiKey:S.settings.claudeKey, dangerouslyAllowBrowser:true, timeout:60000, maxRetries:2});
+    claudeClientKey = S.settings.claudeKey;
+  }
+  return claudeClient;
+}
+// схема в формате Gemini (STRING, OBJECT…) → обычная JSON-схема для Claude
+function toJsonSchema(x){
+  const t = x.type.toLowerCase(), o = {type:t};
+  if (x.enum) o.enum = x.enum;
+  if (t==="array") o.items = toJsonSchema(x.items);
+  if (t==="object"){ o.properties = Object.fromEntries(Object.entries(x.properties).map(([k,v])=>[k, toJsonSchema(v)])); o.required = x.required; o.additionalProperties = false; }
+  return o;
+}
+function claudeError(e){
+  const st = e?.status ?? 0, m = e?.error?.error?.message || e?.message || "";
+  if (st===401) return "Ключ Claude не подходит. Проверьте его в «Настройках».";
+  if (st===403) return "Нет доступа с этим ключом Claude. Проверьте его в «Настройках».";
+  if (st===400 && /credit|balance|billing/i.test(m)) return "На счёте Claude закончились деньги. Пополните баланс в console.anthropic.com.";
+  if (st===404) return "Модель Claude не найдена. Выберите другую в «Настройках».";
+  if (st===429) return "Слишком много запросов к Claude. Подождите минуту и попробуйте снова.";
+  if (st>=500) return "Claude сейчас перегружен. Попробуйте ещё раз чуть позже.";
+  if (!st) return /timed? ?out|abort/i.test(m) ? "ИИ отвечает слишком долго. Попробуйте ещё раз." : "Нет связи с ИИ. Проверьте интернет.";
+  return "Ошибка Claude (" + st + ")" + (m ? ": " + m : "");
+}
+async function claude(prompt, schema){
+  let api;
+  try { api = await claudeApi(); } catch(e){ const err = new Error("Не удалось загрузить Claude. Проверьте интернет."); err.net = true; throw err; }
+  const req = {
+    model: S.settings.claudeModel || CLAUDE_MODELS[0].id, max_tokens: 4000,
+    messages: [{role:"user", content: typeof prompt === "string" ? prompt : prompt.user}],
+    output_config: {format:{type:"json_schema", schema:toJsonSchema(schema)}, effort:"low"}
+  };
+  if (typeof prompt !== "string") req.system = [{type:"text", text:prompt.sys, cache_control:{type:"ephemeral"}}]; // правила — в кэш на 5 минут
+  if (/sonnet-5-5/.test(req.model)) req.thinking = {type:"between_tools"}; // без размышлений — быстрее
+  if (/haiku/.test(req.model)) req.thinking = {type:"disabled"};
+  // если модель откажется — запрос сам повторится на запасной (у Haiku такой возможности нет)
+  if (!claudeNoFallback && !/haiku/.test(req.model)){ req.betas = ["server-side-fallback-2026-07-01"]; req.fallbacks = "default"; }
+  let r;
+  try { r = await api.beta.messages.create(req); }
+  catch(e){
+    if (e?.status===400 && req.fallbacks && /fallback/i.test(e?.error?.error?.message || e?.message || "")){ claudeNoFallback = true; return claude(prompt, schema); }
+    const err = new Error(claudeError(e)); err.status = e?.status ?? 0; if (err.status===429) err.limit = true;
+    if (!err.status && !/timed? ?out|abort/i.test(e?.message || "")) err.net = true; // нет связи (не просто долгий ответ)
+    throw err;
+  }
+  if (r.stop_reason === "refusal") throw new Error("ИИ отказался отвечать на этот запрос. Попробуйте сформулировать иначе.");
+  if (r.stop_reason === "max_tokens") throw new Error("Ответ ИИ получился слишком длинным. Попробуйте ещё раз.");
+  const text = r.content.filter(b=>b.type==="text").map(b=>b.text).join("");
+  try { return JSON.parse(text); } catch(e){ throw new Error("ИИ ответил непонятно. Попробуйте ещё раз."); }
+}
+
 const STR = {type:"STRING"}, BOOL = {type:"BOOLEAN"}, LVL = {type:"STRING", enum:LEVELS};
 const ARR = items => ({type:"ARRAY", items});
 const OBJ = props => ({type:"OBJECT", properties:props, required:Object.keys(props)});
@@ -548,31 +633,38 @@ const SCH_CARD = OBJ({pos:STR, patterns:ARR(PAIR), meaning:STR, level:LVL, freq:
   collocations:ARR(PAIR), examples:ARR(PAIR), synonyms:ARR(STR), antonyms:ARR(STR), family:ARR(PAIR)});
 const SCH_EX = OBJ({en:STR, ru:STR, level:LVL});
 
-function promptAnalyze(text, exact){
-  return `You help a Russian-speaking learner of English make vocabulary flashcards.
-The learner typed: «${text}»
-${exact ? "1. Use exactly this as the headword (the learner already chose it). correction = empty string, alternatives = empty array." :
-`1. Fix spelling mistakes and convert it to the dictionary (base) form: verbs → infinitive without "to"; nouns → singular; adjectives/adverbs → positive degree; phrases → base form (e.g. "took advantage of" → "take advantage of", "went" → "go", "children" → "child", "better" → "good"). Keep phrasal verbs and idioms as whole phrases. Use lowercase unless it is a proper noun.
+// Правила — постоянная часть (sys), одинаковая для всех слов: Claude запоминает её на 5 минут (кэш), и повторные запросы дешевле.
+// То, что меняется от слова к слову, — в user.
+const ANALYZE_RULES = `You help a Russian-speaking learner of English make vocabulary flashcards. The request gives what the learner typed.
+1. If the request says "EXACT HEADWORD": use exactly the typed text as the headword (the learner already chose it); correction = empty string, alternatives = empty array; skip the rest of points 1–3.
+Otherwise: fix spelling mistakes and convert it to the dictionary (base) form: verbs → infinitive without "to"; nouns → singular; adjectives/adverbs → positive degree; phrases → base form (e.g. "took advantage of" → "take advantage of", "went" → "go", "children" → "child", "better" → "good"). Keep phrasal verbs and idioms as whole phrases. Use lowercase unless it is a proper noun.
 2. correction: a short explanation in Russian of what you changed, e.g. "прошедшее время от go", "множественное число от child", "исправлена опечатка". Empty string if nothing changed.
-3. alternatives: only if the typed form can also belong to a DIFFERENT dictionary word (e.g. "left" → "leave" (уходить) or the adjective "left" (левый)), list the other options: headword + short Russian note. Otherwise an empty array.`}
+3. alternatives: only if the typed form can also belong to a DIFFERENT dictionary word (e.g. "left" → "leave" (уходить) or the adjective "left" (левый)), list the other options: headword + short Russian note. Otherwise an empty array.
 4. senses: group the meanings of the headword. Similar or related meanings must be ONE group (e.g. "bad": плохой, нехороший, вредный, испорченный — one group). Make separate groups only for really different meanings that a learner must tell apart, which is common for phrasal verbs (e.g. "bring up": воспитывать / поднимать тему / стошнить; "bank": банк / берег реки). Each group: ru (main Russian translations, 1–5 words) and level (CEFR). If there is basically one meaning, return exactly one group. At most 5 groups, most common first.
 5. isEnglish: false if the input is not English at all.
 6. kind: "word" for a single word; "phrase" for a collocation, set phrase, idiom or phrasal verb (no full subject + verb clause), e.g. "take advantage of", "in a hurry", "give up"; "sentence" for a full sentence or clause with its own subject and verb, e.g. "My friend is the best", "I can't wait to see you".
 7. items: ONLY if kind = "sentence": the words and expressions from this sentence that are worth learning for an intermediate learner, in dictionary form, set phrases kept whole (e.g. "can't wait to do something"), skipping very basic words (I, my, is, the, a, be, have, go, good…). Each: headword, ru (short Russian translation in this sentence), level. At most 6, most useful first. If kind = "sentence", headword may be the most useful item. Otherwise items = empty array.`;
+function promptAnalyze(text, exact){
+  return {sys:ANALYZE_RULES, user:`The learner typed: «${text}»${exact ? "\nEXACT HEADWORD" : ""}`};
 }
-function promptCard(head, sense, avoid){
-  return `${avoid ? `IMPORTANT: these collocations overlap the patterns, do not use them: ${avoid.join("; ")}.\n` : ""}Create ONE vocabulary flashcard for a Russian-speaking learner of English.
-Word: «${head}». ${sense ? `The card covers ONLY this meaning: «${sense.ru}» (level about ${sense.level}). Translations, collocations and examples must all be about this meaning only.` : "The card covers the word as a whole: put all its common meanings into this one card (merge similar meanings, do not split them)."}
-All Russian must be natural Russian. All English must be natural, modern English. Double-check spelling of every English word.
+const CARD_RULES = `Create ONE vocabulary flashcard for a Russian-speaking learner of English. The request gives the word and either ONE chosen meaning or "all meanings".
+- If ONE meaning is given, the card covers ONLY that meaning. Everything on the card — translations, patterns, collocations, examples, synonyms, antonyms — must be about this meaning only. Never add collocations or translations that belong to other meanings of the word.
+- If "all meanings": the card covers the word as a whole: put all its common meanings into this one card (merge similar meanings, do not split them).
+- If the request lists collocations to avoid, do not use them (they overlap the patterns).
+Quality over quantity: a learner will memorise this card, so every item must be genuinely common and useful. Fewer good items are better than more weak ones — never pad a list to reach a number.
+All Russian must be natural Russian, the way a native speaker would actually say it. All English must be natural, modern English. Double-check spelling of every English word.
 - pos: part(s) of speech in English, e.g. "adjective" or "noun, verb" (most common first).
-- patterns: ONLY the grammar of the headword itself: the preposition or structure that directly follows THIS word and must be learned with it (government). Examples: "wait for someone/something", "manage to do something", "depend on something", "interested in something", "good at doing something", "advantage over someone/something", "afraid of something". For a phrasal-verb headword it may show object position ("bring someone up / bring up someone"). Rules: write the headword plus its preposition/structure only — no extra verbs or articles around it (not "take advantage of", not "have an advantage over"); NEVER list phrasal verbs (verb + particle with its own meaning, e.g. "go on", "give up", "look after") — those are separate words. en with "someone / something / doing something / to do something"; ru: short Russian equivalent. Up to 2. Empty array if the word has no such government (most nouns and many adjectives have none).
-- meaning: the main Russian translations of all common meanings, most common first, similar ones grouped, separated by "; ", then "; " and a short Russian explanation of the main meaning. Example: "плохой; нехороший; вредный; серьёзный (о проблеме); то, что не отвечает нормам или приносит вред".
+- patterns: ONLY the grammar of the headword itself: the preposition or structure that directly follows THIS word and must be learned with it (government). Examples: "wait for someone/something", "manage to do something", "depend on something", "interested in something", "good at doing something", "advantage over someone/something", "afraid of something". For a phrasal-verb headword it may show object position ("bring someone up / bring up someone"). Rules: write the headword plus its preposition/structure only — no extra verbs or articles around it (not "take advantage of", not "have an advantage over"); NEVER list phrasal verbs (verb + particle with its own meaning, e.g. "go on", "give up", "look after") — those are separate words. NEVER list a structure that the word mostly has only inside a set phrase: e.g. for "advantage" do NOT list "advantage of" — it belongs to the set phrase "take advantage of", which goes to collocations. en with "someone / something / doing something / to do something"; ru: short Russian equivalent. Up to 2. Empty array if the word has no such government (most nouns and many adjectives have none).
+- meaning: 2–4 main Russian translations (of the chosen meaning, or covering the common meanings if "all meanings"), most common first, separated by "; ". Add a short clarification in brackets only where needed, e.g. "испорченный (о еде)". No synonyms-of-synonyms, no rare translations. Then, ONLY if the translations alone could be misunderstood, add "; " and a short Russian explanation (at most 8 words) that does not repeat the translations. Examples: "плохой; вредный; серьёзный (о проблеме); испорченный (о еде)"; "информация; сведения"; "неохотный; не желающий (что-то делать)".
 - level: CEFR level of the most common meaning. freq: integer 1–10, how common the word is in modern English (10 = extremely common). style: 1–2 Russian words (нейтральный, разговорный, формальный, книжный, сленг…).
 - irregular: has=true only if something is irregular: irregular verb (label "Неправильный глагол", forms like "go — went — gone", speak=true); irregular plural (label "Мн. ч. (нестандартное)", forms like "children", speak=true); uncountable noun (label "Неисчисляемое", forms = short Russian note like "нет множественного числа: some information, a piece of information", speak=false); irregular comparison (label "Неправильные степени сравнения", forms like "bad — worse — worst", speak=true). Otherwise has=false with empty strings.
-- collocations: exactly 3. Choose yourself the most frequent and useful collocations or set phrases with this word in everyday modern English (across its meanings, most frequent first). A collocation is always this word together with other words (never a single word like a derivative or antonym). Set phrases with other words belong HERE, and the most important one must not be missed (e.g. for "advantage": "take advantage of"; for "decision": "make a decision"). They must NOT repeat or rephrase the patterns, and must NOT be phrasal verbs of this word (those are separate words); en + ru.
+- collocations: exactly 3. Choose yourself the most frequent and useful collocations or set phrases with this word in everyday modern English (for the chosen meaning only, or across its meanings if "all meanings"; most frequent first). Each must teach a different typical combination; do not just fill a pattern with a verb (for "reluctant to do something", "reluctant to admit" is not a new collocation — prefer e.g. "a reluctant agreement" or "remain reluctant"). The Russian is the natural Russian equivalent, not a word-for-word gloss. A collocation is always this word together with other words (never a single word like a derivative or antonym). Set phrases with other words belong HERE, and the most important one must not be missed (e.g. for "advantage": "take advantage of"; for "decision": "make a decision"). They must NOT repeat or rephrase the patterns, and must NOT be phrasal verbs of this word (those are separate words); en + ru.
 - examples: exactly 3 natural, short, clear sentences at about the word's level. Example 1 must use collocation 1, example 2 collocation 2, example 3 collocation 3 (a collocation may be inflected). en + natural Russian translation.
-- synonyms: up to 4; antonyms: up to 3 (empty array if none). English, single words or short phrases.
-- family: 2–4 words of the same word family (derivatives), not the headword itself; en + ru.`;
+- synonyms: 0–4 real synonyms (of the chosen meaning) that a learner at about this level would actually meet; skip rare, bookish or only loosely related words. antonyms: 0–3 direct opposites only; many words (most nouns, phrasal verbs) have none — then an empty array. English, single words or short phrases.
+- family: 0–3 common derivatives of the same root in other parts of speech (e.g. reluctant → reluctance, reluctantly; inform → information, informative). NOT inflected forms (worse, worst, took, children), NOT the base verb of a phrasal verb, NOT compounds or words that only look similar (take → mistake is wrong), NOT rare words. Empty array rather than weak ones. en + ru.`;
+function promptCard(head, sense, avoid){
+  return {sys:CARD_RULES, user:`Word: «${head}»
+${sense ? `ONE meaning: «${sense.ru}» (level about ${sense.level})` : "All meanings"}${avoid ? `\nCollocations to avoid: ${avoid.join("; ")}` : ""}`};
 }
 function promptExample(c, i, mode){
   const cur = c.ex[i], lvl = cur[2] || c.level, li = Math.max(0, LEVELS.indexOf(lvl));
@@ -585,12 +677,19 @@ Current sentence: «${cur[0]}». Write a NEW, different, natural sentence at CEF
 Return en, ru (natural Russian translation) and level.`};
 }
 // Сочетания, которые по сути повторяют блок «Употребляется»
+// Повтор — сочетание, которое начинается со слова и того же предлога / «to», что в «Употребляется»:
+// «reluctant to admit» при «reluctant to do something», «decision on the budget» при «decision about/on something».
+// Устойчивые выражения со словом в середине («pay attention to», «take advantage of») — не повтор.
 function overlapColl(card){
-  const norm = s => " " + s.toLowerCase().replace(/someone's|somebody's|one's|someone|somebody|something|doing|to do|sb|sth|[\/(),.]/g, " ").replace(/\s+/g, " ").trim() + " ";
-  const hw = new Set(norm(card.word).trim().split(" "));
-  // конструкция должна добавлять к слову что-то своё (для фразовых глаголов «bring someone up» = просто само слово)
-  const pats = (card.pat||[]).map(p=>norm(p[0])).filter(p=>p.trim().split(" ").some(x=>!hw.has(x)));
-  return card.coll.filter(c=>{ const x = norm(c[0]); return pats.some(p=>x.includes(p) || p.includes(x)); }).map(c=>c[0]);
+  const toks = s => s.toLowerCase().replace(/someone's|somebody's|one's|someone|somebody|something|doing|\bdo\b|\bsb\b|\bsth\b|[\/(),.]/g, " ").split(/\s+/).filter(Boolean);
+  const hw = toks(card.word), head = " " + hw.join(" ") + " ";
+  const preps = new Set((card.pat||[]).flatMap(p=>toks(p[0])).filter(x=>!hw.includes(x)));
+  return card.coll.filter(c=>{
+    const x = " " + toks(c[0]).join(" ") + " ";
+    if (!x.startsWith(head)) return false;
+    const next = x.slice(head.length).trim().split(" ")[0];
+    return !!next && preps.has(next);
+  }).map(c=>c[0]);
 }
 async function aiCard(head, sense){
   let card = buildCard(head, await gemini(promptCard(head, sense), SCH_CARD), sense);
@@ -629,10 +728,10 @@ function statusChip(w){
 function LOG(){ return S.log[S.lang] || (S.log[S.lang]={}); }
 function logDay(){ const k=dkey(), g=LOG(); return g[k] || (g[k]={reviews:0,started:0}); }
 function startedToday(){ return (LOG()[dkey()]||{}).started||0; }
-function dueWords(catId){ const end = dayStart()+DAY; return words().filter(w=>inCat(w,catId) && w.status==="learning" && w.due < end); }
+function dueWords(catId){ const now = Date.now(); return words().filter(w=>inCat(w,catId) && w.status==="learning" && w.stage < REPS && w.due <= now); }
 function reviewPool(catId){
   if (S.settings.mode==="schedule") return dueWords(catId);
-  return words().filter(w=>inCat(w,catId) && w.status==="learning");
+  return words().filter(w=>inCat(w,catId) && w.status==="learning" && w.stage < REPS);
 }
 function newWords(catId){ return words().filter(w=>inCat(w,catId) && w.status==="new").sort((a,b)=>a.added-b.added); }
 function newLeft(){ return Math.max(0, S.settings.newPerDay - startedToday()); }
@@ -680,12 +779,28 @@ function renderCard(w, editable){
 
 /* ---------- Экраны ---------- */
 function flagHtml(){
-  return `<div class="rel"><button class="flag" data-act="langmenu">${LANGS[S.lang].flag} ${LANGS[S.lang].name} ▾</button>
+  return `${navigator.onLine ? "" : `<span class="netoff" title="Нет сети: изменения сохранятся в облако, когда появится интернет"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 5.2-2.8"/><path d="M19 12.9a10 10 0 0 0-2.4-1.7"/><path d="M2 8.8a15 15 0 0 1 4.2-2.7"/><path d="M22 8.8a15 15 0 0 0-11.3-3.8"/><circle cx="12" cy="20" r="1"/></svg></span>`}<div class="rel"><button class="flag" data-act="langmenu">${LANGS[S.lang].flag} ${LANGS[S.lang].name} ▾</button>
     ${V.menu ? `<div class="menu">${Object.entries(LANGS).map(([k,l])=>`<button data-lang="${k}" class="${k===S.lang?"on":""}"><span>${l.flag}</span><span>${l.name}</span>${k===S.lang?`<span class="ck">✓</span>`:""}</button>`).join("")}</div>` : ""}</div>`;
 }
 function header(title, opts={}){
   const left = opts.back ? `<button class="back" data-act="back">‹ Назад</button>` : (opts.left || `<h1>${esc(title)}</h1>`);
-  return `<header class="top${opts.left ? " static" : ""}">${left}${opts.flag ? flagHtml() : ""}</header>`;
+  return `<header class="top${opts.left ? " static" : ""}">${left}${opts.flag ? flagHtml() : ""}${opts.right || ""}</header>`;
+}
+
+/* ---------- Тема (светлая / тёмная) ---------- */
+const sysDark = window.matchMedia("(prefers-color-scheme: dark)");
+const isDark = () => S.settings.theme ? S.settings.theme === "dark" : sysDark.matches;
+function applyTheme(){
+  const root = document.documentElement;
+  if (S.settings.theme) root.dataset.theme = S.settings.theme; else delete root.dataset.theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isDark() ? "#141416" : "#f6f5f2");
+}
+sysDark.addEventListener?.("change", () => { applyTheme(); if (V.tab==="settings") render(); });
+function themeBtn(){
+  const dark = isDark();
+  return `<button class="iconbtn" style="margin-right:2px" data-act="theme" aria-label="${dark ? "Светлая тема" : "Тёмная тема"}" title="${dark ? "Светлая тема" : "Тёмная тема"}">${dark
+    ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`
+    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`}</button>`;
 }
 
 /* ---------- Прогресс ---------- */
@@ -742,6 +857,8 @@ function viewLearn(){
   const canNew = Math.min(nw.length, newLeft());
   let h = header("",{flag:true, left:`<label class="cat-title" for="catsel">Категория</label>`});
   if (S.lang==="tr") h += `<div class="notice">Турецкая карточка и методика ещё не готовы — делаем после английского. Категории и слова уже можно заводить.</div>`;
+  const dn = drafts().length;
+  if (dn) h += `<div class="notice draftbar"><span>Черновики: <b>${draftWord(dn)}</b></span><button class="reveal" data-act="draftsgo">Создать карточки</button></div>`;
   h += `<select class="full catsel" id="catsel"><option value="all">Все слова</option>${L().cats.map(c=>`<option value="${c.id}" ${c.id===sel?"selected":""}>${esc(c.name)}</option>`).join("")}</select>
     <div style="margin-top:16px">
       <button class="btn" data-act="startnew" ${canNew?"":"disabled"}>Учить новые слова${canNew?` (${canNew})`:""}</button>
@@ -754,10 +871,11 @@ function viewLearn(){
 }
 
 function viewDict(){
-  let h = `<header class="top"><div class="hdr-l"><h1>Словарь</h1><button class="iconbtn ${V.search!=null?"on":""}" data-act="search" aria-label="Поиск"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div>${flagHtml()}</header>`;
+  let h = V.search!=null
+    ? `<header class="top"><div class="searchbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="searchq" type="search" placeholder="Найти слово или перевод" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(V.search)}"></div><button class="linkbtn cancel" data-act="search">Отмена</button></header>`
+    : `<header class="top"><div class="hdr-l"><h1>Словарь</h1><button class="iconbtn ${V.search!=null?"on":""}" data-act="search" aria-label="Поиск"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div>${flagHtml()}</header>`;
   if (V.search!=null){
     const q = V.search.trim().toLowerCase();
-    h += `<input class="full" id="searchq" type="search" placeholder="Найти слово или перевод" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(V.search)}">`;
     if (q){
       const found = words().filter(w=>w.card.word.toLowerCase().includes(q) || (w.card.meaning||"").toLowerCase().includes(q)).sort((a,b)=>a.card.word.localeCompare(b.card.word));
       return h + `<div class="list">${found.map(w=>`<button class="item" data-word="${w.id}"><span><b>${esc(w.card.word)}</b> <span class="muted small">— ${esc(w.card.meaning.split(";")[0])}</span></span>${statusChip(w)}</button>`).join("") || `<div class="item muted">Ничего не найдено</div>`}</div>`;
@@ -827,6 +945,39 @@ function addFormInner(){
     <button class="linkbtn" data-act="bulkon" style="margin-top:12px">Добавить сразу несколько слов</button>${a.msg||""}</div>`;
 }
 function existingFor(head){ const k = head.toLowerCase(); return words().filter(w=>w.card.word.toLowerCase()===k); }
+
+/* ---------- Черновики: слова, добавленные без интернета ---------- */
+// Хранятся вместе со словами (синхронизируются через облако). Карточку создаём, когда появится сеть.
+const drafts = () => (L().drafts ||= []);
+function addDraft(text, cat){
+  const t = String(text||"").trim(); if (!t) return false;
+  if (drafts().some(d => d.text.toLowerCase()===t.toLowerCase() && d.cat===cat)) return false;
+  drafts().push({id:uid(), text:t, cat, added:Date.now()}); save(); return true;
+}
+function removeDraft(id){ if (!id) return; L().drafts = drafts().filter(d => d.id!==id); save(); }
+const isNetErr = e => !navigator.onLine || !!e?.net;
+const draftWord = n => `${n} ${plural(n, "слово", "слова", "слов")}`;
+// Создать карточки из черновиков — по очереди, с теми же вопросами, что при добавлении нескольких слов
+function startDrafts(list){
+  if (!list.length) return;
+  if (!navigator.onLine) return alertMsg("Нет интернета");
+  if (!aiReady()) return alertMsg("Чтобы ИИ создавал карточки, добавьте ключ ИИ в «Настройках».");
+  V.tab = "dict"; V.screen = null; V.draftOpen = null; window.scrollTo(0,0);
+  V.adding = {text:"", cat:list[0].cat, queue:list.map(d=>d.text), qcats:list.map(d=>d.cat), qdrafts:list.map(d=>d.id), qi:0, made:[], skipped:[], failed:[], msg:""};
+  render(); nextBulk();
+}
+// Пропала сеть во время создания: слово (и оставшиеся из списка) — в черновики
+function netFallback(a){
+  a.busy = null;
+  if (a.queue){
+    let n = 0;
+    for (let i = a.qi; i < a.queue.length; i++){ if (a.qdrafts?.[i] || addDraft(a.queue[i], a.qcats?.[i] ?? a.cat)) n++; }
+    a.offline = n; a.qi = a.queue.length; return nextBulk();
+  }
+  if (a.draftId){ V.adding = null; return alertMsg("Сохранено в черновике"); }
+  addDraft(a.text, a.cat); V.adding = null;
+  alertMsg("Сохранено в черновике");
+}
 function defaultAddCat(){
   if (V.screen?.type==="cat") return V.screen.id;
   const last = S.lastCat[S.lang];
@@ -838,7 +989,12 @@ function viewCategory(catId){
   let h = header("",{back:true}) + (V.catRename===catId
     ? `<div class="card"><input class="full" id="catname" value="${esc(catName(catId))}" maxlength="60"><div class="row rate" style="margin-top:10px"><button class="btn sec" data-act="catrencancel">Отмена</button><button class="btn" data-act="catrensave">Сохранить</button></div></div>`
     : `<div class="title-row"><h1 class="page-title">${esc(catName(catId))}</h1><button class="linkbtn" data-act="catren">Переименовать</button></div>`);
-  h += `<div class="list">${list.map(w=>`<button class="item" data-word="${w.id}"><span><b>${esc(w.card.word)}</b> <span class="muted small">— ${esc(w.card.meaning.split(";")[0])}</span></span>${statusChip(w)}</button>`).join("") || `<div class="item muted">В категории пока нет слов</div>`}</div>`;
+  const dr = drafts().filter(d => d.cat===catId);
+  const draftRow = d => `<button class="item" data-draft="${d.id}"><span><b>${esc(d.text)}</b> <span class="muted small">— ждёт интернета</span></span><span class="chip draft">черновик</span></button>`
+    + (V.draftOpen!==d.id ? "" : V.draftEdit===d.id
+      ? `<div class="item draftbox"><input class="full" id="draftin" value="${esc(d.text)}" autocapitalize="off" autocomplete="off" spellcheck="false"><div class="row rate" style="margin-top:10px"><button class="btn sec" data-act="draftcancel">Отмена</button><button class="btn" data-act="draftsave">Сохранить</button></div></div>`
+      : `<div class="item draftbox"><button class="btn" data-act="draftmake">Создать карточку</button><div class="row rate" style="margin-top:8px"><button class="btn sec" data-act="draftedit">Изменить</button><button class="btn sec" data-act="draftdel" style="color:var(--bad)">Удалить</button></div></div>`);
+  h += `<div class="list">${dr.map(draftRow).join("")}${list.map(w=>`<button class="item" data-word="${w.id}"><span><b>${esc(w.card.word)}</b> <span class="muted small">— ${esc(w.card.meaning.split(";")[0])}</span></span>${statusChip(w)}</button>`).join("") || (dr.length ? "" : `<div class="item muted">В категории пока нет слов</div>`)}</div>`;
   const only = list.filter(w=>w.cats.length===1).length, shared = list.length - only;
   h += V.catDelAsk===catId
     ? `<div class="card"><b>Удалить категорию «${esc(catName(catId))}»?</b>
@@ -932,10 +1088,54 @@ function viewDone(){
   return header("",{back:true}) + `<div class="card front"><div style="font-size:22px;font-weight:700">Готово</div><p class="muted">${s.kind==="new" ? `Новых слов взято в изучение: ${s.count}. Первое повторение — завтра.` : `Повторено карточек: ${s.count}.`}</p></div><button class="btn" data-act="back">К экрану «Учить»</button>`;
 }
 
+/* ---------- Напоминания (уведомления на телефон) ---------- */
+const VAPID_PUBLIC = "BCNXN3tEQbodcBYmg2Xo2jkC3_WNCYDa7qSdLBbB9lT2qDt4JphLvkOEKVNefjX43z6sl8l4yrX2BBpMs-9FhO0"; // открытый ключ уведомлений; закрытый хранится только в Supabase
+const pushSupported = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+function b64ToBytes(s){ const p = "=".repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from([...b].map(c=>c.charCodeAt(0))); }
+async function saveSub(sub, enabled){
+  const j = sub.toJSON();
+  const row = { endpoint:j.endpoint, p256dh:j.keys.p256dh, auth:j.keys.auth, user_id:sbUser.id, enabled,
+    tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC", daily_time: S.settings.remindTime || "20:00", updated_at: new Date().toISOString() };
+  const { error } = await sb.from("push_subs").upsert(row);
+  if (error) throw new Error("Не удалось сохранить настройки напоминаний: " + error.message);
+}
+async function remindOn(){
+  if (!sbUser){ V.remMsg = "Сначала войдите в облако (вверху «Настроек»)."; return render(); }
+  if (!pushSupported()){ V.remMsg = "Напоминания работают, когда HEYDI открыт со значка на экране «Домой» (iPhone, iOS 16.4 и новее)."; return render(); }
+  V.remBusy = true; V.remMsg = ""; render();
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") throw new Error("Уведомления не разрешены. Разрешить можно в «Настройках» iPhone → HEYDI → «Уведомления».");
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:b64ToBytes(VAPID_PUBLIC) });
+    await saveSub(sub, true);
+    S.settings.remind = true; persist(); V.remMsg = "";
+  } catch(e){ V.remMsg = e.message; S.settings.remind = false; persist(); }
+  V.remBusy = false; render();
+}
+async function remindOff(){
+  S.settings.remind = false; persist(); render();
+  try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+    if (sub){ if (sbUser) await sb.from("push_subs").delete().eq("endpoint", sub.endpoint); await sub.unsubscribe(); } } catch(e){}
+}
+async function remindTime(t){
+  S.settings.remindTime = t; persist();
+  try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub && sbUser) await saveSub(sub, true); }
+  catch(e){ V.remMsg = e.message; render(); }
+}
+function viewReminders(){
+  const on = !!S.settings.remind, t = S.settings.remindTime || "20:00";
+  const times = []; for (let h=6; h<=23; h++){ times.push(String(h).padStart(2,"0")+":00"); if (h<23) times.push(String(h).padStart(2,"0")+":30"); }
+  return `<div class="card">
+    <label class="switch" for="s-remind" style="margin-top:0"><span>Напоминания</span><input type="checkbox" id="s-remind" ${on?"checked":""} ${V.remBusy?"disabled":""}></label>
+    ${on ? `<label class="set" for="s-rtime">Время ежедневного напоминания</label><select class="full" id="s-rtime">${times.map(x=>`<option ${x===t?"selected":""}>${x}</option>`).join("")}</select>` : ""}
+    ${V.remMsg ? `<div class="notice warn">${esc(V.remMsg)}</div>` : ""}</div>`;
+}
+
 /* ---------- Резервная копия ---------- */
 function exportBackup(){
   const data = JSON.parse(JSON.stringify(S));
-  delete data.settings.aiKey; delete data.settings.aiBusy;
+  delete data.settings.aiKey; delete data.settings.claudeKey; delete data.settings.aiBusy;
   const blob = new Blob([JSON.stringify({app:"word-cards", version:2, exported:new Date().toISOString(), data}, null, 1)], {type:"application/json"});
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `heydi-kopiya-${dkey()}.json`;
   document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -951,7 +1151,7 @@ function importBackup(file){
     if (!data || !data.langs || !data.langs.en || !data.settings){ V.bkMsg = {text:"Это не файл копии «Карточек слов»."}; return render(); }
     const n = Object.values(data.langs).reduce((s,l)=>s+Object.keys(l.words||{}).length, 0);
     if (!confirm(`Загрузить копию от ${(d.exported||"").slice(0,10)} (${n} слов)? Текущие слова, категории и прогресс на этом устройстве будут заменены.`)) return;
-    const keep = {aiKey:S.settings.aiKey, aiModel:S.settings.aiModel, aiFast:S.settings.aiFast, aiModels:S.settings.aiModels};
+    const keep = Object.fromEntries(AI_KEYS.map(k=>[k, S.settings[k]]));
     S = data; S.settings = {...S.settings, ...Object.fromEntries(Object.entries(keep).filter(([,v])=>v))};
     save(); V.bkMsg = {ok:true, text:`Копия загружена: ${n} слов.`}; render();
   };
@@ -964,7 +1164,12 @@ async function bulkCreate(){
   const a = V.adding; if (!a || a.busy) return;
   const seen = new Set(), list = (a.bulkRows||[]).map(s=>s.trim()).filter(s=>s && !seen.has(s.toLowerCase()) && seen.add(s.toLowerCase())).slice(0, 50);
   if (!list.length) return;
-  if (!aiReady()){ a.msg = `<div class="notice warn">Чтобы ИИ создавал карточки, добавьте ключ Gemini в «Настройках».</div>`; return render(); }
+  if (!navigator.onLine){ // без интернета — все слова в черновики
+    let n = 0; for (const t of list) if (!existingFor(t).length && addDraft(t, a.cat)) n++;
+    S.lastCat[S.lang] = a.cat; save(); V.adding = null;
+    return alertMsg(n ? `Сохранено в черновиках: ${n}` : "Эти слова уже есть в словаре или в черновиках.");
+  }
+  if (!aiReady()){ a.msg = `<div class="notice warn">Чтобы ИИ создавал карточки, добавьте ключ ИИ в «Настройках».</div>`; return render(); }
   // каждое слово проходит те же шаги, что и одно: исправление, варианты, выбор значения, предложение
   Object.assign(a, {bulk:false, queue:list, qi:0, made:[], skipped:[], failed:[], msg:""});
   nextBulk();
@@ -977,9 +1182,11 @@ function nextBulk(){
     a.busy = null; a.res = null; a.sentence = null;
     a.bulkDone = `<p style="margin:8px 0 0">Создано карточек: <b>${a.made.length}</b>${a.made.length ? ` — ${esc(a.made.join(", "))}` : ""}.</p>`
       + (a.skipped.length ? `<p class="small muted" style="margin:6px 0 0">Пропущено: ${esc(a.skipped.join(", "))}.</p>` : "")
-      + (a.failed.length ? `<p class="small" style="margin:6px 0 0;color:var(--bad)">Не получилось: ${esc(a.failed.join(", "))}. Попробуйте добавить их ещё раз.</p>` : "");
+      + (a.failed.length ? `<p class="small" style="margin:6px 0 0;color:var(--bad)">Не получилось: ${esc(a.failed.join(", "))}. Попробуйте добавить их ещё раз.</p>` : "")
+      + (a.offline ? `<p class="small" style="margin:6px 0 0;color:var(--warn)">Сохранено в черновиках: ${a.offline}</p>` : "");
     a.queue = null; return render();
   }
+  if (a.qcats) a.cat = a.qcats[a.qi] ?? a.cat; // черновики: у каждого своя категория
   a.text = a.queue[a.qi]; a.res = null; a.sentence = null; a.picked = null; a.pick = null; a.msg = "";
   setTimeout(()=>analyze(a.text, false), a.qi ? 2500 : 0); // пауза между словами — чтобы не упираться в лимит бесплатных запросов
 }
@@ -990,35 +1197,26 @@ async function bulkWait(text){
   if (V.adding===a) analyze(text, false);
 }
 // В режиме списка: записать результат по текущему слову и перейти к следующему
-function bulkStep(kind, what){ const a = V.adding; if (!a?.queue) return false; a.retries = 0; a[kind].push(...[].concat(what)); a.qi++; nextBulk(); return true; }
+function bulkStep(kind, what){ const a = V.adding; if (!a?.queue) return false; a.retries = 0; a[kind].push(...[].concat(what));
+  if (kind==="made") removeDraft(a.qdrafts?.[a.qi]); // карточка из черновика создана — черновик больше не нужен
+  a.qi++; nextBulk(); return true; }
 function alertMsg(m){ V.exMsg = null; V.toast = m; render(); setTimeout(()=>{ V.toast = null; render(); }, 4000); }
 
 /* ---------- Тренировка: 3 этапа ---------- */
-const STAGES = ["Написание", "Словосочетания", "Своё предложение"];
-const SCH_CHECK = OBJ({wordUsedCorrectly:BOOL, otherMistakes:BOOL, corrected:STR, commentRu:STR});
+// Тренировка: 1 — на слух, 2 — написание по значению, 3 и 4 — два своих предложения (проверяет ИИ)
+const STAGES = ["На слух", "Написание", "Своё предложение", "Ещё одно предложение"];
+const SENT = 2, DONE = STAGES.length; // с какого этапа — предложения; номер «тренировка пройдена»
+const SCH_CHECK = OBJ({wordUsedCorrectly:BOOL, otherMistakes:BOOL, corrected:STR, commentRu:STR, natural:STR, naturalRu:STR});
 const normAns = s => String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[.,!?;:"«»()]/g, " ").replace(/\s+/g, " ").trim();
 // Автоозвучка — только если включена в настройках; кнопки озвучки работают всегда
 function autoSpeak(text){ if (S.settings.autoSpeak) speak(text); }
-// Пункты этапа 2: три сочетания + конструкции из «Употребляется»
-function trainItems(c){ return [...c.coll.map(x=>({en:x[0], ru:x[1], kind:"Сочетание"})), ...(c.pat||[]).map(x=>({en:x[0], ru:x[1], kind:"Употребляется"}))]; }
-function answersFor(en, kind){
-  const out = new Set([normAns(en)]);
-  if (kind==="Употребляется"){
-    const core = normAns(en.replace(/someone's|somebody's|one's|someone|somebody|something|sb|sth|somewhere|\//gi, " "));
-    out.add(core); out.add(core.replace(/ (do|doing)$/, ""));
-  }
-  return out;
-}
 function startTrain(wid, from){
   const w = L().words[wid]; if (!w) return;
-  go({type:"train", wid, stage:0, item:0, hint:0, msg:null, from});
+  go({type:"train", wid, stage:0, hint:0, msg:null, from, sents:[]});
+  speak(w.card.word); // этап 1 — слово звучит сразу
   document.getElementById("tin")?.focus();
 }
-function trainTarget(t, c){
-  if (t.stage===0) return {en:c.word};
-  if (t.stage===1) return trainItems(c)[t.item];
-  return null;
-}
+function trainTarget(t, c){ return t.stage < SENT ? {en:c.word} : null; }
 // Подсказка: открываем первые k букв, остальные — «_»; someone/something видны сразу
 function maskText(target, k){
   let n = 0;
@@ -1027,73 +1225,85 @@ function maskText(target, k){
 }
 function hintHtml(t, c){
   if (!t.hint) return "";
-  if (t.stage===2){
-    const ex = c.ex[0]?.[0] || "", start = (c.ex[1]?.[0] || ex).split(" ").slice(0,3).join(" ");
+  if (t.stage >= SENT){ // для 1-го предложения — пример 1, для 2-го — пример 2
+    const i = t.stage - SENT, ex = c.ex[i]?.[0] || c.ex[0]?.[0] || "", start = (c.ex[i+1]?.[0] || c.ex[0]?.[0] || ex).split(" ").slice(0,3).join(" ");
     return `<div class="notice"><span class="muted">Пример:</span> ${say(ex)}${t.hint>1 ? `<br><span class="muted">Можно начать так:</span> <b>${esc(start)}…</b>` : ""}</div>`;
   }
-  const target = trainTarget(t, c).en;
-  const k = (t.stage===1 ? target.split(" ")[0].length : 1) + t.hint - 1;
-  return `<div class="notice mask">${maskText(target, k)}</div>`;
+  return `<div class="notice mask">${maskText(c.word, t.hint)}</div>`;
 }
 function viewTrain(){
   const t = V.screen, w = L().words[t.wid];
   if (!w) return header("",{back:true}) + `<p class="muted hint">Слово не найдено.</p>`;
   const c = w.card;
-  if (t.stage===3) return header("",{back:true}) + `<div class="card front"><div style="font-size:22px;font-weight:700">Тренировка пройдена</div>
-      <p class="muted">Слово <b>${esc(c.word)}</b>: все три этапа.</p></div><button class="btn" data-act="back">Вернуться</button>`;
+  if (t.stage===DONE) return header("",{back:true}) + `<div class="card front"><div style="font-size:22px;font-weight:700">Тренировка пройдена</div>
+      <p class="muted">Слово <b>${esc(c.word)}</b>: ${t.skipped ? `пройдено этапов — ${DONE - t.skipped} из ${DONE}, пропущено — ${t.skipped}` : `все ${DONE} этапа`}.</p></div><button class="btn" data-act="back">Вернуться</button>`;
   let h = header("",{back:true}) + `<div class="steps">${STAGES.map((s,i)=>`<span class="${i<t.stage?"done":i===t.stage?"on":""}">${i+1}</span>`).join("")}</div>
-    <div class="progress" style="margin-top:4px">Этап ${t.stage+1} из 3 · ${STAGES[t.stage]}</div>`;
+    <div class="progress" style="margin-top:4px">Этап ${t.stage+1} из ${DONE} · ${STAGES[t.stage]}</div>`;
   let task = "";
-  if (t.stage===0) task = `<div class="muted small">Напишите по-английски</div><div class="task">${esc(c.meaning)}</div><div class="muted small">${esc(c.pos)}</div>`;
-  if (t.stage===1){ const items = trainItems(c), it = items[t.item];
-    task = `<div class="muted small">${it.kind} ${t.item+1} из ${items.length} · напишите по-английски полностью</div><div class="task">${esc(it.ru)}</div>`; }
-  if (t.stage===2) task = `<div class="muted small">Придумайте своё предложение со словом</div><div class="task">${esc(c.word)}</div><div class="muted small">${esc(c.meaning.split(";").slice(0,2).join(";"))}</div>`;
+  if (t.stage===0) task = `<div class="muted small">Послушайте и напишите слово</div>
+    <button class="btn sec spkbig" data-say="${esc(c.word)}" aria-label="Послушать ещё раз" title="Послушать ещё раз"><span class="spkic">${SPK}</span></button>`;
+  if (t.stage===1) task = `<div class="muted small">Напишите по-английски</div><div class="task">${esc(c.meaning)}</div><div class="muted small">${esc(c.pos)}</div>`;
+  if (t.stage >= SENT){
+    const coll = c.coll || [];
+    task = `<div class="muted small">${t.stage===SENT ? "Придумайте своё предложение со словом или словосочетанием" : "Придумайте ещё одно, другое предложение"}</div><div class="task">${esc(c.word)}</div><div class="muted small">${esc(c.meaning.split(";").slice(0,2).join(";"))}</div>
+      ${coll.length ? `<div class="tcoll"><div class="muted small" style="margin-bottom:4px">Сочетания</div>${coll.map(x=>`<div>${say(x[0])} <span class="muted">— ${esc(x[1])}</span></div>`).join("")}</div>` : ""}`;
+  }
   h += `<div class="card front tcard">${task}</div>`;
-  h += t.stage===2
+  h += t.stage >= SENT
     ? `<textarea class="full" id="tin" rows="3" placeholder="Ваше предложение по-английски" autocapitalize="sentences" spellcheck="false" ${t.busy||t.passed?"disabled":""}>${esc(t.text||"")}</textarea>`
     : `<input class="full" id="tin" placeholder="Ответ" autocapitalize="off" autocomplete="off" spellcheck="false" value="${esc(t.text||"")}" ${t.ok?"disabled":""}>`;
   h += hintHtml(t, c);
   if (t.msg) h += t.msg;
   if (t.busy) h += `<div class="busy" style="margin-top:12px"><span class="spin"></span>ИИ проверяет предложение…</div>`;
-  else if (t.passed) h += `<button class="btn" data-act="tnext" style="margin-top:12px">Завершить тренировку</button>`;
-  else if (!t.ok) h += `<div class="row rate" style="margin-top:12px"><button class="btn sec" data-act="thint">Подсказка</button><button class="btn" data-act="tcheck">Проверить</button></div>`;
+  else if (t.passed) h += `<button class="btn" data-act="tnext" style="margin-top:12px">${t.stage===DONE-1 ? "Завершить тренировку" : "Дальше"}</button>`;
+  else if (!t.ok) h += `<div class="row rate" style="margin-top:12px"><button class="btn sec" data-act="thint">Подсказка</button><button class="btn" data-act="tcheck">Проверить</button></div>
+    <button class="linkbtn" data-act="tskip" style="margin:10px auto 0">Пропустить этап</button>`;
   return h;
 }
 function trainNext(){
   const t = V.screen, w = L().words[t.wid];
-  t.hint = 0; t.msg = null; t.text = ""; t.ok = false;
-  if (t.stage===1 && t.item < trainItems(w.card).length-1) t.item++;
-  else { t.stage++; t.item = 0; }
-  if (t.stage===3){ const d = logDay(); d.trained = (d.trained||0) + 1; save(); }
+  if (!w) return;
+  t.hint = 0; t.msg = null; t.text = ""; t.ok = false; t.passed = false; t.showColl = false;
+  t.stage++;
+  // если пропустили все этапы — в активность дня не считаем
+  if (t.stage===DONE && (t.skipped||0) < DONE){ const d = logDay(); d.trained = (d.trained||0) + 1; save(); }
   render(); document.getElementById("tin")?.focus();
 }
 const resBox = (ok, title, body="") => `<div class="res ${ok?"ok":"bad"}"><div class="res-h">${title}</div>${body}</div>`;
 async function trainCheck(){
   const t = V.screen, w = L().words[t.wid], c = w.card, el = document.getElementById("tin");
   const val = (el?.value || "").trim(); t.text = val; if (!val || t.ok || t.busy || t.passed) return;
-  if (t.stage < 2){
-    const tg = trainTarget(t, c), ok = answersFor(tg.en, tg.kind).has(normAns(val));
+  if (t.stage < SENT){
+    const tg = trainTarget(t, c), ok = normAns(tg.en) === normAns(val);
     if (!ok){ t.msg = resBox(false, "Неверно. Попробуйте ещё раз."); render(); const f = document.getElementById("tin"); f.focus(); f.select(); return; }
     t.ok = true; t.msg = resBox(true, "Верно"); render(); autoSpeak(tg.en);
     setTimeout(()=>{ if (V.screen===t) trainNext(); }, 1000);
     return;
   }
+  if ((t.sents ||= []).some(s => normAns(s) === normAns(val))){ t.msg = resBox(false, "Это предложение уже было. Придумайте другое."); return render(); } // бесплатно, без ИИ
   if (!aiReady()){ t.msg = resBox(false, "Для проверки предложения нужен ключ ИИ в «Настройках»."); return render(); }
   t.busy = true; t.msg = null; render();
   try {
-    const r = await gemini(`A Russian-speaking learner of English wrote a sentence to practise the word «${c.word}» (meaning: «${c.meaning}»).
+    const r = await gemini(`A Russian-speaking learner of English wrote a sentence to practise the word «${c.word}» (meaning: «${c.meaning}»). The learner may use the word on its own or in a collocation (e.g. ${(c.coll||[]).map(x=>"«"+x[0]+"»").join(", ") || "any"}).
 Sentence: «${val}»
-- wordUsedCorrectly: true if «${c.word}» (any grammatical form) is in the sentence and is used correctly and naturally in a fitting meaning. Ignore other mistakes for this field.
+- wordUsedCorrectly: true if «${c.word}» (any grammatical form, alone or inside a collocation) is in the sentence and is used correctly and naturally in a fitting meaning. Ignore other mistakes for this field.
 - otherMistakes: true if there are any other grammar, spelling or word-choice mistakes.
 - corrected: the corrected, natural version of the whole sentence, keeping its meaning (the same sentence if there are no mistakes).
-- commentRu: a very short explanation in Russian (1–2 sentences) of what is wrong; empty string if nothing is wrong.`, SCH_CHECK);
+- commentRu: a very short explanation in Russian (1–2 sentences) of what is wrong; empty string if nothing is wrong.
+- natural: ONLY if a native speaker would clearly say this more naturally (even when the sentence is already correct), give the more natural version, keeping the learner's meaning and keeping «${c.word}» in it. Do not change it just for a personal style preference, and never only for contractions (he is → he's), punctuation or one tiny word. If the corrected sentence already sounds natural, empty string.
+- naturalRu: if natural is not empty, a very short explanation in Russian (1 sentence) of why it sounds more natural; otherwise empty string.`, SCH_CHECK);
     if (V.screen!==t) return;
     t.busy = false;
     if (r.wordUsedCorrectly){
-      t.passed = true;
+      t.passed = true; t.sents.push(val);
       const fix = r.otherMistakes && r.corrected
         ? `<div class="res-sub">Другие ошибки</div><div class="small muted">${esc(r.commentRu||"")}</div><div class="res-sub">Правильно</div><div class="res-fix">${say(r.corrected)}</div>` : "";
-      t.msg = resBox(true, "Верно: слово использовано правильно", fix);
+      const base = r.otherMistakes && r.corrected ? r.corrected : val;
+      // разница только в сокращениях (he is → he's) или знаках — не показываем
+      const plain = s => normAns(s).replace(/can't/g,"can not").replace(/won't/g,"will not").replace(/n't/g," not").replace(/'re/g," are").replace(/'m/g," am").replace(/'ve/g," have").replace(/'ll/g," will").replace(/'d/g," would").replace(/'s/g," is").replace(/\s+/g,"");
+      const nat = r.natural && plain(r.natural) !== plain(base)
+        ? `<div class="res-sub">Звучит естественнее</div><div class="res-fix">${say(r.natural)}</div>${r.naturalRu ? `<div class="small muted" style="margin-top:4px">${esc(r.naturalRu)}</div>` : ""}` : "";
+      t.msg = resBox(true, "Верно: слово использовано правильно", fix + nat);
       autoSpeak(r.otherMistakes && r.corrected ? r.corrected : val);
     } else t.msg = resBox(false, "Неверно: слово использовано неправильно", r.commentRu ? `<div class="small muted" style="margin-top:6px">${esc(r.commentRu)}</div>` : "");
   } catch(e){ t.busy = false; t.msg = resBox(false, esc(e.message)); }
@@ -1102,11 +1312,13 @@ Sentence: «${val}»
 
 function viewSettings(){
   const vs = langVoices("en");
-  return header("Настройки") + viewAccount() + `<div class="card">
+  return header("Настройки", {right: themeBtn()}) + viewAccount() + viewReminders() + `<div class="card">
     <label class="set" for="s-new">Новых слов в день</label>
     <select class="full" id="s-new">${[3,5,10,15,20,30,50].map(n=>`<option ${n==S.settings.newPerDay?"selected":""}>${n}</option>`).join("")}</select>
     <label class="set" for="s-mode">Режим повторения</label>
     <select class="full" id="s-mode"><option value="schedule" ${S.settings.mode==="schedule"?"selected":""}>По расписанию — только слова, которые пора повторить</option><option value="free" ${S.settings.mode==="free"?"selected":""}>Свободно — все слова на изучении</option></select>
+    <label class="set" for="s-last">Последнее повторение через</label>
+    <select class="full" id="s-last">${[30,60,90,180].map(d=>`<option value="${d}" ${d==(S.settings.lastDays||60)?"selected":""}>${d} дней</option>`).join("")}</select>
     <label class="set" for="s-front">При повторении сначала показывать</label>
     <select class="full" id="s-front"><option value="en" ${S.settings.front==="en"?"selected":""}>Английское слово</option><option value="ru" ${S.settings.front==="ru"?"selected":""}>Русское значение</option></select>
   </div>
@@ -1119,13 +1331,23 @@ function viewSettings(){
     <button class="btn sec" style="margin-top:12px" data-say="Speaking several languages gives her a clear advantage at work.">Проверить голос</button>
     <p class="small muted">Голоса лучше качества можно скачать в настройках системы: на Mac и iPhone — «Универсальный доступ → Устная речь».</p>
   </div>
-  <div class="card"><b>ИИ (Gemini)</b>
+  <div class="card"><b>ИИ</b>
     <p class="small muted" style="margin:6px 0 10px">Создаёт карточки и новые примеры. Если вы вошли в облако, ключ хранится в вашей защищённой записи и сам появится на других устройствах после входа.</p>
+    <label class="set" for="s-prov" style="margin-top:0">Какой ИИ использовать</label>
+    <select class="full" id="s-prov"><option value="gemini" ${isClaude()?"":"selected"}>Gemini (бесплатно)</option><option value="claude" ${isClaude()?"selected":""}>Claude (платно)</option></select>
+    ${isClaude() ? `<label class="set" for="s-ckey">Ключ Claude</label>
+    <input class="full" id="s-ckey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставьте ключ API" value="${esc(S.settings.claudeKey||"")}">
+    <button class="btn" style="margin-top:10px" data-act="checkckey" ${V.ckeyMsg?.busy?"disabled":""}>Проверить ключ</button>
+    ${V.ckeyMsg ? `<div class="notice ${V.ckeyMsg.ok?"":"warn"}">${esc(V.ckeyMsg.text)}</div>` : ""}
+    <label class="set" for="s-cmodel">Модель</label>
+    <select class="full" id="s-cmodel">${CLAUDE_MODELS.map(m=>`<option value="${m.id}" ${m.id===(S.settings.claudeModel||CLAUDE_MODELS[0].id)?"selected":""}>${esc(m.name)}</option>`).join("")}</select>
+    <p class="small muted" style="margin:12px 0 0">Ключ: <b>console.anthropic.com</b> → «API keys» → «Create key». Оплата — с баланса в консоли.</p></div>` : `
+    <label class="set" for="s-key">Ключ Gemini</label>
     <input class="full" id="s-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставьте ключ API" value="${esc(S.settings.aiKey||"")}">
     <button class="btn" style="margin-top:10px" data-act="checkkey" ${V.keyMsg?.busy?"disabled":""}>Проверить ключ</button>
     ${V.keyMsg ? `<div class="notice ${V.keyMsg.ok?"":"warn"}">${esc(V.keyMsg.text)}</div>` : ""}
     ${(S.settings.aiModels||[]).length ? modelSelect("s-model", "Модель для карточек и примеров", S.settings.aiModel) + modelSelect("s-fast", "Модель для разбора слова (быстрая)", S.settings.aiFast||S.settings.aiModel) + `<p class="small muted" style="margin:8px 0 0">Если модель перегружена, программа сама попробует другую.</p>` : ""}
-    <p class="small muted" style="margin:12px 0 0">Как получить бесплатный ключ: откройте <b>aistudio.google.com</b>, войдите через Google-аккаунт, нажмите «Get API key» → «Create API key», скопируйте ключ и вставьте сюда.</p></div>
+    <p class="small muted" style="margin:12px 0 0">Как получить бесплатный ключ: откройте <b>aistudio.google.com</b>, войдите через Google-аккаунт, нажмите «Get API key» → «Create API key», скопируйте ключ и вставьте сюда.</p></div>`}
   <div class="card"><b>Резервная копия</b>
     <p class="small muted" style="margin:6px 0 10px">Файл со всеми словами, категориями и прогрессом (обоих языков). Ключ ИИ в файл не попадает.</p>
     <div class="row rate"><button class="btn sec" data-act="export">Скачать копию</button><button class="btn sec" data-act="import">Загрузить копию</button></div>
@@ -1156,7 +1378,7 @@ function render(){
   if (V.tab==="dict" && (!sc || sc.type==="cat")) h += V.adding
     ? `<div class="backdrop" data-act="canceladd"></div><div class="sheet">${addForm()}</div>`
     : `<button class="fab" data-act="addword">+ Слово</button>`;
-  if (!navigator.onLine) h += `<div class="netoff" title="Нет сети: изменения сохранятся в облако, когда появится интернет"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 5.2-2.8"/><path d="M19 12.9a10 10 0 0 0-2.4-1.7"/><path d="M2 8.8a15 15 0 0 1 4.2-2.7"/><path d="M22 8.8a15 15 0 0 0-11.3-3.8"/><circle cx="12" cy="20" r="1"/></svg></div>`;
+  // значок «нет сети» — в шапке рядом с флажком языка (см. flagHtml)
   if (V.toast) h += `<div class="toast">${esc(V.toast)}</div>`;
   document.getElementById("app").innerHTML = h;
   renderTabs();
@@ -1191,14 +1413,14 @@ function nextInSession(){
 function rate(r){
   const s = V.screen, w = L().words[s.queue[s.i]];
   const now = dayStart();
-  if (r===2){ w.stage = Math.min(w.stage+1, INTERVALS.length-1); w.due = now + INTERVALS[w.stage]*DAY; }
+  if (r===2){ w.stage = Math.min(w.stage+1, REPS); w.due = w.stage >= REPS ? 8.64e15 : nextDue(w.stage); } // 6-е «Помню» — больше не повторяется
   else {
-    w.stage = 0; w.due = now + DAY;
+    w.stage = 0; w.due = nextDue(0); // «Не помню» — с начала, через 30 минут
     if (!s.again) s.again = {};
     if (!s.again[w.id]){ s.again[w.id]=1; s.queue.push(w.id); } // вернётся в конце этого занятия
   }
   w.revCount = (w.revCount||0) + 1; w.lastRev = Date.now();
-  if (w.stage >= KNOWN_STAGE && !w.knownAt) w.knownAt = Date.now(); // дошло до 30 дней — «полностью выучено»
+  if (w.stage >= KNOWN_STAGE && !w.knownAt) w.knownAt = Date.now(); // 6 повторений — «полностью выучено»
   logDay().reviews++; s.count++;
   save();
   nextInSession();
@@ -1209,7 +1431,12 @@ function createWord(){
   const text = (document.getElementById("newword")?.value ?? a.text ?? "").trim();
   a.text = text; if (!text) return;
   if (S.lang!=="en"){ a.msg = `<div class="notice">Карточки для турецкого появятся после английского.</div>`; return render(); }
-  if (!aiReady()){ a.msg = `<div class="notice warn">Чтобы ИИ создавал карточки, добавьте ключ Gemini в «Настройках». <button class="reveal" data-act="gosettings">Открыть настройки</button></div>`; return render(); }
+  if (!navigator.onLine){ // без интернета — в черновики
+    if (existingFor(text).length){ a.msg = `<div class="notice warn">Это слово уже есть в словаре.</div>`; return render(); }
+    const ok = addDraft(text, a.cat); V.adding = null;
+    return alertMsg(ok ? "Сохранено в черновике" : `«${text}» уже есть в черновиках.`);
+  }
+  if (!aiReady()){ a.msg = `<div class="notice warn">Чтобы ИИ создавал карточки, добавьте ключ ИИ в «Настройках». <button class="reveal" data-act="gosettings">Открыть настройки</button></div>`; return render(); }
   analyze(text, false);
 }
 async function analyze(text, exact){
@@ -1235,7 +1462,7 @@ async function analyze(text, exact){
     if (r.senses.length > 1){ const i = r.senses.findIndex(s=>!ex.some(w=>(w.card.sense||"").toLowerCase()===s.ru.toLowerCase())); a.pick = i>=0 ? i : null; }
     if (r.senses.length <= 1 && !(r.alternatives||[]).length && !ex.length) return makeCards(); // спрашивать нечего — сразу создаём
     render();
-  } catch(e){ if (V.adding!==a) return; a.busy = null; if (a.queue){ if (e.limit && (a.retries = (a.retries||0) + 1) <= 3){ return bulkWait(text); } a.retries = 0; return bulkStep("failed", text); } a.msg = `<div class="notice warn">${esc(e.message)}</div>`; render(); }
+  } catch(e){ if (V.adding!==a) return; if (isNetErr(e)) return netFallback(a); a.busy = null; if (a.queue){ if (e.limit && (a.retries = (a.retries||0) + 1) <= 3){ return bulkWait(text); } a.retries = 0; return bulkStep("failed", text); } a.msg = `<div class="notice warn">${esc(e.message)}</div>`; render(); }
 }
 // Предложение: по карточке на каждое выбранное слово, предложение сохраняется как «Встретилось в»
 async function makeSentenceCards(){
@@ -1254,10 +1481,12 @@ async function makeSentenceCards(){
     }
   } catch(e){
     if (V.adding!==a) return;
+    if (isNetErr(e)){ if (a.queue && ids.length) a.made.push(...ids.map(id=>L().words[id].card.word)); return netFallback(a); }
     if (a.queue){ a.busy = null; if (ids.length) a.made.push(...ids.map(id=>L().words[id].card.word)); if (e.limit && !ids.length && (a.retries = (a.retries||0) + 1) <= 3) return bulkWait(a.text); return bulkStep("failed", a.text); }
     a.busy = null; a.msg = `<div class="notice warn">${esc(e.message)}${ids.length ? ` Уже создано карточек: ${ids.length}.` : ""}</div>`; return render();
   }
   if (a.queue){ a.busy = null; return bulkStep("made", ids.map(id=>L().words[id].card.word)); }
+  removeDraft(a.draftId);
   S.lastCat[S.lang] = a.cat; save();
   const from = V.screen; V.adding = null;
   if (ids.length>1) return go({type:"cat", id:a.cat});
@@ -1273,11 +1502,12 @@ async function makeCards(){
     card = await aiCard(r.headword, sense);
     if (V.adding!==a) return;
     if (!card.coll.length || !card.ex.length || !card.meaning) throw new Error("ИИ вернул неполную карточку. Попробуйте ещё раз.");
-  } catch(e){ if (V.adding!==a) return; a.busy = null; if (a.queue){ if (e.limit && (a.retries = (a.retries||0) + 1) <= 3) return bulkWait(a.text); return bulkStep("failed", a.text); } a.msg = `<div class="notice warn">${esc(e.message)}</div>`; return render(); }
+  } catch(e){ if (V.adding!==a) return; if (isNetErr(e)) return netFallback(a); a.busy = null; if (a.queue){ if (e.limit && (a.retries = (a.retries||0) + 1) <= 3) return bulkWait(a.text); return bulkStep("failed", a.text); } a.msg = `<div class="notice warn">${esc(e.message)}</div>`; return render(); }
   const id = uid();
   L().words[id] = { id, key:null, card, cats:[a.cat], status:"new", stage:0, due:0, note:"", added:Date.now(), started:0,
     seenAs: a.text.toLowerCase()!==r.headword.toLowerCase() ? a.text : "" };
   if (a.queue){ a.busy = null; return bulkStep("made", card.word); }
+  removeDraft(a.draftId);
   S.lastCat[S.lang] = a.cat; save();
   const from = V.screen; V.adding = null;
   go({type:"word", id, from});
@@ -1298,6 +1528,17 @@ async function rewriteExample(wid, i, mode){
 }
 function nameOf(id){ return (S.settings.aiModels||[]).find(m=>m.id===id)?.name || id; }
 function modelSelect(id, label, cur){ return `<label class="set" for="${id}">${label}</label><select class="full" id="${id}">${S.settings.aiModels.map(m=>`<option value="${esc(m.id)}" ${m.id===cur?"selected":""}>${esc(m.name)}</option>`).join("")}</select>`; }
+async function checkClaudeKey(){
+  const el = document.getElementById("s-ckey"); S.settings.claudeKey = (el?.value||"").trim(); save();
+  if (!S.settings.claudeKey){ V.ckeyMsg = {text:"Вставьте ключ."}; return render(); }
+  V.ckeyMsg = {busy:true, text:"Проверяю…"}; render();
+  try {
+    const r = await claude('Reply with {"ok": true}.', OBJ({ok:BOOL}));
+    const name = CLAUDE_MODELS.find(m=>m.id===(S.settings.claudeModel||CLAUDE_MODELS[0].id))?.name;
+    V.ckeyMsg = r && r.ok !== undefined ? {ok:true, text:"Ключ работает. Модель: " + name + "."} : {text:"ИИ ответил непонятно. Попробуйте ещё раз."};
+  } catch(e){ V.ckeyMsg = {text:e.message}; }
+  render();
+}
 async function checkKey(){
   const el = document.getElementById("s-key"); S.settings.aiKey = (el?.value||"").trim(); save();
   if (!S.settings.aiKey){ V.keyMsg = {text:"Вставьте ключ."}; return render(); }
@@ -1315,7 +1556,7 @@ async function checkKey(){
 }
 
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-say],[data-act],[data-tab],[data-lang],[data-cat],[data-word],[data-rate],[data-reveal],[data-addhere],[data-alt],[data-exm],[data-bdel]");
+  const t = e.target.closest("[data-say],[data-act],[data-tab],[data-lang],[data-cat],[data-word],[data-rate],[data-reveal],[data-addhere],[data-alt],[data-exm],[data-bdel],[data-draft]");
   if (!t){ if (V.menu){ V.menu=false; render(); } return; }
   if (t.dataset.say !== undefined && !t.dataset.act){ speak(t.dataset.say); return; }
   if (t.dataset.tab){ V.tab=t.dataset.tab; V.screen=null; V.adding=null; V.addCat=false; V.menu=false; window.scrollTo(0,0); return render(); }
@@ -1324,7 +1565,8 @@ document.addEventListener("click", e => {
   if (t.dataset.word) return go({type:"word", id:t.dataset.word, from:V.screen});
   if (t.dataset.rate) return rate(+t.dataset.rate);
   if (t.dataset.reveal !== undefined){ const el=document.getElementById("tr"+t.dataset.reveal); el.hidden=false; t.remove(); return; }
-  if (t.dataset.addhere){ const w=L().words[t.dataset.addhere]; const c=V.adding.cat; if(!w.cats.includes(c)) w.cats.push(c); S.lastCat[S.lang]=c; save(); if (bulkStep("made", w.card.word + " (добавлено и сюда)")) return; V.adding=null; return go({type:"word", id:w.id, from:V.screen}); }
+  if (t.dataset.draft){ V.draftOpen = V.draftOpen===t.dataset.draft ? null : t.dataset.draft; V.draftEdit = null; return render(); }
+  if (t.dataset.addhere){ const w=L().words[t.dataset.addhere]; const c=V.adding.cat; if(!w.cats.includes(c)) w.cats.push(c); S.lastCat[S.lang]=c; save(); if (bulkStep("made", w.card.word + " (добавлено и сюда)")) return; removeDraft(V.adding.draftId); V.adding=null; return go({type:"word", id:w.id, from:V.screen}); }
   if (t.dataset.alt !== undefined && V.adding?.res){ const x = V.adding.res.alternatives[+t.dataset.alt]; if (x) analyze(x.headword, true); return; }
   if (t.dataset.exm) return rewriteExample(t.dataset.exw, +t.dataset.exi, t.dataset.exm);
   if (t.dataset.bdel !== undefined && V.adding?.bulkRows){ V.adding.bulkRows.splice(+t.dataset.bdel, 1); if (!V.adding.bulkRows.length) V.adding.bulkRows.push(""); return render(); }
@@ -1333,7 +1575,7 @@ document.addEventListener("click", e => {
   if (a==="delask"){ V.delAsk = V.screen.id; render(); window.scrollTo(0, document.body.scrollHeight); return; }
   if (a==="catdelask"){ V.catDelAsk = V.screen.id; render(); window.scrollTo(0, document.body.scrollHeight); return; }
   if (a==="catdelcancel"){ V.catDelAsk = null; return render(); }
-  if (a==="catdel"){ const c = V.screen.id;
+  if (a==="catdel"){ const c = V.screen.id; L().drafts = drafts().filter(d => d.cat!==c); // черновики этой категории — тоже
     for (const w of words()) if (w.cats.includes(c)){ w.cats = w.cats.filter(x=>x!==c); if (!w.cats.length) delete L().words[w.id]; }
     L().cats = L().cats.filter(x=>x.id!==c); if (S.sel[S.lang]===c) S.sel[S.lang]="all"; if (S.lastCat[S.lang]===c) S.lastCat[S.lang]=L().cats[0]?.id||null;
     save(); V.catDelAsk = null; return go(null); }
@@ -1347,15 +1589,18 @@ document.addEventListener("click", e => {
   if (a==="thint"){ const tr = V.screen; tr.hint++; render(); document.getElementById("tin")?.focus(); return; }
   if (a==="tcheck") return trainCheck();
   if (a==="tnext") return trainNext();
+  if (a==="tskip"){ V.screen.skipped = (V.screen.skipped||0) + 1; return trainNext(); }
+  if (a==="tcoll"){ V.screen.showColl = !V.screen.showColl; return render(); }
   if (a==="expand"){ V.screen.expanded = true; return render(); }
   if (a==="collapse"){ V.screen.expanded = false; render(); window.scrollTo(0,0); return; }
   if (a==="show"){ V.screen.shown=true; window.scrollTo(0,0); render(); const w=L().words[V.screen.queue[V.screen.i]]; if (S.settings.front==="ru") autoSpeak(w.card.word); return; }
   if (a==="learnword"||a==="skipword"){
     const s=V.screen, w=L().words[s.queue[s.i]];
     w.started = Date.now(); logDay().started++;
-    if (a==="learnword"){ w.status="learning"; w.stage=0; w.due=dayStart()+DAY; s.count++; } else w.status="skipped";
+    if (a==="learnword"){ w.status="learning"; w.stage=0; w.due=nextDue(0); s.count++; } // первое повторение через 30 минут else w.status="skipped";
     save(); return nextInSession();
   }
+  if (a==="theme"){ S.settings.theme = isDark() ? "light" : "dark"; save(); applyTheme(); render(); return; }
   if (a==="search"){ V.search = V.search==null ? "" : null; render(); document.getElementById("searchq")?.focus(); return; }
   if (a==="catren"){ V.catRename = V.screen.id; render(); document.getElementById("catname")?.focus(); return; }
   if (a==="catrencancel"){ V.catRename = null; return render(); }
@@ -1373,9 +1618,22 @@ document.addEventListener("click", e => {
   if (a==="savecat"){ const n=document.getElementById("newcat").value.trim(); if(!n) return; const c={id:uid(),name:n}; L().cats.push(c); S.lastCat[S.lang]=c.id; save(); V.addCat=false; return render(); }
   if (a==="addword"){ V.adding={text:"", cat:defaultAddCat()}; return render(); }
   if (a==="canceladd"){ V.adding=null; return render(); }
+  // черновики
+  if (a==="draftsgo") return startDrafts([...drafts()]);
+  if (a==="draftmake"){
+    const d = drafts().find(x=>x.id===V.draftOpen); if (!d) return;
+    if (!navigator.onLine) return alertMsg("Нет интернета");
+    if (!aiReady()) return alertMsg("Чтобы ИИ создавал карточки, добавьте ключ ИИ в «Настройках».");
+    V.draftOpen = null; V.adding = {text:d.text, cat:d.cat, draftId:d.id}; render(); return analyze(d.text, false);
+  }
+  if (a==="draftedit"){ V.draftEdit = V.draftOpen; render(); const f = document.getElementById("draftin"); f?.focus(); f?.setSelectionRange?.(f.value.length, f.value.length); return; }
+  if (a==="draftcancel"){ V.draftEdit = null; return render(); }
+  if (a==="draftsave"){ const d = drafts().find(x=>x.id===V.draftOpen), v = (document.getElementById("draftin")?.value||"").trim(); if (d && v){ d.text = v; save(); } V.draftEdit = null; return render(); }
+  if (a==="draftdel"){ removeDraft(V.draftOpen); V.draftOpen = null; return render(); }
   if (a==="createword") return createWord();
   if (a==="makecards") return makeCards();
   if (a==="checkkey") return checkKey();
+  if (a==="checkckey") return checkClaudeKey();
   if (a==="gosettings"){ V.tab="settings"; V.screen=null; V.adding=null; window.scrollTo(0,0); return render(); }
   if (a==="signin") return doAuth("in");
   if (a==="signup") return doAuth("up");
@@ -1385,7 +1643,7 @@ document.addEventListener("click", e => {
   if (a==="syncnow"){ SY.status=""; return pull(); }
   if (a==="export") return exportBackup();
   if (a==="import"){ document.getElementById("importfile").click(); return; }
-  if (a==="reset"){ if (confirm("Удалить все слова, категории и прогресс на этом устройстве?")){ const k=S.settings; S=freshState(); Object.assign(S.settings,{aiKey:k.aiKey, aiModel:k.aiModel, aiFast:k.aiFast, aiModels:k.aiModels}); save(); V={tab:"learn",screen:null}; render(); } return; }
+  if (a==="reset"){ if (confirm("Удалить все слова, категории и прогресс на этом устройстве?")){ const k=S.settings; S=freshState(); AI_KEYS.forEach(x=>{ if (k[x]!==undefined) S.settings[x]=k[x]; }); save(); V={tab:"learn",screen:null}; render(); } return; }
 });
 document.addEventListener("paste", e => {
   const t = e.target; if (t.dataset?.brow === undefined || !V.adding?.bulkRows) return;
@@ -1415,6 +1673,7 @@ document.addEventListener("input", e => {
   if (t.id==="searchq"){ V.search = t.value; const pos = t.selectionStart; render(); const f = document.getElementById("searchq"); if (f){ f.focus(); f.setSelectionRange(pos, pos); } }
   if (t.id==="tin" && V.screen?.type==="train"){ V.screen.text = t.value; }
   if (t.id==="s-key"){ S.settings.aiKey=t.value.trim(); V.keyMsg=null; save(); }
+  if (t.id==="s-ckey"){ S.settings.claudeKey=t.value.trim(); V.ckeyMsg=null; save(); }
   if (t.id==="s-rate"){ S.settings.rate=+t.value; document.getElementById("ratev").textContent=t.value; save(); }
 });
 document.addEventListener("change", e => {
@@ -1423,15 +1682,21 @@ document.addEventListener("change", e => {
   if (t.id==="addcatsel" && V.adding){ V.adding.cat=t.value; V.adding.msg=""; S.lastCat[S.lang]=t.value; save(); render(); }
   if (t.id==="s-new"){ S.settings.newPerDay=+t.value; save(); }
   if (t.id==="s-mode"){ S.settings.mode=t.value; save(); }
+  if (t.id==="s-last"){ S.settings.lastDays=+t.value; save(); render(); }
   if (t.id==="importfile" && t.files?.[0]){ importBackup(t.files[0]); t.value = ""; }
+  if (t.id==="s-remind"){ t.checked ? remindOn() : remindOff(); return; }
+  if (t.id==="s-rtime"){ remindTime(t.value); return; }
   if (t.id==="s-auto"){ S.settings.autoSpeak=t.checked; save(); }
   if (t.id==="s-front"){ S.settings.front=t.value; save(); }
   if (t.dataset.pick !== undefined && V.adding){ if (V.adding.sentence){ const i = +t.dataset.pick; t.checked ? V.adding.picked.add(i) : V.adding.picked.delete(i); } else V.adding.pick = t.dataset.pick==="all" ? "all" : +t.dataset.pick; V.adding.msg=""; render(); }
   if (t.id==="s-model"){ S.settings.aiModel=t.value; save(); }
   if (t.id==="s-fast"){ S.settings.aiFast=t.value; save(); }
+  if (t.id==="s-prov"){ S.settings.aiProvider=t.value; save(); render(); }
+  if (t.id==="s-cmodel"){ S.settings.claudeModel=t.value; V.ckeyMsg=null; save(); }
   if (t.id==="s-voice"){ S.settings.voice=t.value; save(); speak("advantage"); }
 });
 
+applyTheme();
 render();
 initSync();
 if ("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")) navigator.serviceWorker.register("sw.js").catch(()=>{});
