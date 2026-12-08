@@ -254,6 +254,33 @@ header.top.static{position:static}
 <body>
 <div id="app"></div>
 <nav class="tabs"><div class="in" id="tabs"></div></nav>
+<script>
+// Если HEYDI не смог запуститься — вместо белого экрана показываем, что случилось, и даём выход
+(function(){
+  var errs = [];
+  function show(){
+    var app = document.getElementById("app"); if (!app || app.children.length) return;
+    app.innerHTML = '<div style="padding:calc(40px + env(safe-area-inset-top)) 20px 20px;font:16px/1.45 -apple-system,Helvetica,Arial,sans-serif;color:#1d1d1f;background:#f6f5f2;min-height:100vh">'
+      + '<h2 style="margin:0 0 10px">HEYDI не запустился</h2>'
+      + '<p style="margin:0 0 12px;color:#6b6b70">Сделайте снимок экрана и пришлите его. Ваши слова в облаке — их не потерять.</p>'
+      + '<pre style="white-space:pre-wrap;word-break:break-word;font-size:12px;background:#fff;border:1px solid #e2dfd8;border-radius:10px;padding:10px">' + (errs.join("\n\n") || "нет текста ошибки").replace(/[<>&]/g, function(c){ return {"<":"&lt;",">":"&gt;","&":"&amp;"}[c]; }) + '\n\n' + navigator.userAgent + '</pre>'
+      + '<button onclick="location.reload()" style="width:100%;padding:14px;margin-top:12px;border:none;border-radius:12px;background:#2f5bd3;color:#fff;font-size:16px;font-weight:600">Перезагрузить</button>'
+      + '<button onclick="window.__heydiReset()" style="width:100%;padding:14px;margin-top:10px;border:1px solid #e2dfd8;border-radius:12px;background:#fff;color:#c43d3d;font-size:16px">Очистить HEYDI на этом устройстве</button>'
+      + '<p style="font-size:13px;color:#6b6b70">Очистка удаляет данные только с этого телефона. Потом войдите в аккаунт и нажмите «Взять данные из облака».</p></div>';
+  }
+  window.__heydiReset = function(){
+    if (!confirm("Удалить данные HEYDI с этого устройства? Слова в облаке останутся.")) return;
+    try { localStorage.removeItem("word-cards-v2"); } catch(e){}
+    var p = [];
+    if (navigator.serviceWorker) p.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); }));
+    if (window.caches) p.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }));
+    Promise.all(p).catch(function(){}).then(function(){ location.reload(); });
+  };
+  window.addEventListener("error", function(e){ errs.push((e.message || "Ошибка") + (e.lineno ? " (строка " + e.lineno + ":" + e.colno + ")" : "") + (e.error && e.error.stack ? "\n" + e.error.stack : "")); setTimeout(show, 0); });
+  window.addEventListener("unhandledrejection", function(e){ errs.push("Promise: " + ((e.reason && (e.reason.stack || e.reason.message)) || e.reason)); });
+  window.addEventListener("load", function(){ setTimeout(show, 1500); }); // запасной вариант: экран пустой без видимой ошибки
+})();
+</script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -436,10 +463,16 @@ async function pull(){
 }
 async function initSync(){
   if (!window.supabase){ SY.err = "Облако недоступно: нет связи с интернетом."; return; }
+  // открыли ссылку из письма «сброс пароля» — после входа покажем поле «Новый пароль»
+  const h = location.hash || "";
+  if (/type=recovery/.test(h)) V.recovery = true;
+  if (/error_description=/.test(h)){ const m = decodeURIComponent((h.match(/error_description=([^&]*)/)||[])[1]||"").replace(/\+/g," ");
+    SY.err = /expired|invalid/i.test(m) ? "Ссылка из письма устарела. Нажмите «Забыли пароль?» ещё раз." : m; V.tab = "settings"; history.replaceState(null, "", location.pathname); }
   sb = supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, autoRefreshToken:true}});
+  sb.auth.onAuthStateChange((ev, session)=>{ sbUser = session?.user || null; if (ev==="PASSWORD_RECOVERY"){ V.recovery = true; V.tab = "settings"; V.screen = null; render(); } });
   const {data} = await sb.auth.getSession();
   sbUser = data.session?.user || null;
-  sb.auth.onAuthStateChange((ev, session)=>{ sbUser = session?.user || null; });
+  if (V.recovery && sbUser){ V.tab = "settings"; V.screen = null; render(); }
   if (sbUser) pull();
   document.addEventListener("visibilitychange", ()=>{ if (!document.hidden && sbUser) pull(); });
   if (V.tab==="settings") render();
@@ -468,7 +501,33 @@ async function doAuth(kind){
     SY.status = "Вы вошли"; render(); pull();
   } catch(e){ SY.busy = false; SY.err = authErr(e); render(); }
 }
+// Пароль: письмо для сброса и смена пароля
+async function sendReset(){
+  const email = (document.getElementById("a-email")?.value || "").trim(); V.authEmail = email;
+  if (!email){ SY.err = "Введите почту — на неё придёт письмо для нового пароля."; SY.status = ""; return render(); }
+  SY.busy = true; SY.err = ""; render();
+  const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+  SY.busy = false;
+  if (error){ SY.err = authErr(error); return render(); }
+  SY.status = `Письмо отправлено на ${email}. Откройте его и нажмите ссылку — HEYDI попросит новый пароль.`; render();
+}
+async function savePassword(){
+  const p = document.getElementById("a-newpass")?.value || "";
+  if (p.length < 6){ SY.err = "Пароль слишком короткий: нужно хотя бы 6 символов."; SY.status = ""; return render(); }
+  SY.busy = true; SY.err = ""; render();
+  const {error} = await sb.auth.updateUser({password:p});
+  SY.busy = false;
+  if (error){ SY.err = /same|different/i.test(error.message||"") ? "Новый пароль должен отличаться от старого." : authErr(error); return render(); }
+  V.recovery = false; V.pwForm = false; SY.status = "Пароль изменён"; history.replaceState(null, "", location.pathname); render(); pull();
+}
 function viewAccount(){
+  const pwBox = (title, hint) => `<div class="card"><b>${title}</b>
+    <p class="small muted" style="margin:6px 0 10px">${hint}</p>
+    <input class="full" id="a-newpass" type="password" placeholder="Новый пароль (не меньше 6 символов)" autocomplete="new-password">
+    <div class="row rate" style="margin-top:10px">${V.recovery ? "" : `<button class="btn sec" data-act="pwcancel">Отмена</button>`}<button class="btn" data-act="pwsave" ${SY.busy?"disabled":""}>Сохранить пароль</button></div>
+    ${SY.err ? `<div class="notice warn">${esc(SY.err)}</div>` : ""}</div>`;
+  if (sb && sbUser && V.recovery) return pwBox("Новый пароль", `Придумайте новый пароль для <b>${esc(sbUser.email||"")}</b>.`);
+  if (sb && sbUser && V.pwForm) return pwBox("Сменить пароль", `Аккаунт <b>${esc(sbUser.email||"")}</b>. После смены на других устройствах входите с новым паролем.`);
   if (SY.ask) return `<div class="card"><b>Облако и синхронизация</b>
     <p style="margin:8px 0 12px">В облаке уже есть ваши данные: <b>${SY.ask.n} слов</b>. На этом устройстве сейчас <b>${SY.ask.m} слов</b>. Что оставить?</p>
     <button class="btn" data-act="takecloud">Взять данные из облака</button>
@@ -480,10 +539,12 @@ function viewAccount(){
     <p class="small muted" style="margin:6px 0 10px">Войдите, чтобы слова и прогресс хранились в облаке и были одинаковыми на всех устройствах.</p>
     <input class="full" id="a-email" type="email" placeholder="Почта" autocomplete="username" autocapitalize="off" value="${esc(V.authEmail||"")}">
     <input class="full" id="a-pass" type="password" placeholder="Пароль (не меньше 6 символов)" autocomplete="current-password" style="margin-top:8px">
-    <div class="row rate" style="margin-top:10px"><button class="btn sec" data-act="signup" ${SY.busy?"disabled":""}>Создать аккаунт</button><button class="btn" data-act="signin" ${SY.busy?"disabled":""}>Войти</button></div>${msg}</div>`;
+    <div class="row rate" style="margin-top:10px"><button class="btn sec" data-act="signup" ${SY.busy?"disabled":""}>Создать аккаунт</button><button class="btn" data-act="signin" ${SY.busy?"disabled":""}>Войти</button></div>
+    <button class="linkbtn" data-act="pwreset" style="margin:8px auto 0" ${SY.busy?"disabled":""}>Забыли пароль?</button>${msg}</div>`;
   return `<div class="card"><b>Облако и синхронизация</b>
     <p class="small muted" style="margin:6px 0 10px">Вы вошли как <b>${esc(sbUser.email||"")}</b>. Изменения сохраняются в облако автоматически.</p>
-    <div class="row rate"><button class="btn sec" data-act="syncnow" ${SY.busy?"disabled":""}>${SY.busy?"Синхронизация…":"Синхронизировать"}</button><button class="btn sec" data-act="signout">Выйти</button></div>${msg}</div>`;
+    <div class="row rate"><button class="btn sec" data-act="syncnow" ${SY.busy?"disabled":""}>${SY.busy?"Синхронизация…":"Синхронизировать"}</button><button class="btn sec" data-act="signout">Выйти</button></div>
+    <button class="linkbtn" data-act="pwform" style="margin:8px auto 0">Сменить пароль</button>${msg}</div>`;
 }
 
 
@@ -1647,6 +1708,10 @@ document.addEventListener("click", e => {
   if (a==="checkckey") return checkClaudeKey();
   if (a==="gosettings"){ V.tab="settings"; V.screen=null; V.adding=null; window.scrollTo(0,0); return render(); }
   if (a==="signin") return doAuth("in");
+  if (a==="pwreset") return sendReset();
+  if (a==="pwform"){ V.pwForm = true; SY.err = ""; SY.status = ""; render(); document.getElementById("a-newpass")?.focus(); return; }
+  if (a==="pwcancel"){ V.pwForm = false; SY.err = ""; return render(); }
+  if (a==="pwsave") return savePassword();
   if (a==="signup") return doAuth("up");
   if (a==="signout"){ sb.auth.signOut().then(()=>{ sbUser = null; SY.status = "Вы вышли. Данные остались на этом устройстве."; render(); }); return; }
   if (a==="takecloud"){ const d = SY.ask.remote; SY.ask = null; applyCloud(d.data); S.sync = {lastRemote:d.updated_at, dirty:false, linked:sbUser.id}; persist(); SY.status = "Данные загружены из облака"; SY.err = ""; return render(); }
