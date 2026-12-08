@@ -126,6 +126,9 @@ nav.tabs svg{width:24px;height:24px}
 .menu button{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;padding:11px 12px;text-align:left;white-space:nowrap;border-radius:8px;font-size:16px}
 .menu button.on{color:var(--accent);font-weight:600}
 .menu button .ck{margin-left:auto}
+.menu button.soon{color:var(--muted)}
+.menu button.soon span:first-child{opacity:.5}
+.menu button .ck.small{font-size:12px;padding-left:12px}
 .menu button:hover{background:var(--surface2)}
 .rel{position:relative}
 label.set{display:block;margin:14px 0 6px;font-weight:600}
@@ -331,7 +334,14 @@ const EX = {
 for (const k in EX) LIB.en[k].ex = EX[k];
 const STARTER = ["advantage","go","child","information","decision","improve"];
 
-const LANGS = { en:{flag:"🇬🇧",name:"Английский",tts:"en"}, tr:{flag:"🇹🇷",name:"Турецкий",tts:"tr"} };
+// soon:true — язык в разработке: виден в меню серым, выбрать пока нельзя
+const LANGS = { en:{flag:"🇬🇧",name:"Английский",tts:"en"}, tr:{flag:"🇹🇷",name:"Турецкий",tts:"tr",soon:true}, ar:{flag:"🇸🇦",name:"Арабский",tts:"ar",soon:true} };
+// Место для слов каждого языка (старые данные и данные из облака могут быть без арабского); выбран язык «в разработке» — на английский
+function normalizeLangs(s){
+  for (const k of Object.keys(LANGS)){ s.langs[k] ||= {cats:[], words:{}}; (s.sel ||= {})[k] ||= "all"; (s.lastCat ||= {})[k] ??= null; }
+  if (!LANGS[s.lang] || LANGS[s.lang].soon) s.lang = "en";
+  return s;
+}
 const POS_RU = {noun:"существительное",verb:"глагол",adjective:"прилагательное",adverb:"наречие"};
 // Лестница повторений (как в ReWords): 6 повторений, первое через 30 минут, последнее — по настройке (60 дней по умолчанию)
 const MIN = 60000;
@@ -363,6 +373,7 @@ function addWordTo(s, lang, key, catId){
 }
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || freshState(); } catch(e){ S = freshState(); }
+normalizeLangs(S);
 // Карточки-образцы обновляются до текущей версии (прогресс и категории не трогаются)
 for (const w of Object.values(S.langs.en.words)) if (LIB.en[w.key] && (w.card.ex||[]).length < 3) w.card = structuredClone(LIB.en[w.key]);
 /* ---------- Облако (Supabase): вход и синхронизация ---------- */
@@ -385,7 +396,7 @@ function applyCloud(d){
   let keepAi = false;
   if (!hasAiKey(d.settings) && hasAiKey(S.settings)){ AI_KEYS.forEach(k=>{ if (S.settings[k]!==undefined) keep[k] = S.settings[k]; }); keepAi = true; } // в облаке ключа нет — оставляем ключ устройства
   const sync = S.sync || {};
-  applying = true; S = d; S.settings = {...S.settings, ...keep}; S.sync = sync; applying = false;
+  applying = true; S = normalizeLangs(d); S.settings = {...S.settings, ...keep}; S.sync = sync; applying = false;
   persist();
   if (keepAi) schedulePush(); // и отправляем его в облако
 }
@@ -780,7 +791,7 @@ function renderCard(w, editable){
 /* ---------- Экраны ---------- */
 function flagHtml(){
   return `${navigator.onLine ? "" : `<span class="netoff" title="Нет сети: изменения сохранятся в облако, когда появится интернет"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 5.2-2.8"/><path d="M19 12.9a10 10 0 0 0-2.4-1.7"/><path d="M2 8.8a15 15 0 0 1 4.2-2.7"/><path d="M22 8.8a15 15 0 0 0-11.3-3.8"/><circle cx="12" cy="20" r="1"/></svg></span>`}<div class="rel"><button class="flag" data-act="langmenu">${LANGS[S.lang].flag} ${LANGS[S.lang].name} ▾</button>
-    ${V.menu ? `<div class="menu">${Object.entries(LANGS).map(([k,l])=>`<button data-lang="${k}" class="${k===S.lang?"on":""}"><span>${l.flag}</span><span>${l.name}</span>${k===S.lang?`<span class="ck">✓</span>`:""}</button>`).join("")}</div>` : ""}</div>`;
+    ${V.menu ? `<div class="menu">${Object.entries(LANGS).map(([k,l])=>`<button data-lang="${k}" class="${k===S.lang?"on":""} ${l.soon?"soon":""}"><span>${l.flag}</span><span>${l.name}</span>${k===S.lang?`<span class="ck">✓</span>`:l.soon?`<span class="ck small">в разработке</span>`:""}</button>`).join("")}</div>` : ""}</div>`;
 }
 function header(title, opts={}){
   const left = opts.back ? `<button class="back" data-act="back">‹ Назад</button>` : (opts.left || `<h1>${esc(title)}</h1>`);
@@ -1560,7 +1571,7 @@ document.addEventListener("click", e => {
   if (!t){ if (V.menu){ V.menu=false; render(); } return; }
   if (t.dataset.say !== undefined && !t.dataset.act){ speak(t.dataset.say); return; }
   if (t.dataset.tab){ V.tab=t.dataset.tab; V.screen=null; V.adding=null; V.addCat=false; V.menu=false; window.scrollTo(0,0); return render(); }
-  if (t.dataset.lang){ S.lang=t.dataset.lang; V.menu=false; V.screen=null; save(); return render(); }
+  if (t.dataset.lang){ const l = LANGS[t.dataset.lang]; V.menu=false; if (l?.soon) return alertMsg(`${l.name} — в разработке`); S.lang=t.dataset.lang; V.screen=null; save(); return render(); }
   if (t.dataset.cat){ V.adding=null; return go({type:"cat", id:t.dataset.cat}); }
   if (t.dataset.word) return go({type:"word", id:t.dataset.word, from:V.screen});
   if (t.dataset.rate) return rate(+t.dataset.rate);
