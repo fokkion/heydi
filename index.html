@@ -1047,7 +1047,7 @@ function addFormInner(){
       return h + catSel + `<div class="row" style="margin-top:12px"><button class="btn sec" data-act="canceladd">Отмена</button>${here ? "" : `<button class="btn" data-addhere="${block.id}">Добавить и сюда</button>`}</div>${a.msg||""}</div>`;
     }
     if (multi){
-      const has = s => ex.find(w=>(w.card.sense||"").toLowerCase()===s.ru.toLowerCase());
+      const has = s => senseCard(s, ex);
       h += `<div class="small" style="margin:12px 0 2px;font-weight:600">В каком значении?</div>` + r.senses.map((s,i)=>{ const w = has(s);
         return `<label class="mean ${w?"dis":""}"><input type="radio" name="sense" data-pick="${i}" ${a.pick===i?"checked":""} ${w?"disabled":""}><span><b>${esc(s.ru)}</b> <span class="muted small">${esc(s.level)}${w?" · уже есть":""}</span>${w && !w.cats.includes(a.cat) ? ` <button class="reveal" data-addhere="${w.id}">добавить и сюда</button>` : ""}</span></label>`; }).join("")
         + `<label class="mean"><input type="radio" name="sense" data-pick="all" ${a.pick==="all"?"checked":""}><span><b>Все значения в одной карточке</b></span></label>`;
@@ -1068,6 +1068,23 @@ function addFormInner(){
     <button class="linkbtn" data-act="bulkon" style="margin-top:12px">Добавить сразу несколько слов</button>${a.msg||""}</div>`;
 }
 function existingFor(head){ const k = head.toLowerCase(); return words().filter(w=>w.card.word.toLowerCase()===k); }
+// Карточка, которая уже есть на это значение: сначала по сверке ИИ (s.has), иначе по точному тексту
+function senseCard(s, ex){
+  if (s.has && L().words[s.has]) return L().words[s.has];
+  return ex.find(w=>(w.card.sense||"").toLowerCase()===s.ru.toLowerCase());
+}
+const SCH_MATCH = OBJ({matches:ARR({type:"INTEGER"})});
+async function matchSenses(head, senses, cards){
+  const prompt = `English word «${head}». The learner already has flashcards for these meanings:
+${cards.map((w,i)=>`${i+1}. ${w.card.sense}`).join("\n")}
+New list of meanings:
+${senses.map((s,i)=>`${i+1}. ${s.ru}`).join("\n")}
+For each new meaning, in order, give the number of the existing meaning that is the same meaning (the same sense, even if worded differently), or 0 if it is a different meaning. Return matches: one integer per new meaning.`;
+  try {
+    const r = await gemini(prompt, SCH_MATCH, true);
+    (r.matches||[]).forEach((m,i)=>{ if (senses[i] && m>=1 && cards[m-1]) senses[i].has = cards[m-1].id; });
+  } catch(e){} // не получилось — останется сверка по точному тексту
+}
 
 /* ---------- Черновики: слова, добавленные без интернета ---------- */
 // Хранятся вместе со словами (синхронизируются через облако). Карточку создаём, когда появится сеть.
@@ -1590,7 +1607,15 @@ async function analyze(text, exact){
     r.senses = (r.senses||[]).filter(s=>s && s.ru).slice(0,5);
     a.res = r; a.pick = null;
     const ex = existingFor(r.headword);
-    if (r.senses.length > 1){ const i = r.senses.findIndex(s=>!ex.some(w=>(w.card.sense||"").toLowerCase()===s.ru.toLowerCase())); a.pick = i>=0 ? i : null; }
+    // У слова уже есть карточки на отдельные значения — ИИ сверяет, какие из новых значений совпадают с ними
+    // (одно и то же значение ИИ может каждый раз назвать чуть по-разному)
+    if (r.senses.length > 1 && ex.some(w=>w.card.sense)){
+      a.busy = "Сверяю с вашими карточками…"; render();
+      await matchSenses(r.headword, r.senses, ex.filter(w=>w.card.sense));
+      if (V.adding!==a) return;
+      a.busy = null;
+    }
+    if (r.senses.length > 1){ const i = r.senses.findIndex(s=>!senseCard(s, ex)); a.pick = i>=0 ? i : null; }
     if (r.senses.length <= 1 && !(r.alternatives||[]).length && !ex.length) return makeCards(); // спрашивать нечего — сразу создаём
     render();
   } catch(e){ if (V.adding!==a) return; if (isNetErr(e)) return netFallback(a); a.busy = null; if (a.queue){ if (e.limit && (a.retries = (a.retries||0) + 1) <= 3){ return bulkWait(text); } a.retries = 0; return bulkStep("failed", text); } a.msg = `<div class="notice warn">${esc(e.message)}</div>`; render(); }
