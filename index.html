@@ -425,8 +425,8 @@ for (const w of Object.values(S.langs.en.words)) if (LIB.en[w.key] && (w.card.ex
 const SB_URL = "https://pnyqgdhcemkkrzyuimbb.supabase.co";
 const SB_KEY = "sb_publishable_bPAvNlzFsogqzb4K4Nzh3w_wxj1yQXz"; // публичный ключ: доступ к данным закрыт правилами базы
 const LOCAL_ONLY = ["aiBusy", "voice", "remind", "remindTime", "theme"]; // настройки только этого устройства (ключ ИИ синхронизируется — хранится в защищённой записи пользователя)
-const AI_KEYS = ["aiKey", "aiModel", "aiFast", "aiModels", "aiProvider", "claudeKey", "claudeModel"];
-const hasAiKey = st => !!(st?.aiKey || st?.claudeKey);
+const AI_KEYS = ["aiKey", "aiModel", "aiFast", "aiModels", "aiProvider", "claudeKey", "claudeModel", "openaiKey", "openaiModel", "openaiFast", "openaiModels"];
+const hasAiKey = st => !!(st?.aiKey || st?.claudeKey || st?.openaiKey);
 let sb = null, sbUser = null, pushTimer = null, applying = false;
 const SY = { status:"", busy:false, err:"" };
 
@@ -591,8 +591,9 @@ function speak(text, rate){
 /* ---------- ИИ (Gemini) ---------- */
 const API = "https://generativelanguage.googleapis.com/v1beta";
 const LEVELS = ["A1","A2","B1","B2","C1","C2"];
-function aiReady(){ return isClaude() ? !!S.settings.claudeKey : !!(S.settings.aiKey && S.settings.aiModel); }
+function aiReady(){ return isOpenAI() ? !!(S.settings.openaiKey && S.settings.openaiModel) : isClaude() ? !!S.settings.claudeKey : !!(S.settings.aiKey && S.settings.aiModel); }
 const isClaude = () => S.settings.aiProvider === "claude";
+const isOpenAI = () => S.settings.aiProvider === "openai";
 function aiError(status, body){
   const m = (body && body.error && body.error.message) || "";
   if (status===400 && /api.?key/i.test(m)) return "Ключ не подходит. Проверьте его в «Меню».";
@@ -617,6 +618,7 @@ const noThink = new Set(); // модели, которые не принимаю
 async function gemini(prompt, schema, fast=false){
   if (!aiReady()) throw new Error("Сначала добавьте ключ ИИ в «Меню».");
   if (isClaude()) return claude(prompt, schema, fast ? CLAUDE_FAST : null); // разбор слова — на быстрой Haiku
+  if (isOpenAI()) return openai(prompt, schema, fast);
   if (typeof prompt !== "string") prompt = prompt.sys + "\n\n" + prompt.user;
   const first = fast ? (S.settings.aiFast || S.settings.aiModel) : S.settings.aiModel;
   const busy = S.settings.aiBusy || (S.settings.aiBusy = {}), now = Date.now();
@@ -655,6 +657,63 @@ async function aiModels(){
     .map(m => { const id = m.name.replace(/^models\//,""), v = parseFloat((id.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1]||0);
       return {id, name:m.displayName||id, score: v*10 - (/lite/i.test(id)?3:0) - (/(preview|exp)/i.test(id)?6:0) - (/-\d{3}$/.test(id)?0.5:0)}; })
     .sort((a,b)=>b.score-a.score).map(({id,name})=>({id,name}));
+}
+
+/* ---------- ИИ (ChatGPT / OpenAI) — запасной вариант ---------- */
+const OA_URL = "https://api.openai.com/v1";
+const oaNoEffort = new Set(); // модели, которые не принимают настройку «усилия размышлений»
+async function oaFetch(path, body){
+  const ctl = new AbortController(), timer = setTimeout(()=>ctl.abort(), 60000);
+  let r;
+  try { r = await fetch(OA_URL + path, {method: body ? "POST" : "GET", signal: ctl.signal,
+      headers: {"Content-Type":"application/json", Authorization: "Bearer " + S.settings.openaiKey}, body: body ? JSON.stringify(body) : undefined}); }
+  catch(e){ const err = new Error(e.name==="AbortError" ? "ИИ отвечает слишком долго. Попробуйте ещё раз." : "Нет связи с ИИ. Проверьте интернет."); err.status = 0; err.net = e.name!=="AbortError"; throw err; }
+  finally { clearTimeout(timer); }
+  const j = await r.json().catch(()=>({}));
+  if (!r.ok){ const m = j?.error?.message || "", code = j?.error?.code || "";
+    const err = new Error(
+      r.status===401 ? "Ключ ChatGPT не подходит. Проверьте его в «Меню»." :
+      r.status===429 && /quota|billing/i.test(m+code) ? "На счёте OpenAI закончились деньги. Пополните баланс на platform.openai.com." :
+      r.status===429 ? "Слишком много запросов к ChatGPT. Подождите минуту и попробуйте снова." :
+      r.status===404 ? "Модель ChatGPT недоступна. Нажмите «Проверить ключ» в «Меню»." :
+      r.status>=500 ? "ChatGPT сейчас перегружен. Попробуйте ещё раз чуть позже." : "Ошибка ChatGPT (" + r.status + ")" + (m ? ": " + m : ""));
+    err.status = r.status; err.raw = m; if (r.status===429 && !/quota|billing/i.test(m+code)) err.limit = true; throw err; }
+  return j;
+}
+// Модели ChatGPT выбираются сами — лучшие из проверенных, доступные этому ключу
+function oaModel(fast){
+  const list = S.settings.openaiModels || [];
+  return fast ? (OPENAI_FAST_DEFAULT.find(m=>list.includes(m)) || S.settings.openaiFast || S.settings.openaiModel)
+              : (OPENAI_DEFAULT.find(m=>list.includes(m)) || S.settings.openaiModel);
+}
+async function openai(prompt, schema, fast){
+  const model = oaModel(fast);
+  const body = {model,
+    messages: typeof prompt === "string" ? [{role:"user", content:prompt}] : [{role:"system", content:prompt.sys}, {role:"user", content:prompt.user}],
+    response_format: {type:"json_schema", json_schema:{name:"heydi", strict:true, schema:toJsonSchema(schema)}}};
+  if (!oaNoEffort.has(model)) body.reasoning_effort = "low"; // как у Claude: без долгих размышлений — быстрее (у GPT-6 Sol: 5 с вместо 10–14)
+  let j;
+  try { j = await oaFetch("/chat/completions", body); }
+  catch(e){
+    if (e.status===400 && /reasoning|effort/i.test(e.raw||"") && body.reasoning_effort){ oaNoEffort.add(model); return openai(prompt, schema, fast); }
+    throw e;
+  }
+  const msg = j.choices?.[0]?.message || {};
+  if (msg.refusal) throw new Error("ИИ отказался отвечать на этот запрос. Попробуйте сформулировать иначе.");
+  if (j.choices?.[0]?.finish_reason === "length") throw new Error("Ответ ИИ получился слишком длинным. Попробуйте ещё раз.");
+  try { return JSON.parse(msg.content || ""); } catch(e){ throw new Error("ИИ ответил непонятно. Попробуйте ещё раз."); }
+}
+// Какие модели ставить по умолчанию (первая доступная из списка) — уточняется проверкой качества
+// Проверено 10.12.2026 на 12 карточках и 15 разборах: Sol — как Claude Sonnet, Terra — чуть проще и медленнее, Luna — для разбора слова
+const OPENAI_CARD_MODELS = [
+  {id:"gpt-6.2-sol",   short:"GPT-6.2 Sol",   note:"Лучшее качество, как Claude Sonnet (советую)"},
+  {id:"gpt-6.1-terra", short:"GPT-6.1 Terra", note:"Вдвое дешевле Sol, но медленнее и чуть проще"}];
+const OPENAI_DEFAULT = ["gpt-6.2-sol", "gpt-6.1-terra", "gpt-5.5", "gpt-4.1"];
+const OPENAI_FAST_DEFAULT = ["gpt-5.4-mini", "gpt-6-luna", "gpt-4.1-mini"]; // разбор: 5.4 mini — 0,9–3 с, компактнее и точнее Luna (проверено 10.12.2026)
+// Модели ChatGPT, которые подходят для карточек (без картинок, звука, поиска и т.п.)
+async function openaiModelList(){
+  const j = await oaFetch("/models");
+  return (j.data||[]).map(m=>m.id).filter(id => /^(gpt-|o\d)/i.test(id) && !/(audio|realtime|image|tts|transcribe|search|embedding|instruct|codex|vision|preview|-\d{4}-\d{2}-\d{2}$)/i.test(id)).sort();
 }
 
 /* ---------- ИИ (Claude) ---------- */
@@ -707,7 +766,7 @@ async function claude(prompt, schema, model){
   let api;
   try { api = await claudeApi(); } catch(e){ const err = new Error("Не удалось загрузить Claude. Проверьте интернет."); err.net = true; throw err; }
   const req = {
-    model: model || S.settings.claudeModel || CLAUDE_MODELS[0].id, max_tokens: 4000,
+    model: model || CLAUDE_MODELS[0].id, max_tokens: 4000, // карточки — всегда Sonnet (выбор модели убран 10.12.2026)
     messages: [{role:"user", content: typeof prompt === "string" ? prompt : prompt.user}],
     output_config: {format:{type:"json_schema", schema:toJsonSchema(schema)}, effort:"low"}
   };
@@ -761,12 +820,12 @@ Quality over quantity: a learner will memorise this card, so every item must be 
 All Russian must be natural Russian, the way a native speaker would actually say it. All English must be natural, modern English. Double-check spelling of every English word.
 - pos: part(s) of speech in English, e.g. "adjective" or "noun, verb" (most common first).
 - patterns: ONLY the grammar of the headword itself: the preposition or structure that directly follows THIS word and must be learned with it (government). Examples: "wait for someone/something", "manage to do something", "depend on something", "interested in something", "good at doing something", "advantage over someone/something", "afraid of something". For a phrasal-verb headword it may show object position ("bring someone up / bring up someone"). Rules: write the headword plus its preposition/structure only — no extra verbs or articles around it (not "take advantage of", not "have an advantage over"); NEVER list phrasal verbs (verb + particle with its own meaning, e.g. "go on", "give up", "look after") — those are separate words. NEVER list a structure that the word mostly has only inside a set phrase: e.g. for "advantage" do NOT list "advantage of" — it belongs to the set phrase "take advantage of", which goes to collocations. en with "someone / something / doing something / to do something"; ru: short Russian equivalent. Up to 2. Empty array if the word has no such government (most nouns and many adjectives have none).
-- meaning: 2–4 main Russian translations (of the chosen meaning, or covering the common meanings if "all meanings"), most common first, separated by "; ". Add a short clarification in brackets only where needed, e.g. "испорченный (о еде)". No synonyms-of-synonyms, no rare translations. Then, ONLY if the translations alone could be misunderstood, add "; " and a short Russian explanation (at most 8 words) that does not repeat the translations. Examples: "плохой; вредный; серьёзный (о проблеме); испорченный (о еде)"; "информация; сведения"; "неохотный; не желающий (что-то делать)".
+- meaning: 2–4 main Russian translations (of the chosen meaning, or covering the common meanings if "all meanings"), most common first, separated by "; ". Add a short clarification in brackets only where needed, e.g. "испорченный (о еде)". No synonyms-of-synonyms, no rare translations. Leave out rare, old-fashioned, military, legal and specialist meanings (e.g. for "attention" NOT «стойка смирно», for "take" NOT «дубль»), and for an idiom do not add its literal meaning. Then, ONLY if the translations alone could be misunderstood, add "; " and a short Russian explanation (at most 8 words) that does not repeat the translations. Examples: "плохой; вредный; серьёзный (о проблеме); испорченный (о еде)"; "информация; сведения"; "неохотный; не желающий (что-то делать)".
 - level: CEFR level of the most common meaning. freq: integer 1–10, how common the word is in modern English (10 = extremely common). style: 1–2 Russian words (нейтральный, разговорный, формальный, книжный, сленг…).
 - irregular: has=true only if something is irregular: irregular verb (label "Неправильный глагол", forms like "go — went — gone", speak=true); irregular plural (label "Мн. ч. (нестандартное)", forms like "children", speak=true); uncountable noun (label "Неисчисляемое", forms = short Russian note like "нет множественного числа: some information, a piece of information", speak=false); irregular comparison (label "Неправильные степени сравнения", forms like "bad — worse — worst", speak=true). Otherwise has=false with empty strings.
 - collocations: exactly 3. Choose yourself the most frequent and useful collocations or set phrases with this word in everyday modern English (for the chosen meaning only, or across its meanings if "all meanings"; most frequent first). Each must teach a different typical combination; do not just fill a pattern with a verb (for "reluctant to do something", "reluctant to admit" is not a new collocation — prefer e.g. "a reluctant agreement" or "remain reluctant"). The Russian is the natural Russian equivalent, not a word-for-word gloss. A collocation is always this word together with other words (never a single word like a derivative or antonym). Set phrases with other words belong HERE, and the most important one must not be missed (e.g. for "advantage": "take advantage of"; for "decision": "make a decision"). They must NOT repeat or rephrase the patterns, and must NOT be phrasal verbs of this word (those are separate words); en + ru.
 - examples: exactly 3 natural, short, clear sentences at about the word's level. Example 1 must use collocation 1, example 2 collocation 2, example 3 collocation 3 (a collocation may be inflected). en + natural Russian translation.
-- synonyms: 0–4 real synonyms (of the chosen meaning) that a learner at about this level would actually meet; skip rare, bookish or only loosely related words. antonyms: 0–3 direct opposites only; many words (most nouns, phrasal verbs) have none — then an empty array. English, single words or short phrases.
+- synonyms: 0–4 real synonyms (of the chosen meaning, the same part of speech — for a verb only verbs) that a learner at about this level would actually meet; skip rare, bookish or only loosely related words. antonyms: 0–3 direct opposites only; many words (most nouns, phrasal verbs) have none — then an empty array. English, single words or short phrases.
 - family: 0–3 common derivatives of the same root in other parts of speech (e.g. reluctant → reluctance, reluctantly; inform → information, informative). NOT inflected forms (worse, worst, took, children), NOT the base verb of a phrasal verb, NOT compounds or words that only look similar (take → mistake is wrong), NOT rare words. Empty array rather than weak ones. en + ru.`;
 function promptCard(head, sense, avoid){
   return {sys:CARD_RULES, user:`Word: «${head}»
@@ -1276,7 +1335,7 @@ function viewReminders(){
 /* ---------- Резервная копия ---------- */
 function exportBackup(){
   const data = JSON.parse(JSON.stringify(S));
-  delete data.settings.aiKey; delete data.settings.claudeKey; delete data.settings.aiBusy;
+  delete data.settings.aiKey; delete data.settings.claudeKey; delete data.settings.openaiKey; delete data.settings.aiBusy;
   const blob = new Blob([JSON.stringify({app:"word-cards", version:2, exported:new Date().toISOString(), data}, null, 1)], {type:"application/json"});
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `heydi-kopiya-${dkey()}.json`;
   document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -1476,16 +1535,13 @@ function viewSettings(){
   <div class="card"><b>ИИ</b>
     <p class="small muted" style="margin:6px 0 10px">Создаёт карточки и новые примеры. Если вы вошли в облако, ключ хранится в вашей защищённой записи и сам появится на других устройствах после входа.</p>
     <div class="set" style="margin-top:0">Какой ИИ использовать</div>
-    ${seg("prov", [["gemini","Gemini"],["claude","Claude"]], isClaude() ? "claude" : "gemini")}
-    <div class="segnote">${isClaude() ? "Платно, с баланса в консоли Anthropic" : "Бесплатно, но бывает перегружен"}</div>
-    ${isClaude() ? `<label class="set" for="s-ckey">Ключ Claude</label>
+    ${seg("prov", [["gemini","Gemini"],["claude","Claude"],["openai","ChatGPT"]], isOpenAI() ? "openai" : isClaude() ? "claude" : "gemini")}
+    <div class="segnote">${isOpenAI() ? "Платно, с баланса на platform.openai.com" : isClaude() ? "Платно, с баланса в консоли Anthropic" : "Бесплатно, но бывает перегружен"}</div>
+    ${isOpenAI() ? openaiSettings() : isClaude() ? `<label class="set" for="s-ckey">Ключ Claude</label>
     <input class="full" id="s-ckey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставьте ключ API" value="${esc(S.settings.claudeKey||"")}">
     <button class="btn" style="margin-top:10px" data-act="checkckey" ${V.ckeyMsg?.busy?"disabled":""}>Проверить ключ</button>
     ${V.ckeyMsg ? `<div class="notice ${V.ckeyMsg.ok?"":"warn"}">${esc(V.ckeyMsg.text)}</div>` : ""}
-    <div class="set">Модель для карточек и примеров</div>
-    ${seg("cmodel", CLAUDE_MODELS.map(m=>[m.id, m.short]), S.settings.claudeModel||CLAUDE_MODELS[0].id)}
-    <div class="segnote">${esc((CLAUDE_MODELS.find(m=>m.id===(S.settings.claudeModel||CLAUDE_MODELS[0].id))||CLAUDE_MODELS[0]).note)}</div>
-    <p class="small muted" style="margin:8px 0 0">Разбор слова всегда делает быстрая Claude Haiku.</p>
+    <p class="small muted" style="margin:10px 0 0">Модели подобраны по проверкам: карточки — Claude Sonnet, разбор слова — быстрая Claude Haiku.</p>
     <p class="small muted" style="margin:12px 0 0">Ключ: <b>console.anthropic.com</b> → «API keys» → «Create key». Оплата — с баланса в консоли.</p></div>` : `
     <label class="set" for="s-key">Ключ Gemini</label>
     <input class="full" id="s-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставьте ключ API" value="${esc(S.settings.aiKey||"")}">
@@ -1684,13 +1740,38 @@ async function rewriteExample(wid, i, mode){
 }
 function nameOf(id){ return (S.settings.aiModels||[]).find(m=>m.id===id)?.name || id; }
 function modelSelect(id, label, cur){ return `<label class="set" for="${id}">${label}</label><select class="full" id="${id}">${S.settings.aiModels.map(m=>`<option value="${esc(m.id)}" ${m.id===cur?"selected":""}>${esc(m.name)}</option>`).join("")}</select>`; }
+function openaiSettings(){
+  const list = S.settings.openaiModels || [];
+  return `<label class="set" for="s-okey">Ключ ChatGPT</label>
+    <input class="full" id="s-okey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставьте ключ API (sk-…)" value="${esc(S.settings.openaiKey||"")}">
+    <button class="btn" style="margin-top:10px" data-act="checkokey" ${V.okeyMsg?.busy?"disabled":""}>Проверить ключ</button>
+    ${V.okeyMsg ? `<div class="notice ${V.okeyMsg.ok?"":"warn"}">${esc(V.okeyMsg.text)}</div>` : ""}
+    ${list.length && S.settings.openaiModel ? `<p class="small muted" style="margin:10px 0 0">Модели подобраны по проверкам: карточки — ${esc(oaModel(false))}, разбор слова — быстрая ${esc(oaModel(true))}.</p>` : ""}
+    <p class="small muted" style="margin:12px 0 0">Ключ: <b>platform.openai.com</b> → «API keys» → «Create new secret key». Оплата — с баланса там же (не подписка ChatGPT Plus).</p></div>`;
+}
+async function checkOpenAIKey(){
+  const el = document.getElementById("s-okey"); S.settings.openaiKey = (el?.value||"").trim(); save();
+  if (!S.settings.openaiKey){ V.okeyMsg = {text:"Вставьте ключ."}; return render(); }
+  V.okeyMsg = {busy:true, text:"Проверяю…"}; render();
+  try {
+    const list = await openaiModelList();
+    if (!list.length) throw new Error("Ключ работает, но подходящих моделей не нашлось.");
+    S.settings.openaiModels = list;
+    S.settings.openaiModel = OPENAI_DEFAULT.find(m=>list.includes(m)) || list[0]; // лучшая доступная из проверенных (выбор модели убран)
+    S.settings.openaiFast = OPENAI_FAST_DEFAULT.find(m=>list.includes(m)) || S.settings.openaiModel;
+    save();
+    const r = await openai('Reply with {"ok": true}.', OBJ({ok:BOOL}));
+    V.okeyMsg = r && r.ok !== undefined ? {ok:true, text:`Ключ работает. Карточки: ${oaModel(false)}. Разбор слова: ${oaModel(true)}.`} : {text:"ИИ ответил непонятно. Попробуйте ещё раз."};
+  } catch(e){ V.okeyMsg = {text:e.message}; }
+  render();
+}
 async function checkClaudeKey(){
   const el = document.getElementById("s-ckey"); S.settings.claudeKey = (el?.value||"").trim(); save();
   if (!S.settings.claudeKey){ V.ckeyMsg = {text:"Вставьте ключ."}; return render(); }
   V.ckeyMsg = {busy:true, text:"Проверяю…"}; render();
   try {
     const r = await claude('Reply with {"ok": true}.', OBJ({ok:BOOL}));
-    const name = CLAUDE_MODELS.find(m=>m.id===(S.settings.claudeModel||CLAUDE_MODELS[0].id))?.name;
+    const name = CLAUDE_MODELS[0].name;
     V.ckeyMsg = r && r.ok !== undefined ? {ok:true, text:"Ключ работает. Модель: " + name + "."} : {text:"ИИ ответил непонятно. Попробуйте ещё раз."};
   } catch(e){ V.ckeyMsg = {text:e.message}; }
   render();
@@ -1727,7 +1808,6 @@ document.addEventListener("click", e => {
     if (t.dataset.seg==="last") st.lastDays = +v;
     if (t.dataset.seg==="front") st.front = v;
     if (t.dataset.seg==="prov"){ st.aiProvider = v; preloadClaude(); }
-    if (t.dataset.seg==="cmodel"){ st.claudeModel = v; V.ckeyMsg = null; }
     save(); return render(); }
   if (t.dataset.draft){ V.draftOpen = V.draftOpen===t.dataset.draft ? null : t.dataset.draft; V.draftEdit = null; return render(); }
   if (t.dataset.addhere){ const w=L().words[t.dataset.addhere]; const c=V.adding.cat; if(!w.cats.includes(c)) w.cats.push(c); S.lastCat[S.lang]=c; save(); if (bulkStep("made", w.card.word + " (добавлено и сюда)")) return; removeDraft(V.adding.draftId); V.adding=null; return go({type:"word", id:w.id, from:V.screen}); }
@@ -1807,6 +1887,7 @@ document.addEventListener("click", e => {
   if (a==="makecards") return makeCards();
   if (a==="checkkey") return checkKey();
   if (a==="checkckey") return checkClaudeKey();
+  if (a==="checkokey") return checkOpenAIKey();
   if (a==="gosettings"){ V.tab="settings"; V.screen=null; V.adding=null; window.scrollTo(0,0); return render(); }
   if (a==="signin") return doAuth("in");
   if (a==="newdec" || a==="newinc"){ // «Новых слов в день»
@@ -1854,6 +1935,7 @@ document.addEventListener("input", e => {
   if (t.id==="tin" && V.screen?.type==="train"){ V.screen.text = t.value; }
   if (t.id==="s-key"){ S.settings.aiKey=t.value.trim(); V.keyMsg=null; save(); }
   if (t.id==="s-ckey"){ S.settings.claudeKey=t.value.trim(); V.ckeyMsg=null; save(); }
+  if (t.id==="s-okey"){ S.settings.openaiKey=t.value.trim(); V.okeyMsg=null; save(); }
   if (t.id==="s-rate"){ S.settings.rate=+t.value; document.getElementById("ratev").textContent=t.value; save(); }
 });
 document.addEventListener("change", e => {
