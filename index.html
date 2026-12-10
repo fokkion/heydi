@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#141416">
 <title>HEYDI</title>
 <link rel="manifest" href="manifest.json">
@@ -18,7 +18,7 @@
   --line:#e2dfd8; --accent:#2f5bd3; --accent-text:#ffffff; --good:#2e8b57; --warn:#c7851a; --bad:#c43d3d;
   --radius:14px;
 }
-/* Тема: по умолчанию как в системе; значок в «Настройках» включает светлую или тёмную принудительно */
+/* Тема: по умолчанию как в системе; значок в «Меню» включает светлую или тёмную принудительно */
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#141416; --surface:#1e1e21; --surface2:#28282c; --text:#f2f2f4; --muted:#9a9aa2;
@@ -32,6 +32,7 @@
 }
 :root[data-theme="light"]{color-scheme:light}
 *{box-sizing:border-box}
+html{touch-action:manipulation} /* без увеличения двойным касанием */
 html,body{margin:0;background:var(--bg);color:var(--text);
   font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   -webkit-text-size-adjust:100%}
@@ -131,7 +132,16 @@ nav.tabs svg{width:24px;height:24px}
 .menu button .ck.small{font-size:12px;padding-left:12px}
 .menu button:hover{background:var(--surface2)}
 .rel{position:relative}
-label.set{display:block;margin:14px 0 6px;font-weight:600}
+label.set,div.set{display:block;margin:14px 0 6px;font-weight:600}
+/* кнопки выбора и счётчик в «Меню» */
+.seg{display:flex;background:var(--surface2);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;min-width:0;border:none;background:none;border-radius:9px;padding:10px 4px;font-size:15px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg button.on{background:var(--accent);color:var(--accent-text)}
+.segnote{font-size:13px;color:var(--muted);margin-top:6px}
+.step{display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border-radius:12px;padding:3px}
+.step button{width:48px;height:40px;border:none;border-radius:9px;background:var(--surface);font-size:22px;font-weight:600;color:var(--accent)}
+.step button:disabled{opacity:.35}
+.step b{font-size:18px}
 .progress{font-size:14px;color:var(--muted);text-align:center;margin-top:8px}
 .cat-title{font-size:24px;font-weight:700;padding-left:17px}
 .hdr-r{display:flex;align-items:center;gap:8px}
@@ -147,6 +157,9 @@ label.set{display:block;margin:14px 0 6px;font-weight:600}
 .searchbar svg{width:18px;height:18px;flex:none}
 .searchbar input{flex:1;min-width:0;border:none;background:none;outline:none;font-size:17px;color:var(--text);padding:0;height:100%;-webkit-appearance:none;appearance:none}
 .searchbar input::-webkit-search-cancel-button{-webkit-appearance:none}
+.dictsearch{margin:4px 0 14px;height:46px;border-radius:14px;background:var(--surface)}
+.dictsearch svg{width:20px;height:20px;color:var(--text)}
+.sclear{flex:none;width:24px;height:24px;border:none;border-radius:50%;background:var(--muted);color:var(--surface);font-size:17px;line-height:22px;padding:0;opacity:.7}
 .linkbtn.cancel{display:inline-block;font-size:16px;padding:6px 0 6px 4px;flex:none}
 .title-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .linkbtn{border:none;background:none;color:var(--accent);font-size:15px;padding:6px 0;display:block}
@@ -154,7 +167,9 @@ label.set{display:block;margin:14px 0 6px;font-weight:600}
 .brow .full{flex:1}
 .bnum{width:20px;text-align:right;color:var(--muted);font-size:14px;flex:none}
 .bprog{font-size:13px;color:var(--muted);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
-.catp{color:var(--good);font-size:14px;font-weight:600;margin-left:6px}
+.catp{color:var(--good);font-size:14px;font-weight:600}
+.catr{display:flex;align-items:center;gap:14px;flex:none}
+.catr .catp{min-width:38px;text-align:right}
 .bdel{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--muted);font-size:20px;line-height:1;padding:0}
 .tools .btn:last-child{grid-column:1 / -1}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:12px;padding:12px 16px;z-index:30;max-width:90%;box-shadow:0 8px 24px rgba(0,0,0,.3)}
@@ -201,6 +216,9 @@ textarea#tin{resize:vertical}
 @keyframes spin{to{transform:rotate(360deg)}}
 header.top.static{position:static}
 .catsel{font-size:17px;font-weight:600;margin-top:4px}
+.catpick{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text)}
+.catpick span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.catpicker{margin-top:8px}
 /* прогресс */
 :root{--c-new:#c9c4b8;--c-learn:var(--accent);--c-known:var(--good);--c-fire:#f08a24}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c-new:#4a4a52}}
@@ -577,9 +595,9 @@ function aiReady(){ return isClaude() ? !!S.settings.claudeKey : !!(S.settings.a
 const isClaude = () => S.settings.aiProvider === "claude";
 function aiError(status, body){
   const m = (body && body.error && body.error.message) || "";
-  if (status===400 && /api.?key/i.test(m)) return "Ключ не подходит. Проверьте его в «Настройках».";
-  if (status===401 || status===403) return "Нет доступа с этим ключом. Проверьте его в «Настройках».";
-  if (status===404) return "Модель не найдена. Нажмите «Проверить ключ» в «Настройках».";
+  if (status===400 && /api.?key/i.test(m)) return "Ключ не подходит. Проверьте его в «Меню».";
+  if (status===401 || status===403) return "Нет доступа с этим ключом. Проверьте его в «Меню».";
+  if (status===404) return "Модель не найдена. Нажмите «Проверить ключ» в «Меню».";
   if (status===429) return "Достигнут лимит бесплатных запросов. Подождите минуту и попробуйте снова.";
   if (status>=500) return "Сервис ИИ сейчас перегружен. Попробуйте ещё раз чуть позже.";
   return "Ошибка ИИ (" + status + ")" + (m ? ": " + m : "");
@@ -597,8 +615,8 @@ const noThink = new Set(); // модели, которые не принимаю
 // fast = true — быстрая модель (разбор слова), иначе основная (карточки и примеры).
 // Если модель перегружена или недоступна, автоматически пробуем следующую.
 async function gemini(prompt, schema, fast=false){
-  if (!aiReady()) throw new Error("Сначала добавьте ключ ИИ в «Настройках».");
-  if (isClaude()) return claude(prompt, schema);
+  if (!aiReady()) throw new Error("Сначала добавьте ключ ИИ в «Меню».");
+  if (isClaude()) return claude(prompt, schema, fast ? CLAUDE_FAST : null); // разбор слова — на быстрой Haiku
   if (typeof prompt !== "string") prompt = prompt.sys + "\n\n" + prompt.user;
   const first = fast ? (S.settings.aiFast || S.settings.aiModel) : S.settings.aiModel;
   const busy = S.settings.aiBusy || (S.settings.aiBusy = {}), now = Date.now();
@@ -640,10 +658,24 @@ async function aiModels(){
 }
 
 /* ---------- ИИ (Claude) ---------- */
-const CLAUDE_MODELS = [{id:"claude-sonnet-5-5", name:"Claude Sonnet 5.5"}, {id:"claude-haiku-5-5", name:"Claude Haiku 5.5 (быстрее, дешевле)"}, {id:"claude-opus-5-5", name:"Claude Opus 5.5 (умнее, дороже)"}];
+const CLAUDE_MODELS = [
+  {id:"claude-sonnet-5-5", name:"Claude Sonnet 5.5", short:"Sonnet", note:"Лучшее качество карточек за свою цену (советую)"},
+  {id:"claude-haiku-5-5",  name:"Claude Haiku 5.5",  short:"Haiku",  note:"Быстрее и в 15 раз дешевле, но в карточках заметно больше ошибок"},
+  {id:"claude-opus-5-5",   name:"Claude Opus 5.5",   short:"Opus",   note:"Самая умная, но в 2 раза дороже Sonnet"}];
+const NEW_STEPS = [3,5,10,15,20,30,50]; // «Новых слов в день»: шаги кнопок − / +
+// Кнопки выбора в «Меню» вместо системных списков: seg("mode", [[значение, надпись], …], текущее)
+const seg = (key, opts, cur) => `<div class="seg">${opts.map(([v,l])=>`<button data-seg="${key}" data-segval="${esc(v)}" class="${String(v)===String(cur)?"on":""}">${esc(l)}</button>`).join("")}</div>`;
 let claudeLib = null, claudeClient = null, claudeClientKey = "", claudeNoFallback = false;
+let claudeLibP = null;
+// Программа для связи с Claude: скачивается один раз (заранее, в фоне — см. preloadClaude)
+function loadClaudeLib(){
+  return claudeLibP ||= import("https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.18.0/+esm")
+    .then(m => (claudeLib = m.default)).catch(e => { claudeLibP = null; throw e; });
+}
+// Скачиваем заранее, пока вы смотрите на экран, — тогда первая карточка не ждёт лишнюю секунду
+function preloadClaude(){ if (isClaude() && S.settings.claudeKey && navigator.onLine) loadClaudeLib().catch(()=>{}); }
 async function claudeApi(){
-  if (!claudeLib) claudeLib = (await import("https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.18.0/+esm")).default;
+  if (!claudeLib) await loadClaudeLib();
   if (!claudeClient || claudeClientKey !== S.settings.claudeKey){
     claudeClient = new claudeLib({apiKey:S.settings.claudeKey, dangerouslyAllowBrowser:true, timeout:60000, maxRetries:2});
     claudeClientKey = S.settings.claudeKey;
@@ -660,20 +692,22 @@ function toJsonSchema(x){
 }
 function claudeError(e){
   const st = e?.status ?? 0, m = e?.error?.error?.message || e?.message || "";
-  if (st===401) return "Ключ Claude не подходит. Проверьте его в «Настройках».";
-  if (st===403) return "Нет доступа с этим ключом Claude. Проверьте его в «Настройках».";
+  if (st===401) return "Ключ Claude не подходит. Проверьте его в «Меню».";
+  if (st===403) return "Нет доступа с этим ключом Claude. Проверьте его в «Меню».";
   if (st===400 && /credit|balance|billing/i.test(m)) return "На счёте Claude закончились деньги. Пополните баланс в console.anthropic.com.";
-  if (st===404) return "Модель Claude не найдена. Выберите другую в «Настройках».";
+  if (st===404) return "Модель Claude не найдена. Выберите другую в «Меню».";
   if (st===429) return "Слишком много запросов к Claude. Подождите минуту и попробуйте снова.";
   if (st>=500) return "Claude сейчас перегружен. Попробуйте ещё раз чуть позже.";
   if (!st) return /timed? ?out|abort/i.test(m) ? "ИИ отвечает слишком долго. Попробуйте ещё раз." : "Нет связи с ИИ. Проверьте интернет.";
   return "Ошибка Claude (" + st + ")" + (m ? ": " + m : "");
 }
-async function claude(prompt, schema){
+// Разбор слова: Haiku — так же точно, как Sonnet (проверено на 15 трудных случаях 09.12.2026), быстрее и почти бесплатно
+const CLAUDE_FAST = "claude-haiku-5-5";
+async function claude(prompt, schema, model){
   let api;
   try { api = await claudeApi(); } catch(e){ const err = new Error("Не удалось загрузить Claude. Проверьте интернет."); err.net = true; throw err; }
   const req = {
-    model: S.settings.claudeModel || CLAUDE_MODELS[0].id, max_tokens: 4000,
+    model: model || S.settings.claudeModel || CLAUDE_MODELS[0].id, max_tokens: 4000,
     messages: [{role:"user", content: typeof prompt === "string" ? prompt : prompt.user}],
     output_config: {format:{type:"json_schema", schema:toJsonSchema(schema)}, effort:"low"}
   };
@@ -685,7 +719,7 @@ async function claude(prompt, schema){
   let r;
   try { r = await api.beta.messages.create(req); }
   catch(e){
-    if (e?.status===400 && req.fallbacks && /fallback/i.test(e?.error?.error?.message || e?.message || "")){ claudeNoFallback = true; return claude(prompt, schema); }
+    if (e?.status===400 && req.fallbacks && /fallback/i.test(e?.error?.error?.message || e?.message || "")){ claudeNoFallback = true; return claude(prompt, schema, model); }
     const err = new Error(claudeError(e)); err.status = e?.status ?? 0; if (err.status===429) err.limit = true;
     if (!err.status && !/timed? ?out|abort/i.test(e?.message || "")) err.net = true; // нет связи (не просто долгий ответ)
     throw err;
@@ -715,7 +749,7 @@ Otherwise: fix spelling mistakes and convert it to the dictionary (base) form: v
 4. senses: group the meanings of the headword. Similar or related meanings must be ONE group (e.g. "bad": плохой, нехороший, вредный, испорченный — one group). Make separate groups only for really different meanings that a learner must tell apart, which is common for phrasal verbs (e.g. "bring up": воспитывать / поднимать тему / стошнить; "bank": банк / берег реки). Each group: ru (main Russian translations, 1–5 words) and level (CEFR). If there is basically one meaning, return exactly one group. At most 5 groups, most common first.
 5. isEnglish: false if the input is not English at all.
 6. kind: "word" for a single word; "phrase" for a collocation, set phrase, idiom or phrasal verb (no full subject + verb clause), e.g. "take advantage of", "in a hurry", "give up"; "sentence" for a full sentence or clause with its own subject and verb, e.g. "My friend is the best", "I can't wait to see you".
-7. items: ONLY if kind = "sentence": the words and expressions from this sentence that are worth learning for an intermediate learner, in dictionary form, set phrases kept whole (e.g. "can't wait to do something"), skipping very basic words (I, my, is, the, a, be, have, go, good…). Each: headword, ru (short Russian translation in this sentence), level. At most 6, most useful first. If kind = "sentence", headword may be the most useful item. Otherwise items = empty array.`;
+7. items: ONLY if kind = "sentence": the words and expressions from this sentence that are worth learning for an intermediate learner, in dictionary form, set phrases kept whole (e.g. "can't wait to do something"), skipping very basic words (I, my, is, the, a, be, have, go, good…) and any simple everyday word an intermediate learner already knows (A1–A2 level, e.g. again, see, meet, want, friend, today). It is fine to return only one item if only one is worth learning. Each: headword, ru (short Russian translation in this sentence), level. At most 6, most useful first. If kind = "sentence", headword may be the most useful item. Otherwise items = empty array.`;
 function promptAnalyze(text, exact){
   return {sys:ANALYZE_RULES, user:`The learner typed: «${text}»${exact ? "\nEXACT HEADWORD" : ""}`};
 }
@@ -789,7 +823,20 @@ const spk = t => `<button class="spk" data-say="${esc(t)}" aria-label="Озву�
 const say = t => `<span class="say" data-say="${esc(t)}">${esc(t)}</span>`;
 const L = () => S.langs[S.lang];
 const words = () => Object.values(L().words);
-function inCat(w, catId){ return catId==="all" || w.cats.includes(catId); }
+// catId: "all", одна категория или список категорий (выбор галочками на экране «Учить»)
+function inCat(w, catId){ return catId==="all" || (Array.isArray(catId) ? catId.some(id=>w.cats.includes(id)) : w.cats.includes(catId)); }
+// Что выбрано на «Учить»: "all" или список существующих категорий (раньше хранилась одна — тоже понимаем)
+function learnSel(){
+  let s = S.sel[S.lang];
+  if (!s || s==="all") return "all";
+  s = [].concat(s).filter(id => L().cats.some(c=>c.id===id));
+  return s.length ? s : "all";
+}
+function learnSelName(sel){
+  if (sel==="all") return "Все слова";
+  if (sel.length > 2) return `${sel.length} ${plural(sel.length, "категория", "категории", "категорий")}`;
+  return sel.map(catName).join(", ");
+}
 function catName(id){ const c = L().cats.find(c=>c.id===id); return c ? c.name : "—"; }
 function isKnown(w){ return w.status==="skipped" || (w.status==="learning" && w.stage>=KNOWN_STAGE); }
 function statusChip(w){
@@ -924,29 +971,33 @@ function viewProgress(sel){
 function plural(n,a,b,c){ const m10=n%10, m100=n%100; return m10===1&&m100!==11?a : m10>=2&&m10<=4&&(m100<10||m100>=20)?b : c; }
 
 function viewLearn(){
-  const sel = L().cats.some(c=>c.id===S.sel[S.lang]) ? S.sel[S.lang] : "all";
+  const sel = learnSel();
   const nw = newWords(sel), rp = reviewPool(sel);
   const canNew = Math.min(nw.length, newLeft());
-  let h = header("",{flag:true, left:`<label class="cat-title" for="catsel">Категория</label>`});
-  if (S.lang==="tr") h += `<div class="notice">Турецкая карточка и методика ещё не готовы — делаем после английского. Категории и слова уже можно заводить.</div>`;
+  let h = header("",{flag:true, left:`<span class="cat-title">Категория</span>`});
   const dn = drafts().length;
   if (dn) h += `<div class="notice draftbar"><span>Черновики: <b>${draftWord(dn)}</b></span><button class="reveal" data-act="draftsgo">Создать карточки</button></div>`;
-  h += `<select class="full catsel" id="catsel"><option value="all">Все слова</option>${L().cats.map(c=>`<option value="${c.id}" ${c.id===sel?"selected":""}>${esc(c.name)}</option>`).join("")}</select>
-    <div style="margin-top:16px">
+  const pick = V.catPick; // открытый выбор категорий: Set отмеченных (пустой — «Все слова»)
+  h += `<button class="full catsel catpick" data-act="catpick"><span>${esc(learnSelName(sel))}</span><span class="muted">▾</span></button>`
+    + (pick ? `<div class="card catpicker">
+      <label class="mean"><input type="checkbox" data-cpick="all" ${pick.size?"":"checked"}><span><b>Все слова</b></span></label>
+      ${L().cats.map(c=>`<label class="mean"><input type="checkbox" data-cpick="${c.id}" ${pick.has(c.id)?"checked":""}><span>${esc(c.name)} <span class="muted small">${words().filter(w=>w.cats.includes(c.id)).length}</span></span></label>`).join("")}
+      <div class="row rate" style="margin-top:10px"><button class="btn sec" data-act="catpickcancel">Отмена</button><button class="btn" data-act="catpickok">Готово</button></div></div>` : "")
+    + `<div style="margin-top:16px">
       <button class="btn" data-act="startnew" ${canNew?"":"disabled"}>Учить новые слова${canNew?` (${canNew})`:""}</button>
       <button class="btn sec" data-act="startreview" ${rp.length?"":"disabled"}>Повторить слова${rp.length?` (${rp.length})`:""}</button>
     </div>`;
-  if (!canNew && nw.length && !newLeft()) h += `<p class="small muted hint">Дневная норма новых слов (${S.settings.newPerDay}) выполнена. Изменить можно в настройках.</p>`;
+  if (!canNew && nw.length && !newLeft()) h += `<p class="small muted hint">Дневная норма новых слов (${S.settings.newPerDay}) выполнена. Изменить можно в «Меню».</p>`;
   if (!nw.length && !rp.length) h += `<p class="small muted hint">${words().filter(w=>inCat(w,sel)).length ? "На сегодня всё. Новых слов нет, повторять пока нечего." : "Здесь пока нет слов. Добавьте их в «Словаре»."}</p>`;
 
   return h + viewProgress(sel);
 }
 
 function viewDict(){
-  let h = V.search!=null
-    ? `<header class="top"><div class="searchbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="searchq" type="search" placeholder="Найти слово или перевод" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(V.search)}"></div><button class="linkbtn cancel" data-act="search">Отмена</button></header>`
-    : `<header class="top"><div class="hdr-l"><h1>Словарь</h1><button class="iconbtn ${V.search!=null?"on":""}" data-act="search" aria-label="Поиск"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div>${flagHtml()}</header>`;
-  if (V.search!=null){
+  // Поиск всегда виден под заголовком (как в ReWords); × — очистить
+  let h = `<header class="top"><h1>Словарь</h1>${flagHtml()}</header>
+    <div class="searchbar dictsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="searchq" type="search" enterkeyhint="search" placeholder="Искать слова…" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(V.search||"")}">${V.search ? `<button class="sclear" data-act="searchclear" aria-label="Очистить">×</button>` : ""}</div>`;
+  if (V.search){
     const q = V.search.trim().toLowerCase();
     if (q){
       const found = words().filter(w=>w.card.word.toLowerCase().includes(q) || (w.card.meaning||"").toLowerCase().includes(q)).sort((a,b)=>a.card.word.localeCompare(b.card.word));
@@ -954,7 +1005,7 @@ function viewDict(){
     }
   }
   h += `<div class="list">${L().cats.map(c=>{ const n=words().filter(w=>w.cats.includes(c.id)).length; const k = words().filter(w=>w.cats.includes(c.id) && isKnown(w)).length, p = n ? Math.round(k*100/n) : 0;
-      return `<button class="item" data-cat="${c.id}"><span>${esc(c.name)} <span class="catp">${p}%</span></span><span class="muted small">${n} ›</span></button>`; }).join("") || `<div class="item muted">Категорий пока нет</div>`}</div>`;
+      return `<button class="item" data-cat="${c.id}"><span>${esc(c.name)}</span><span class="catr"><span class="catp">${p}%</span><span class="muted small">${n} ›</span></span></button>`; }).join("") || `<div class="item muted">Категорий пока нет</div>`}</div>`;
   h += V.addCat
     ? `<div class="card"><input class="full" id="newcat" placeholder="Название категории, например книга" maxlength="60"><div class="row" style="margin-top:10px"><button class="btn sec" data-act="cancelcat">Отмена</button><button class="btn" data-act="savecat">Создать</button></div></div>`
     : `<button class="addbtn" data-act="addcat">+ Добавить категорию</button>`;
@@ -1033,7 +1084,7 @@ const draftWord = n => `${n} ${plural(n, "слово", "слова", "слов")
 function startDrafts(list){
   if (!list.length) return;
   if (!navigator.onLine) return alertMsg("Нет интернета");
-  if (!aiReady()) return alertMsg("Чтобы ИИ создавал карточки, добавьте ключ ИИ в «Настройках».");
+  if (!aiReady()) return alertMsg("Чтобы ИИ создавал карточки, добавьте ключ ИИ в «Меню».");
   V.tab = "dict"; V.screen = null; V.draftOpen = null; window.scrollTo(0,0);
   V.adding = {text:"", cat:list[0].cat, queue:list.map(d=>d.text), qcats:list.map(d=>d.cat), qdrafts:list.map(d=>d.id), qi:0, made:[], skipped:[], failed:[], msg:""};
   render(); nextBulk();
@@ -1121,7 +1172,8 @@ function viewWord(id){
         <div class="row" style="margin-top:10px"><button class="btn sec" data-act="delcancel">Отмена</button><button class="btn danger" data-act="delword">Удалить</button></div></div>`
     : `<button class="btn sec" data-act="delask" style="color:var(--bad);margin-top:4px">Удалить слово</button>`;
   if (V.editCard===id) return header("",{back:true}) + editForm(w);
-  return header("",{back:true}) + renderCard(w, true) + `<button class="btn" data-act="train" data-wid="${w.id}" style="margin-bottom:10px">Тренировка</button>` + del;
+  const unskip = isKnown(w) ? `<button class="btn sec" data-act="unskip" style="margin-bottom:10px">Вернуть в изучение</button>` : ""; // «Уже знаю» или полностью выучено
+  return header("",{back:true}) + renderCard(w, true) + `<button class="btn" data-act="train" data-wid="${w.id}" style="margin-bottom:10px">Тренировка</button>` + unskip + del;
 }
 
 // Карточка в занятии: сначала коротко, полностью — по кнопке «Развернуть»
@@ -1177,7 +1229,7 @@ async function remindOn(){
   V.remBusy = true; V.remMsg = ""; render();
   try {
     const perm = await Notification.requestPermission();
-    if (perm !== "granted") throw new Error("Уведомления не разрешены. Разрешить можно в «Настройках» iPhone → HEYDI → «Уведомления».");
+    if (perm !== "granted") throw new Error("Уведомления не разрешены. Разрешить можно в «Меню» iPhone → HEYDI → «Уведомления».");
     const reg = await navigator.serviceWorker.ready;
     const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:b64ToBytes(VAPID_PUBLIC) });
     await saveSub(sub, true);
@@ -1241,7 +1293,7 @@ async function bulkCreate(){
     S.lastCat[S.lang] = a.cat; save(); V.adding = null;
     return alertMsg(n ? `Сохранено в черновиках: ${n}` : "Эти слова уже есть в словаре или в черновиках.");
   }
-  if (!aiReady()){ a.msg = `<div class="notice warn">Чтобы ИИ создавал карточки, добавьте ключ ИИ в «Настройках».</div>`; return render(); }
+  if (!aiReady()){ a.msg = `<div class="notice warn">Чтобы ИИ создавал карточки, добавьте ключ ИИ в «Меню».</div>`; return render(); }
   // каждое слово проходит те же шаги, что и одно: исправление, варианты, выбор значения, предложение
   Object.assign(a, {bulk:false, queue:list, qi:0, made:[], skipped:[], failed:[], msg:""});
   nextBulk();
@@ -1353,7 +1405,7 @@ async function trainCheck(){
     return;
   }
   if ((t.sents ||= []).some(s => normAns(s) === normAns(val))){ t.msg = resBox(false, "Это предложение уже было. Придумайте другое."); return render(); } // бесплатно, без ИИ
-  if (!aiReady()){ t.msg = resBox(false, "Для проверки предложения нужен ключ ИИ в «Настройках»."); return render(); }
+  if (!aiReady()){ t.msg = resBox(false, "Для проверки предложения нужен ключ ИИ в «Меню»."); return render(); }
   t.busy = true; t.msg = null; render();
   try {
     const r = await gemini(`A Russian-speaking learner of English wrote a sentence to practise the word «${c.word}» (meaning: «${c.meaning}»). The learner may use the word on its own or in a collocation (e.g. ${(c.coll||[]).map(x=>"«"+x[0]+"»").join(", ") || "any"}).
@@ -1384,15 +1436,16 @@ Sentence: «${val}»
 
 function viewSettings(){
   const vs = langVoices("en");
-  return header("Настройки", {right: themeBtn()}) + viewAccount() + viewReminders() + `<div class="card">
-    <label class="set" for="s-new">Новых слов в день</label>
-    <select class="full" id="s-new">${[3,5,10,15,20,30,50].map(n=>`<option ${n==S.settings.newPerDay?"selected":""}>${n}</option>`).join("")}</select>
-    <label class="set" for="s-mode">Режим повторения</label>
-    <select class="full" id="s-mode"><option value="schedule" ${S.settings.mode==="schedule"?"selected":""}>По расписанию — только слова, которые пора повторить</option><option value="free" ${S.settings.mode==="free"?"selected":""}>Свободно — все слова на изучении</option></select>
-    <label class="set" for="s-last">Последнее повторение через</label>
-    <select class="full" id="s-last">${[30,60,90,180].map(d=>`<option value="${d}" ${d==(S.settings.lastDays||60)?"selected":""}>${d} дней</option>`).join("")}</select>
-    <label class="set" for="s-front">При повторении сначала показывать</label>
-    <select class="full" id="s-front"><option value="en" ${S.settings.front==="en"?"selected":""}>Английское слово</option><option value="ru" ${S.settings.front==="ru"?"selected":""}>Русское значение</option></select>
+  return header("Меню", {right: themeBtn()}) + viewAccount() + viewReminders() + `<div class="card">
+    <div class="set" style="margin-top:0">Новых слов в день</div>
+    <div class="step"><button data-act="newdec" aria-label="Меньше" ${NEW_STEPS.indexOf(+S.settings.newPerDay)<=0?"disabled":""}>−</button><b>${S.settings.newPerDay}</b><button data-act="newinc" aria-label="Больше" ${NEW_STEPS.indexOf(+S.settings.newPerDay)>=NEW_STEPS.length-1?"disabled":""}>+</button></div>
+    <div class="set">Режим повторения</div>
+    ${seg("mode", [["schedule","По расписанию"],["free","Свободно"]], S.settings.mode||"schedule")}
+    <div class="segnote">${S.settings.mode==="free" ? "Все слова на изучении, в любое время" : "Только слова, которым пора повториться"}</div>
+    <div class="set">Последнее повторение через, дней</div>
+    ${seg("last", [30,60,90,180].map(d=>[String(d), String(d)]), String(S.settings.lastDays||60))}
+    <div class="set">При повторении сначала показывать</div>
+    ${seg("front", [["en","Английское слово"],["ru","Русское значение"]], S.settings.front||"en")}
   </div>
   <div class="card">
     <label class="switch" for="s-auto" style="margin-top:0"><span>Озвучивать автоматически<br><span class="small muted" style="font-weight:400">Слово звучит само при показе карточки и после верного ответа. Если выключено — только по нажатию.</span></span><input type="checkbox" id="s-auto" ${S.settings.autoSpeak?"checked":""}></label>
@@ -1405,14 +1458,17 @@ function viewSettings(){
   </div>
   <div class="card"><b>ИИ</b>
     <p class="small muted" style="margin:6px 0 10px">Создаёт карточки и новые примеры. Если вы вошли в облако, ключ хранится в вашей защищённой записи и сам появится на других устройствах после входа.</p>
-    <label class="set" for="s-prov" style="margin-top:0">Какой ИИ использовать</label>
-    <select class="full" id="s-prov"><option value="gemini" ${isClaude()?"":"selected"}>Gemini (бесплатно)</option><option value="claude" ${isClaude()?"selected":""}>Claude (платно)</option></select>
+    <div class="set" style="margin-top:0">Какой ИИ использовать</div>
+    ${seg("prov", [["gemini","Gemini"],["claude","Claude"]], isClaude() ? "claude" : "gemini")}
+    <div class="segnote">${isClaude() ? "Платно, с баланса в консоли Anthropic" : "Бесплатно, но бывает перегружен"}</div>
     ${isClaude() ? `<label class="set" for="s-ckey">Ключ Claude</label>
     <input class="full" id="s-ckey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставьте ключ API" value="${esc(S.settings.claudeKey||"")}">
     <button class="btn" style="margin-top:10px" data-act="checkckey" ${V.ckeyMsg?.busy?"disabled":""}>Проверить ключ</button>
     ${V.ckeyMsg ? `<div class="notice ${V.ckeyMsg.ok?"":"warn"}">${esc(V.ckeyMsg.text)}</div>` : ""}
-    <label class="set" for="s-cmodel">Модель</label>
-    <select class="full" id="s-cmodel">${CLAUDE_MODELS.map(m=>`<option value="${m.id}" ${m.id===(S.settings.claudeModel||CLAUDE_MODELS[0].id)?"selected":""}>${esc(m.name)}</option>`).join("")}</select>
+    <div class="set">Модель для карточек и примеров</div>
+    ${seg("cmodel", CLAUDE_MODELS.map(m=>[m.id, m.short]), S.settings.claudeModel||CLAUDE_MODELS[0].id)}
+    <div class="segnote">${esc((CLAUDE_MODELS.find(m=>m.id===(S.settings.claudeModel||CLAUDE_MODELS[0].id))||CLAUDE_MODELS[0]).note)}</div>
+    <p class="small muted" style="margin:8px 0 0">Разбор слова всегда делает быстрая Claude Haiku.</p>
     <p class="small muted" style="margin:12px 0 0">Ключ: <b>console.anthropic.com</b> → «API keys» → «Create key». Оплата — с баланса в консоли.</p></div>` : `
     <label class="set" for="s-key">Ключ Gemini</label>
     <input class="full" id="s-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставьте ключ API" value="${esc(S.settings.aiKey||"")}">
@@ -1434,7 +1490,7 @@ function renderTabs(){
     dict:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>',
     settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'
   };
-  const names = {learn:"Учить",dict:"Словарь",settings:"Настройки"};
+  const names = {learn:"Учить",dict:"Словарь",settings:"Меню"};
   document.getElementById("tabs").innerHTML = Object.keys(names).map(k=>`<button class="${V.tab===k?"on":""}" data-tab="${k}">${icons[k]}${names[k]}</button>`).join("");
 }
 
@@ -1469,7 +1525,7 @@ function back(){
 }
 
 function startSession(kind){
-  const sel = L().cats.some(c=>c.id===S.sel[S.lang]) ? S.sel[S.lang] : "all";
+  const sel = learnSel(); V.catPick = null;
   let ids;
   if (kind==="new") ids = newWords(sel).slice(0, newLeft()).map(w=>w.id);
   else ids = shuffle(reviewPool(sel).map(w=>w.id));
@@ -1508,7 +1564,7 @@ function createWord(){
     const ok = addDraft(text, a.cat); V.adding = null;
     return alertMsg(ok ? "Сохранено в черновике" : `«${text}» уже есть в черновиках.`);
   }
-  if (!aiReady()){ a.msg = `<div class="notice warn">Чтобы ИИ создавал карточки, добавьте ключ ИИ в «Настройках». <button class="reveal" data-act="gosettings">Открыть настройки</button></div>`; return render(); }
+  if (!aiReady()){ a.msg = `<div class="notice warn">Чтобы ИИ создавал карточки, добавьте ключ ИИ в «Меню». <button class="reveal" data-act="gosettings">Открыть настройки</button></div>`; return render(); }
   analyze(text, false);
 }
 async function analyze(text, exact){
@@ -1519,7 +1575,10 @@ async function analyze(text, exact){
     if (V.adding!==a) return;
     a.busy = null;
     if (r.kind==="sentence" && !exact){
-      r.items = (r.items||[]).filter(x=>x && x.headword).slice(0,6);
+      r.items = (r.items||[]).filter(x=>x && x.headword);
+      // простые слова (A1–A2: again, see, yesterday…) не предлагаем; если остались только они — показываем как есть
+      const hard = r.items.filter(x=>!/^A[12]$/i.test(x.level||""));
+      r.items = (hard.length ? hard : r.items).slice(0,6);
       if (!r.items.length){ if (bulkStep("failed", text)) return; a.msg = `<div class="notice warn">В этом предложении ИИ не нашёл слов для изучения. Введите слово или выражение.</div>`; return render(); }
       a.res = r; a.sentence = text;
       a.picked = new Set(r.items.map((x,i)=>i).filter(i=>!existingFor(r.items[i].headword).length).slice(0,1));
@@ -1587,7 +1646,7 @@ async function makeCards(){
 }
 async function rewriteExample(wid, i, mode){
   const w = L().words[wid]; if (!w || V.exBusy) return;
-  if (!aiReady()){ V.exMsg = {wid, i, msg:"Добавьте ключ ИИ в «Настройках»."}; return render(); }
+  if (!aiReady()){ V.exMsg = {wid, i, msg:"Добавьте ключ ИИ в «Меню»."}; return render(); }
   const {target, prompt} = promptExample(w.card, i, mode);
   if (mode!=="replace" && target===(w.card.ex[i][2]||w.card.level)){ V.exMsg = {wid, i, msg: mode==="easier" ? "Проще уже некуда: это уровень A1." : "Сложнее уже некуда: это уровень C2."}; return render(); }
   V.exBusy = {wid, i}; V.exMsg = null; render();
@@ -1628,7 +1687,7 @@ async function checkKey(){
 }
 
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-say],[data-act],[data-tab],[data-lang],[data-cat],[data-word],[data-rate],[data-reveal],[data-addhere],[data-alt],[data-exm],[data-bdel],[data-draft]");
+  const t = e.target.closest("[data-say],[data-act],[data-tab],[data-lang],[data-cat],[data-word],[data-rate],[data-reveal],[data-addhere],[data-alt],[data-exm],[data-bdel],[data-draft],[data-seg]");
   if (!t){ if (V.menu){ V.menu=false; render(); } return; }
   if (t.dataset.say !== undefined && !t.dataset.act){ speak(t.dataset.say); return; }
   if (t.dataset.tab){ V.tab=t.dataset.tab; V.screen=null; V.adding=null; V.addCat=false; V.menu=false; window.scrollTo(0,0); return render(); }
@@ -1637,6 +1696,14 @@ document.addEventListener("click", e => {
   if (t.dataset.word) return go({type:"word", id:t.dataset.word, from:V.screen});
   if (t.dataset.rate) return rate(+t.dataset.rate);
   if (t.dataset.reveal !== undefined){ const el=document.getElementById("tr"+t.dataset.reveal); el.hidden=false; t.remove(); return; }
+  if (t.dataset.seg){ // кнопки выбора в «Меню»
+    const v = t.dataset.segval, st = S.settings;
+    if (t.dataset.seg==="mode") st.mode = v;
+    if (t.dataset.seg==="last") st.lastDays = +v;
+    if (t.dataset.seg==="front") st.front = v;
+    if (t.dataset.seg==="prov"){ st.aiProvider = v; preloadClaude(); }
+    if (t.dataset.seg==="cmodel"){ st.claudeModel = v; V.ckeyMsg = null; }
+    save(); return render(); }
   if (t.dataset.draft){ V.draftOpen = V.draftOpen===t.dataset.draft ? null : t.dataset.draft; V.draftEdit = null; return render(); }
   if (t.dataset.addhere){ const w=L().words[t.dataset.addhere]; const c=V.adding.cat; if(!w.cats.includes(c)) w.cats.push(c); S.lastCat[S.lang]=c; save(); if (bulkStep("made", w.card.word + " (добавлено и сюда)")) return; removeDraft(V.adding.draftId); V.adding=null; return go({type:"word", id:w.id, from:V.screen}); }
   if (t.dataset.alt !== undefined && V.adding?.res){ const x = V.adding.res.alternatives[+t.dataset.alt]; if (x) analyze(x.headword, true); return; }
@@ -1649,12 +1716,15 @@ document.addEventListener("click", e => {
   if (a==="catdelcancel"){ V.catDelAsk = null; return render(); }
   if (a==="catdel"){ const c = V.screen.id; L().drafts = drafts().filter(d => d.cat!==c); // черновики этой категории — тоже
     for (const w of words()) if (w.cats.includes(c)){ w.cats = w.cats.filter(x=>x!==c); if (!w.cats.length) delete L().words[w.id]; }
-    L().cats = L().cats.filter(x=>x.id!==c); if (S.sel[S.lang]===c) S.sel[S.lang]="all"; if (S.lastCat[S.lang]===c) S.lastCat[S.lang]=L().cats[0]?.id||null;
+    L().cats = L().cats.filter(x=>x.id!==c); if (S.sel[S.lang]===c) S.sel[S.lang]="all"; else if (Array.isArray(S.sel[S.lang])) S.sel[S.lang] = S.sel[S.lang].filter(id=>id!==c); if (S.lastCat[S.lang]===c) S.lastCat[S.lang]=L().cats[0]?.id||null;
     save(); V.catDelAsk = null; return go(null); }
   if (a==="delcancel"){ V.delAsk = null; return render(); }
   if (a==="delword"){ delete L().words[V.screen.id]; save(); V.delAsk = null; return back(); }
   if (a==="uncat"){ const w = L().words[V.screen.id], c = V.screen.from.id; w.cats = w.cats.filter(x=>x!==c); save(); V.delAsk = null; return back(); }
   if (a==="langmenu"){ V.menu=!V.menu; return render(); }
+  if (a==="catpick"){ const s = learnSel(); V.catPick = V.catPick ? null : new Set(s==="all" ? [] : s); return render(); }
+  if (a==="catpickcancel"){ V.catPick = null; return render(); }
+  if (a==="catpickok"){ S.sel[S.lang] = V.catPick.size ? [...V.catPick] : "all"; V.catPick = null; save(); return render(); }
   if (a==="startnew") return startSession("new");
   if (a==="startreview") return startSession("review");
   if (a==="train") return startTrain(t.dataset.wid, V.screen);
@@ -1668,12 +1738,18 @@ document.addEventListener("click", e => {
   if (a==="show"){ V.screen.shown=true; window.scrollTo(0,0); render(); const w=L().words[V.screen.queue[V.screen.i]]; if (S.settings.front==="ru") autoSpeak(w.card.word); return; }
   if (a==="learnword"||a==="skipword"){
     const s=V.screen, w=L().words[s.queue[s.i]];
-    w.started = Date.now(); logDay().started++;
-    if (a==="learnword"){ w.status="learning"; w.stage=0; w.due=nextDue(0); s.count++; } // первое повторение через 30 минут else w.status="skipped";
+    // «Учить» — первое повторение через 30 минут, слово идёт в дневную норму новых слов
+    if (a==="learnword"){ w.started = Date.now(); logDay().started++; w.status="learning"; w.stage=0; w.due=nextDue(0); s.count++; }
+    // «Уже знаю» — слово убирается из изучения и не занимает место в дневной норме
+    else { w.status="skipped"; w.knownAt = Date.now(); }
     save(); return nextInSession();
   }
+  if (a==="unskip"){ const w = L().words[V.screen?.id]; if (!w) return;
+    if (w.status==="skipped"){ w.status="new"; w.stage=0; w.due=0; delete w.knownAt; save(); alertMsg("Слово снова среди новых — появится в «Учить новые слова»"); }
+    else { w.status="learning"; w.stage=0; w.due=Date.now(); delete w.knownAt; save(); alertMsg("Слово снова на повторении — уже в «Повторить слова»"); } // полностью выученное — лестница заново
+    return render(); }
   if (a==="theme"){ S.settings.theme = isDark() ? "light" : "dark"; save(); applyTheme(); render(); return; }
-  if (a==="search"){ V.search = V.search==null ? "" : null; render(); document.getElementById("searchq")?.focus(); return; }
+  if (a==="searchclear"){ V.search = ""; render(); document.getElementById("searchq")?.focus(); return; }
   if (a==="catren"){ V.catRename = V.screen.id; render(); document.getElementById("catname")?.focus(); return; }
   if (a==="catrencancel"){ V.catRename = null; return render(); }
   if (a==="catrensave"){ const nm = document.getElementById("catname").value.trim(); if (!nm) return; const c = L().cats.find(c=>c.id===V.screen.id); if (c){ c.name = nm; save(); } V.catRename = null; return render(); }
@@ -1695,7 +1771,7 @@ document.addEventListener("click", e => {
   if (a==="draftmake"){
     const d = drafts().find(x=>x.id===V.draftOpen); if (!d) return;
     if (!navigator.onLine) return alertMsg("Нет интернета");
-    if (!aiReady()) return alertMsg("Чтобы ИИ создавал карточки, добавьте ключ ИИ в «Настройках».");
+    if (!aiReady()) return alertMsg("Чтобы ИИ создавал карточки, добавьте ключ ИИ в «Меню».");
     V.draftOpen = null; V.adding = {text:d.text, cat:d.cat, draftId:d.id}; render(); return analyze(d.text, false);
   }
   if (a==="draftedit"){ V.draftEdit = V.draftOpen; render(); const f = document.getElementById("draftin"); f?.focus(); f?.setSelectionRange?.(f.value.length, f.value.length); return; }
@@ -1708,6 +1784,9 @@ document.addEventListener("click", e => {
   if (a==="checkckey") return checkClaudeKey();
   if (a==="gosettings"){ V.tab="settings"; V.screen=null; V.adding=null; window.scrollTo(0,0); return render(); }
   if (a==="signin") return doAuth("in");
+  if (a==="newdec" || a==="newinc"){ // «Новых слов в день»
+    const i = NEW_STEPS.indexOf(+S.settings.newPerDay), j = i<0 ? NEW_STEPS.indexOf(10) : Math.max(0, Math.min(NEW_STEPS.length-1, i + (a==="newinc"?1:-1)));
+    S.settings.newPerDay = NEW_STEPS[j]; save(); return render(); }
   if (a==="pwreset") return sendReset();
   if (a==="pwform"){ V.pwForm = true; SY.err = ""; SY.status = ""; render(); document.getElementById("a-newpass")?.focus(); return; }
   if (a==="pwcancel"){ V.pwForm = false; SY.err = ""; return render(); }
@@ -1754,29 +1833,29 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("change", e => {
   const t = e.target;
-  if (t.id==="catsel"){ S.sel[S.lang]=t.value; save(); render(); }
+  if (t.dataset.cpick !== undefined && V.catPick){ // галочки категорий на «Учить»
+    if (t.dataset.cpick==="all") V.catPick.clear(); else t.checked ? V.catPick.add(t.dataset.cpick) : V.catPick.delete(t.dataset.cpick);
+    return render(); }
   if (t.id==="addcatsel" && V.adding){ V.adding.cat=t.value; V.adding.msg=""; S.lastCat[S.lang]=t.value; save(); render(); }
-  if (t.id==="s-new"){ S.settings.newPerDay=+t.value; save(); }
-  if (t.id==="s-mode"){ S.settings.mode=t.value; save(); }
-  if (t.id==="s-last"){ S.settings.lastDays=+t.value; save(); render(); }
   if (t.id==="importfile" && t.files?.[0]){ importBackup(t.files[0]); t.value = ""; }
   if (t.id==="s-remind"){ t.checked ? remindOn() : remindOff(); return; }
   if (t.id==="s-rtime"){ remindTime(t.value); return; }
   if (t.id==="s-auto"){ S.settings.autoSpeak=t.checked; save(); }
-  if (t.id==="s-front"){ S.settings.front=t.value; save(); }
   if (t.dataset.pick !== undefined && V.adding){ if (V.adding.sentence){ const i = +t.dataset.pick; t.checked ? V.adding.picked.add(i) : V.adding.picked.delete(i); } else V.adding.pick = t.dataset.pick==="all" ? "all" : +t.dataset.pick; V.adding.msg=""; render(); }
   if (t.id==="s-model"){ S.settings.aiModel=t.value; save(); }
   if (t.id==="s-fast"){ S.settings.aiFast=t.value; save(); }
-  if (t.id==="s-prov"){ S.settings.aiProvider=t.value; save(); render(); }
-  if (t.id==="s-cmodel"){ S.settings.claudeModel=t.value; V.ckeyMsg=null; save(); }
   if (t.id==="s-voice"){ S.settings.voice=t.value; save(); speak("advantage"); }
 });
 
+// Как в приложении: экран не растягивается двумя пальцами (Safari на iPhone иначе разрешает это всегда)
+["gesturestart", "gesturechange", "gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
+document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
 applyTheme();
 render();
 initSync();
+setTimeout(preloadClaude, 1500); // после первого показа экрана, чтобы не замедлять запуск
 if ("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")) navigator.serviceWorker.register("sw.js").catch(()=>{});
-window.addEventListener("online", ()=>{ render(); if (sbUser) pull(); });
+window.addEventListener("online", ()=>{ render(); if (sbUser) pull(); preloadClaude(); });
 window.addEventListener("offline", ()=>render());
 </script>
 </body>
