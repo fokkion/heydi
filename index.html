@@ -56,7 +56,6 @@ header.top h1{font-size:22px;margin:0;font-weight:700;padding-left:17px}
 .rate .b1{background:var(--good);color:#fff}
 .rate{margin-bottom:16px}
 .rate .btn{flex:1 1 0;margin:0}
-.rate .b2{background:var(--warn);color:#fff}
 .rate .b3{background:var(--bad);color:#fff}
 .btn.danger{background:var(--bad);color:#fff}
 select.full,input.full,textarea.full{width:100%;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
@@ -71,12 +70,6 @@ select.full,input.full,textarea.full{width:100%;padding:12px 16px;border:1px sol
 .draftbox{display:block;cursor:default}
 .draftbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .addbtn{border:1px dashed var(--line);background:none;border-radius:12px;padding:12px 16px;width:100%;text-align:left;color:var(--accent);font-weight:600}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{background:var(--surface2);border-radius:12px;padding:10px;text-align:center}
-.stat b{display:block;font-size:22px}
-.stat span{font-size:12px;color:var(--muted)}
-.bar{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:8px}
-.bar i{display:block;height:100%;background:var(--good)}
 h2{font-size:17px;margin:20px 0 4px;padding-left:17px}
 select.full{-webkit-appearance:none;appearance:none;padding-right:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23888%27 stroke-width=%272.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:16px}
 h3{font-size:14px;margin:16px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
@@ -103,9 +96,6 @@ ul.plain li{padding:6px 0}
 .exref:hover{color:var(--accent);border-color:var(--accent)}
 .exref:disabled{opacity:.4}
 .exspin{margin:8px}
-.exbtns{display:flex;gap:6px;margin-top:8px}
-.exbtns button{border:1px solid var(--line);background:none;border-radius:8px;padding:4px 10px;font-size:13px}
-.exbtns button:disabled{opacity:.5;cursor:default}
 .pat{margin-top:10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--surface2);border-radius:8px}
 .pat div{margin-top:4px;font-weight:600}
 .pat div .muted{font-weight:400}
@@ -128,9 +118,10 @@ nav.tabs svg{width:24px;height:24px}
 .menu button.on{color:var(--accent);font-weight:600}
 .menu button .ck{margin-left:auto}
 .menu button.soon{color:var(--muted)}
-.menu button.soon span:first-child{opacity:.5}
+.menu button.soon>span:first-child{opacity:.5}
 .menu button .ck.small{font-size:12px;padding-left:12px}
 .menu button:hover{background:var(--surface2)}
+.lname-ar{font-size:1.1em;line-height:1;position:relative;top:-1px}
 .rel{position:relative}
 label.set,div.set{display:block;margin:14px 0 6px;font-weight:600}
 /* кнопки выбора и счётчик в «Меню» */
@@ -144,10 +135,8 @@ label.set,div.set{display:block;margin:14px 0 6px;font-weight:600}
 .step b{font-size:18px}
 .progress{font-size:14px;color:var(--muted);text-align:center;margin-top:8px}
 .cat-title{font-size:24px;font-weight:700;padding-left:17px}
-.hdr-r{display:flex;align-items:center;gap:8px}
 .netoff{display:inline-flex;margin-right:-4px;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--surface2);color:var(--bad);flex:none;margin-left:auto}
 .netoff svg{width:18px;height:18px}
-.hdr-l{display:flex;align-items:center;gap:10px}
 .iconbtn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);display:inline-flex;align-items:center;justify-content:center;padding:0}
 .iconbtn svg{width:16px;height:16px}
 .iconbtn.on{color:var(--accent);border-color:var(--accent)}
@@ -171,7 +160,6 @@ label.set,div.set{display:block;margin:14px 0 6px;font-weight:600}
 .catr{display:flex;align-items:center;gap:14px;flex:none}
 .catr .catp{min-width:38px;text-align:right}
 .bdel{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--muted);font-size:20px;line-height:1;padding:0}
-.tools .btn:last-child{grid-column:1 / -1}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:12px;padding:12px 16px;z-index:30;max-width:90%;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .full:disabled{opacity:.75}
 textarea.full{resize:vertical;line-height:1.4;display:block}
@@ -186,21 +174,14 @@ textarea.full{resize:vertical;line-height:1.4;display:block}
 .switch input::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
 .switch input:checked{background:var(--accent);border-color:var(--accent)}
 .switch input:checked::after{left:22px}
-.steps{display:flex;justify-content:center;gap:8px;margin-top:4px}
-.steps span{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;background:var(--surface2);color:var(--muted)}
-.steps span.on{background:var(--accent);color:var(--accent-text)}
-.steps span.done{background:var(--good);color:#fff}
 .tcard{padding:24px 16px}
 .task{font-size:22px;font-weight:700;margin:10px 0 6px}
-.spkbig{width:72px;height:72px;border-radius:50%;padding:0;margin:12px auto 4px;display:flex;align-items:center;justify-content:center}
-.spkic svg{width:34px;height:34px;display:block}
-.tcoll{margin:12px 0 2px;padding:10px 12px;border-radius:10px;background:var(--surface2);font-size:15px;line-height:1.7}
+.tcoll{margin:12px 0 2px;padding:10px 12px;border-radius:10px;background:var(--surface2);font-size:15px;line-height:1.7;text-align:left}
+.plist{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.plist:first-of-type{border-top:none}
+.pok{color:var(--good);font-weight:700}.pbad{color:var(--bad);font-weight:700}
 .tcard .linkbtn{margin:8px auto 0}
-.spk.big{width:64px;height:64px}
-.spk.big svg{width:30px;height:30px}
 .notice.ok{border-left:4px solid var(--good);padding-left:13px}
-.notice.mask{font-family:ui-monospace,Menlo,monospace;font-size:18px;letter-spacing:.05em;text-align:center}
-.mw{display:inline-block;white-space:nowrap;letter-spacing:.3em;margin:2px .5em}
 #tin{font-size:18px}
 textarea#tin{resize:vertical}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:9;border:none;border-radius:999px;padding:14px 32px;background:var(--accent);color:var(--accent-text);font-weight:700;font-size:17px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
@@ -253,19 +234,13 @@ header.top.static{position:static}
 .stack{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--surface2);margin-top:12px}
 .stack i{display:block;height:100%;transform-origin:left;animation:growx .8s ease-out}
 @keyframes growx{from{transform:scaleX(0)}}
-.s-new{background:var(--c-new)} .s-learn{background:var(--c-learn)} .s-known{background:var(--c-known)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--muted)}
-.legend span{display:flex;align-items:center;gap:6px}
-.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
-.legend b{color:var(--text)}
 .stt{width:100%;border-collapse:collapse;table-layout:fixed}
 .stt th{font-size:14px;color:var(--text);font-weight:700;text-align:center;padding:0 0 6px;white-space:nowrap;width:58px}
 .stt th:last-child{text-align:left;width:auto}
 .stt td{padding:8px 0;text-align:center;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;width:58px}
 .stt td:last-child{text-align:left;font-weight:600;font-size:15px;width:auto;display:flex;align-items:center;gap:8px;white-space:nowrap;padding-left:8px}
 .stt i{width:20px;height:20px;border-radius:6px;display:inline-block;flex:none}
-.s-new2{background:var(--accent)} .s-rev{background:var(--good)} .s-full{background:var(--warn)} .s-skip{background:#c9c9cc}
-.pct{color:var(--good)}
+.s-new2{background:var(--accent)} .s-rev{background:var(--good)} .s-full{background:var(--warn)} .s-skip{background:var(--muted)}
 @media (prefers-reduced-motion: reduce){.rv,.dot.on i,.barv i,.stack i{animation:none}}
 </style>
 </head>
@@ -380,14 +355,14 @@ for (const k in EX) LIB.en[k].ex = EX[k];
 const STARTER = ["advantage","go","child","information","decision","improve"];
 
 // soon:true — язык в разработке: виден в меню серым, выбрать пока нельзя
-const LANGS = { en:{flag:"🇬🇧",name:"Английский",tts:"en"}, tr:{flag:"🇹🇷",name:"Турецкий",tts:"tr",soon:true}, ar:{flag:"🇸🇦",name:"Арабский",tts:"ar",soon:true} };
+const LANGS = { en:{flag:"🇬🇧",name:"English",tts:"en"}, tr:{flag:"🇹🇷",name:"Türkçe",tts:"tr",soon:true}, ar:{flag:"🇸🇦",name:"العربية",tts:"ar",soon:true} };
+function langName(k){ return k==="ar" ? `<span class="lname-ar" lang="ar">${LANGS[k].name}</span>` : LANGS[k].name; }
 // Место для слов каждого языка (старые данные и данные из облака могут быть без арабского); выбран язык «в разработке» — на английский
 function normalizeLangs(s){
   for (const k of Object.keys(LANGS)){ s.langs[k] ||= {cats:[], words:{}}; (s.sel ||= {})[k] ||= "all"; (s.lastCat ||= {})[k] ??= null; }
   if (!LANGS[s.lang] || LANGS[s.lang].soon) s.lang = "en";
   return s;
 }
-const POS_RU = {noun:"существительное",verb:"глагол",adjective:"прилагательное",adverb:"наречие"};
 // Лестница повторений (как в ReWords): 6 повторений, первое через 30 минут, последнее — по настройке (60 дней по умолчанию)
 const MIN = 60000;
 const REPS = 6, KNOWN_STAGE = REPS; // после 6-го «Помню» слово «полностью выучено» и больше не повторяется
@@ -620,9 +595,11 @@ async function gemini(prompt, schema, fast=false){
   if (isClaude()) return claude(prompt, schema, fast ? CLAUDE_FAST : null); // разбор слова — на быстрой Haiku
   if (isOpenAI()) return openai(prompt, schema, fast);
   if (typeof prompt !== "string") prompt = prompt.sys + "\n\n" + prompt.user;
-  const first = fast ? (S.settings.aiFast || S.settings.aiModel) : S.settings.aiModel;
+  // бесплатный Gemini — всегда Flash Lite (и карточки, и разбор); остальные Flash — запасные, если все Lite перегружены
+  const ids = (S.settings.aiModels||[]).map(m=>m.id), lite = ids.filter(id=>/lite/i.test(id));
+  const first = lite[0] || (fast ? (S.settings.aiFast || S.settings.aiModel) : S.settings.aiModel);
   const busy = S.settings.aiBusy || (S.settings.aiBusy = {}), now = Date.now();
-  const all = [first, ...(S.settings.aiModels||[]).map(m=>m.id).filter(id=>id!==first)];
+  const all = [first, ...lite.filter(id=>id!==first), ...ids.filter(id=>id!==first && !lite.includes(id))];
   // перегруженные недавно модели — в конец очереди на 15 минут
   const order = [...all.filter(id=>!(busy[id] > now)), ...all.filter(id=>busy[id] > now)].slice(0, 4);
   let lastErr, sawLimit = false;
@@ -705,9 +682,6 @@ async function openai(prompt, schema, fast){
 }
 // Какие модели ставить по умолчанию (первая доступная из списка) — уточняется проверкой качества
 // Проверено 10.12.2026 на 12 карточках и 15 разборах: Sol — как Claude Sonnet, Terra — чуть проще и медленнее, Luna — для разбора слова
-const OPENAI_CARD_MODELS = [
-  {id:"gpt-6.2-sol",   short:"GPT-6.2 Sol",   note:"Лучшее качество, как Claude Sonnet (советую)"},
-  {id:"gpt-6.1-terra", short:"GPT-6.1 Terra", note:"Вдвое дешевле Sol, но медленнее и чуть проще"}];
 const OPENAI_DEFAULT = ["gpt-6.2-sol", "gpt-6.1-terra", "gpt-5.5", "gpt-4.1"];
 const OPENAI_FAST_DEFAULT = ["gpt-5.4-mini", "gpt-6-luna", "gpt-4.1-mini"]; // разбор: 5.4 mini — 0,9–3 с, компактнее и точнее Luna (проверено 10.12.2026)
 // Модели ChatGPT, которые подходят для карточек (без картинок, звука, поиска и т.п.)
@@ -948,7 +922,7 @@ function renderCard(w, editable){
         : `<button class="exref" data-exm="replace" data-exi="${i}" data-exw="${w.id}" aria-label="Другой пример" title="Другой пример" ${V.exBusy?"disabled":""}>${REFRESH}</button>`}</div>
       ${msg ? `<div class="small" style="color:var(--bad);margin-top:6px">${esc(msg)}</div>` : ""}</div>`;
   });
-  if (c.syn.length) h += `<p style="margin:14px 0 4px"><span class="muted">Синонимы:</span> ${words(c.syn)}</p>`;
+  if (c.syn.length) h +=`<p style="margin:14px 0 4px"><span class="muted">Синонимы:</span> ${words(c.syn)}</p>`;
   if (c.ant.length) h += `<p style="margin:4px 0"><span class="muted">Антонимы:</span> ${words(c.ant)}</p>`;
   h += `<h3>Семья слов</h3><ul class="plain">${list(c.fam)}</ul>`;
   h += `<p class="small muted" style="margin:10px 0 0">Категории: ${w.cats.map(id=>esc(catName(id))).join(", ")} · ${statusChip(w)}</p>`;
@@ -957,8 +931,8 @@ function renderCard(w, editable){
 
 /* ---------- Экраны ---------- */
 function flagHtml(){
-  return `${navigator.onLine ? "" : `<span class="netoff" title="Нет сети: изменения сохранятся в облако, когда появится интернет"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 5.2-2.8"/><path d="M19 12.9a10 10 0 0 0-2.4-1.7"/><path d="M2 8.8a15 15 0 0 1 4.2-2.7"/><path d="M22 8.8a15 15 0 0 0-11.3-3.8"/><circle cx="12" cy="20" r="1"/></svg></span>`}<div class="rel"><button class="flag" data-act="langmenu">${LANGS[S.lang].flag} ${LANGS[S.lang].name} ▾</button>
-    ${V.menu ? `<div class="menu">${Object.entries(LANGS).map(([k,l])=>`<button data-lang="${k}" class="${k===S.lang?"on":""} ${l.soon?"soon":""}"><span>${l.flag}</span><span>${l.name}</span>${k===S.lang?`<span class="ck">✓</span>`:l.soon?`<span class="ck small">в разработке</span>`:""}</button>`).join("")}</div>` : ""}</div>`;
+  return `${navigator.onLine ? "" : `<span class="netoff" title="Нет сети: изменения сохранятся в облако, когда появится интернет"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 5.2-2.8"/><path d="M19 12.9a10 10 0 0 0-2.4-1.7"/><path d="M2 8.8a15 15 0 0 1 4.2-2.7"/><path d="M22 8.8a15 15 0 0 0-11.3-3.8"/><circle cx="12" cy="20" r="1"/></svg></span>`}<div class="rel"><button class="flag" data-act="langmenu">${LANGS[S.lang].flag} ${langName(S.lang)} ▾</button>
+    ${V.menu ? `<div class="menu">${Object.entries(LANGS).map(([k,l])=>`<button data-lang="${k}" class="${k===S.lang?"on":""} ${l.soon?"soon":""}"><span>${l.flag}</span><span>${langName(k)}</span>${k===S.lang?`<span class="ck">✓</span>`:l.soon?`<span class="ck small">в разработке</span>`:""}</button>`).join("")}</div>` : ""}</div>`;
 }
 function header(title, opts={}){
   const left = opts.back ? `<button class="back" data-act="back">‹ Назад</button>` : (opts.left || `<h1>${esc(title)}</h1>`);
@@ -989,11 +963,6 @@ function ring(val, max, cls, label){
     ${p>0 ? `<circle cx="40" cy="40" r="${r}" class="rv ${cls}" style="--len:${(p*C).toFixed(1)};--c:${C.toFixed(1)}" transform="rotate(-90 40 40)"/>` : ""}</svg>
     <div class="rc"><b>${val}</b><span>из ${max}</span></div></div><div class="rl">${label}</div></div>`;
 }
-function stackBar(n, l, k){
-  const t = n+l+k || 1;
-  return `<div class="stack"><i class="s-new" style="width:${n*100/t}%"></i><i class="s-learn" style="width:${l*100/t}%"></i><i class="s-known" style="width:${k*100/t}%"></i></div>
-    <div class="legend"><span><i class="s-new"></i>новые <b>${n}</b></span><span><i class="s-learn"></i>на изучении <b>${l}</b></span><span><i class="s-known"></i>выучено <b>${k}</b></span></div>`;
-}
 function counts(list){
   const k = list.filter(isKnown).length, l = list.filter(w=>w.status==="learning" && !isKnown(w)).length;
   return [list.length-k-l, l, k];
@@ -1006,7 +975,8 @@ function statsTable(sel){
   const rows = [
     ["s-new2", "Выучено новых слов", learned.length, learned.filter(w=>recent(w.started)).length],
     ["s-rev",  "Повторено", reviewed.length, reviewed.filter(w=>recent(w.lastRev)).length],
-    ["s-full", "Полностью выучено", full.length, full.filter(w=>recent(w.knownAt)).length]];
+    ["s-full", "Полностью выучено", full.length, full.filter(w=>recent(w.knownAt)).length],
+    ["s-skip", "Уже известные", skipped.length, skipped.filter(w=>recent(w.knownAt)).length]]; // отмечены «Уже знаю»
   return `<table class="stt"><thead><tr><th>Всего</th><th>7 дней</th><th></th></tr></thead><tbody>
     ${rows.map(([c,t,a,b])=>`<tr><td>${a}</td><td>${b}</td><td><i class="${c}"></i>${t}</td></tr>`).join("")}</tbody></table>`;
 }
@@ -1250,13 +1220,13 @@ function viewWord(id){
     : `<button class="btn sec" data-act="delask" style="color:var(--bad);margin-top:4px">Удалить слово</button>`;
   if (V.editCard===id) return header("",{back:true}) + editForm(w);
   const unskip = isKnown(w) ? `<button class="btn sec" data-act="unskip" style="margin-bottom:10px">Вернуть в изучение</button>` : ""; // «Уже знаю» или полностью выучено
-  return header("",{back:true}) + renderCard(w, true) + `<button class="btn" data-act="train" data-wid="${w.id}" style="margin-bottom:10px">Тренировка</button>` + unskip + del;
+  return header("",{back:true}) + renderCard(w, true) + `<button class="btn" data-act="practice" data-wid="${w.id}" style="margin-bottom:10px">Практика</button>` + unskip + del;
 }
 
 // Карточка в занятии: сначала коротко, полностью — по кнопке «Развернуть»
 function cardBlock(w, s){
   const c = w.card;
-  if (s.expanded) return renderCard(w) + `<button class="btn" data-act="train" data-wid="${w.id}">Тренировка</button>
+  if (s.expanded) return renderCard(w) + `<button class="btn" data-act="practice" data-wid="${w.id}">Практика</button>
     <button class="btn sec" data-act="collapse" style="margin:10px 0 12px">Свернуть ▴</button>`;
   return `<div class="card">
     <div class="w-head"><span class="w-word">${esc(c.word)}</span> ${spk(c.word)} <span class="w-pos">${esc(c.pos)}</span></div>
@@ -1405,85 +1375,45 @@ function bulkStep(kind, what){ const a = V.adding; if (!a?.queue) return false; 
   a.qi++; nextBulk(); return true; }
 function alertMsg(m){ V.exMsg = null; V.toast = m; render(); setTimeout(()=>{ V.toast = null; render(); }, 4000); }
 
-/* ---------- Тренировка: 3 этапа ---------- */
-// Тренировка: 1 — на слух, 2 — написание по значению, 3 и 4 — два своих предложения (проверяет ИИ)
-const STAGES = ["На слух", "Написание", "Своё предложение", "Ещё одно предложение"];
-const SENT = 2, DONE = STAGES.length; // с какого этапа — предложения; номер «тренировка пройдена»
+/* ---------- Практика: свои предложения со словом — сколько угодно, без этапов ---------- */
+// Каждое предложение проверяет ИИ; в карточке ничего не сохраняется — список только на этот раз.
 const SCH_CHECK = OBJ({wordUsedCorrectly:BOOL, otherMistakes:BOOL, corrected:STR, commentRu:STR, natural:STR, naturalRu:STR});
 const normAns = s => String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[.,!?;:"«»()]/g, " ").replace(/\s+/g, " ").trim();
 // Автоозвучка — только если включена в настройках; кнопки озвучки работают всегда
 function autoSpeak(text){ if (S.settings.autoSpeak) speak(text); }
-function startTrain(wid, from){
+const resBox = (ok, title, body="") => `<div class="res ${ok?"ok":"bad"}"><div class="res-h">${title}</div>${body}</div>`;
+function startPractice(wid, from){
   const w = L().words[wid]; if (!w) return;
-  go({type:"train", wid, stage:0, hint:0, msg:null, from, sents:[]});
-  speak(w.card.word); // этап 1 — слово звучит сразу
+  go({type:"practice", wid, from, text:"", list:[], hint:0, msg:null});
   document.getElementById("tin")?.focus();
 }
-function trainTarget(t, c){ return t.stage < SENT ? {en:c.word} : null; }
-// Подсказка: открываем первые k букв, остальные — «_»; someone/something видны сразу
-function maskText(target, k){
-  let n = 0;
-  return target.split(/\s+/).map(word => /(someone|something|somebody|somewhere)/i.test(word) ? `<span class="mw muted">${esc(word)}</span>`
-    : `<span class="mw">${[...word].map(ch => /[a-zа-яё]/i.test(ch) ? (n++ < k ? esc(ch) : "_") : esc(ch)).join("")}</span>`).join(" ");
-}
-function hintHtml(t, c){
-  if (!t.hint) return "";
-  if (t.stage >= SENT){ // для 1-го предложения — пример 1, для 2-го — пример 2
-    const i = t.stage - SENT, ex = c.ex[i]?.[0] || c.ex[0]?.[0] || "", start = (c.ex[i+1]?.[0] || c.ex[0]?.[0] || ex).split(" ").slice(0,3).join(" ");
-    return `<div class="notice"><span class="muted">Пример:</span> ${say(ex)}${t.hint>1 ? `<br><span class="muted">Можно начать так:</span> <b>${esc(start)}…</b>` : ""}</div>`;
-  }
-  return `<div class="notice mask">${maskText(c.word, t.hint)}</div>`;
-}
-function viewTrain(){
+function viewPractice(){
   const t = V.screen, w = L().words[t.wid];
   if (!w) return header("",{back:true}) + `<p class="muted hint">Слово не найдено.</p>`;
-  const c = w.card;
-  if (t.stage===DONE) return header("",{back:true}) + `<div class="card front"><div style="font-size:22px;font-weight:700">Тренировка пройдена</div>
-      <p class="muted">Слово <b>${esc(c.word)}</b>: ${t.skipped ? `пройдено этапов — ${DONE - t.skipped} из ${DONE}, пропущено — ${t.skipped}` : `все ${DONE} этапа`}.</p></div><button class="btn" data-act="back">Вернуться</button>`;
-  let h = header("",{back:true}) + `<div class="steps">${STAGES.map((s,i)=>`<span class="${i<t.stage?"done":i===t.stage?"on":""}">${i+1}</span>`).join("")}</div>
-    <div class="progress" style="margin-top:4px">Этап ${t.stage+1} из ${DONE} · ${STAGES[t.stage]}</div>`;
-  let task = "";
-  if (t.stage===0) task = `<div class="muted small">Послушайте и напишите слово</div>
-    <button class="btn sec spkbig" data-say="${esc(c.word)}" aria-label="Послушать ещё раз" title="Послушать ещё раз"><span class="spkic">${SPK}</span></button>`;
-  if (t.stage===1) task = `<div class="muted small">Напишите по-английски</div><div class="task">${esc(c.meaning)}</div><div class="muted small">${esc(c.pos)}</div>`;
-  if (t.stage >= SENT){
-    const coll = c.coll || [];
-    task = `<div class="muted small">${t.stage===SENT ? "Придумайте своё предложение со словом или словосочетанием" : "Придумайте ещё одно, другое предложение"}</div><div class="task">${esc(c.word)}</div><div class="muted small">${esc(c.meaning.split(";").slice(0,2).join(";"))}</div>
-      ${coll.length ? `<div class="tcoll"><div class="muted small" style="margin-bottom:4px">Сочетания</div>${coll.map(x=>`<div>${say(x[0])} <span class="muted">— ${esc(x[1])}</span></div>`).join("")}</div>` : ""}`;
-  }
-  h += `<div class="card front tcard">${task}</div>`;
-  h += t.stage >= SENT
-    ? `<textarea class="full" id="tin" rows="3" placeholder="Ваше предложение по-английски" autocapitalize="sentences" spellcheck="false" ${t.busy||t.passed?"disabled":""}>${esc(t.text||"")}</textarea>`
-    : `<input class="full" id="tin" placeholder="Ответ" autocapitalize="off" autocomplete="off" spellcheck="false" value="${esc(t.text||"")}" ${t.ok?"disabled":""}>`;
-  h += hintHtml(t, c);
-  if (t.msg) h += t.msg;
+  const c = w.card, coll = c.coll || [], pat = c.pat || [];
+  let h = header("",{back:true}) + `<div class="progress">Практика</div>`;
+  h += `<div class="card front tcard"><div class="muted small">Придумайте предложение со словом или словосочетанием</div>
+    <div class="task">${esc(c.word)} ${spk(c.word)}</div><div class="muted small">${esc(c.meaning.split(";").slice(0,2).join(";"))}</div>
+    ${coll.length || pat.length ? `<div class="tcoll">${pat.length ? `<div class="muted small" style="margin-bottom:4px">Употребляется</div>${pat.map(x=>`<div>${say(x[0])} <span class="muted">— ${esc(x[1])}</span></div>`).join("")}` : ""}
+      ${coll.length ? `<div class="muted small" style="margin:${pat.length?"8px":"0"} 0 4px">Сочетания</div>${coll.map(x=>`<div>${say(x[0])} <span class="muted">— ${esc(x[1])}</span></div>`).join("")}` : ""}</div>` : ""}</div>`;
+  h += `<textarea class="full" id="tin" rows="3" placeholder="Ваше предложение по-английски" autocapitalize="sentences" spellcheck="false" ${t.busy?"disabled":""}>${esc(t.text||"")}</textarea>`;
+  if (t.hint && c.ex?.length){ const ex = c.ex[(t.hint-1) % c.ex.length][0]; h += `<div class="notice"><span class="muted">Пример:</span> ${say(ex)}</div>`; }
   if (t.busy) h += `<div class="busy" style="margin-top:12px"><span class="spin"></span>ИИ проверяет предложение…</div>`;
-  else if (t.passed) h += `<button class="btn" data-act="tnext" style="margin-top:12px">${t.stage===DONE-1 ? "Завершить тренировку" : "Дальше"}</button>`;
-  else if (!t.ok) h += `<div class="row rate" style="margin-top:12px"><button class="btn sec" data-act="thint">Подсказка</button><button class="btn" data-act="tcheck">Проверить</button></div>
-    <button class="linkbtn" data-act="tskip" style="margin:10px auto 0">Пропустить этап</button>`;
+  else h += `<div class="row rate" style="margin-top:12px"><button class="btn sec" data-act="phint">Пример</button><button class="btn" data-act="pcheck">Проверить</button></div>`;
+  if (t.msg) h += t.msg;
+  if (t.list.length){
+    const ok = t.list.filter(x=>x.ok).length;
+    h += `<div class="card"><div class="small muted" style="margin-bottom:6px">Предложений: ${t.list.length}, верно: ${ok}</div>
+      ${t.list.slice().reverse().map(x=>`<div class="plist"><span class="${x.ok?"pok":"pbad"}">${x.ok?"✓":"✗"}</span><span>${esc(x.text)}${x.fixed && normAns(x.fixed)!==normAns(x.text) ? `<br><span class="muted small">→ ${esc(x.fixed)}</span>` : ""}</span></div>`).join("")}</div>`;
+  }
+  h += `<button class="btn sec" data-act="back" style="margin:12px 0">Готово</button>`;
   return h;
 }
-function trainNext(){
-  const t = V.screen, w = L().words[t.wid];
-  if (!w) return;
-  t.hint = 0; t.msg = null; t.text = ""; t.ok = false; t.passed = false; t.showColl = false;
-  t.stage++;
-  // если пропустили все этапы — в активность дня не считаем
-  if (t.stage===DONE && (t.skipped||0) < DONE){ const d = logDay(); d.trained = (d.trained||0) + 1; save(); }
-  render(); document.getElementById("tin")?.focus();
-}
-const resBox = (ok, title, body="") => `<div class="res ${ok?"ok":"bad"}"><div class="res-h">${title}</div>${body}</div>`;
-async function trainCheck(){
+async function practiceCheck(){
   const t = V.screen, w = L().words[t.wid], c = w.card, el = document.getElementById("tin");
-  const val = (el?.value || "").trim(); t.text = val; if (!val || t.ok || t.busy || t.passed) return;
-  if (t.stage < SENT){
-    const tg = trainTarget(t, c), ok = normAns(tg.en) === normAns(val);
-    if (!ok){ t.msg = resBox(false, "Неверно. Попробуйте ещё раз."); render(); const f = document.getElementById("tin"); f.focus(); f.select(); return; }
-    t.ok = true; t.msg = resBox(true, "Верно"); render(); autoSpeak(tg.en);
-    setTimeout(()=>{ if (V.screen===t) trainNext(); }, 1000);
-    return;
-  }
-  if ((t.sents ||= []).some(s => normAns(s) === normAns(val))){ t.msg = resBox(false, "Это предложение уже было. Придумайте другое."); return render(); } // бесплатно, без ИИ
+  const val = (el?.value || "").trim(); t.text = val; if (!val || t.busy) return;
+  // то же предложение — без запроса к ИИ
+  if (t.list.some(x => normAns(x.text) === normAns(val))){ t.msg = resBox(false, "Это предложение уже было. Придумайте другое."); return render(); }
   if (!aiReady()){ t.msg = resBox(false, "Для проверки предложения нужен ключ ИИ в «Меню»."); return render(); }
   t.busy = true; t.msg = null; render();
   try {
@@ -1498,19 +1428,24 @@ Sentence: «${val}»
     if (V.screen!==t) return;
     t.busy = false;
     if (r.wordUsedCorrectly){
-      t.passed = true; t.sents.push(val);
+      const base = r.otherMistakes && r.corrected ? r.corrected : val;
       const fix = r.otherMistakes && r.corrected
         ? `<div class="res-sub">Другие ошибки</div><div class="small muted">${esc(r.commentRu||"")}</div><div class="res-sub">Правильно</div><div class="res-fix">${say(r.corrected)}</div>` : "";
-      const base = r.otherMistakes && r.corrected ? r.corrected : val;
       // разница только в сокращениях (he is → he's) или знаках — не показываем
       const plain = s => normAns(s).replace(/can't/g,"can not").replace(/won't/g,"will not").replace(/n't/g," not").replace(/'re/g," are").replace(/'m/g," am").replace(/'ve/g," have").replace(/'ll/g," will").replace(/'d/g," would").replace(/'s/g," is").replace(/\s+/g,"");
       const nat = r.natural && plain(r.natural) !== plain(base)
         ? `<div class="res-sub">Звучит естественнее</div><div class="res-fix">${say(r.natural)}</div>${r.naturalRu ? `<div class="small muted" style="margin-top:4px">${esc(r.naturalRu)}</div>` : ""}` : "";
       t.msg = resBox(true, "Верно: слово использовано правильно", fix + nat);
-      autoSpeak(r.otherMistakes && r.corrected ? r.corrected : val);
-    } else t.msg = resBox(false, "Неверно: слово использовано неправильно", r.commentRu ? `<div class="small muted" style="margin-top:6px">${esc(r.commentRu)}</div>` : "");
+      t.list.push({text:val, ok:true, fixed:base});
+      if (!t.logged){ const d = logDay(); d.trained = (d.trained||0) + 1; t.logged = true; } // в активность дня — один раз за практику
+      save(); autoSpeak(base);
+      t.text = ""; // поле — для следующего предложения
+    } else {
+      t.msg = resBox(false, "Неверно: слово использовано неправильно", r.commentRu ? `<div class="small muted" style="margin-top:6px">${esc(r.commentRu)}</div>` : "");
+      t.list.push({text:val, ok:false, fixed:r.corrected||""});
+    }
   } catch(e){ t.busy = false; t.msg = resBox(false, esc(e.message)); }
-  render();
+  render(); document.getElementById("tin")?.focus();
 }
 
 function viewSettings(){
@@ -1535,23 +1470,17 @@ function viewSettings(){
     <button class="btn sec" style="margin-top:12px" data-say="Speaking several languages gives her a clear advantage at work.">Проверить голос</button>
     <p class="small muted">Голоса лучше качества можно скачать в настройках системы: на Mac и iPhone — «Универсальный доступ → Устная речь».</p>
   </div>
-  <div class="card"><b>ИИ</b>
-    <p class="small muted" style="margin:6px 0 10px">Создаёт карточки и новые примеры. Если вы вошли в облако, ключ хранится в вашей защищённой записи и сам появится на других устройствах после входа.</p>
+  <div class="card">
     <div class="set" style="margin-top:0">Какой ИИ использовать</div>
     ${seg("prov", [["gemini","Gemini"],["claude","Claude"],["openai","ChatGPT"]], isOpenAI() ? "openai" : isClaude() ? "claude" : "gemini")}
-    <div class="segnote">${isOpenAI() ? "Платно, с баланса на platform.openai.com" : isClaude() ? "Платно, с баланса в консоли Anthropic" : "Бесплатно, но бывает перегружен"}</div>
     ${isOpenAI() ? openaiSettings() : isClaude() ? `<label class="set" for="s-ckey">Ключ Claude</label>
     <input class="full" id="s-ckey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставьте ключ API" value="${esc(S.settings.claudeKey||"")}">
     <button class="btn" style="margin-top:10px" data-act="checkckey" ${V.ckeyMsg?.busy?"disabled":""}>Проверить ключ</button>
-    ${V.ckeyMsg ? `<div class="notice ${V.ckeyMsg.ok?"":"warn"}">${esc(V.ckeyMsg.text)}</div>` : ""}
-    <p class="small muted" style="margin:10px 0 0">Модели подобраны по проверкам: карточки — Claude Sonnet, разбор слова — быстрая Claude Haiku.</p>
-    <p class="small muted" style="margin:12px 0 0">Ключ: <b>console.anthropic.com</b> → «API keys» → «Create key». Оплата — с баланса в консоли.</p></div>` : `
+    ${V.ckeyMsg ? `<div class="notice ${V.ckeyMsg.ok?"":"warn"}">${esc(V.ckeyMsg.text)}</div>` : ""}</div>` : `
     <label class="set" for="s-key">Ключ Gemini</label>
     <input class="full" id="s-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставьте ключ API" value="${esc(S.settings.aiKey||"")}">
     <button class="btn" style="margin-top:10px" data-act="checkkey" ${V.keyMsg?.busy?"disabled":""}>Проверить ключ</button>
-    ${V.keyMsg ? `<div class="notice ${V.keyMsg.ok?"":"warn"}">${esc(V.keyMsg.text)}</div>` : ""}
-    ${(S.settings.aiModels||[]).length ? modelSelect("s-model", "Модель для карточек и примеров", S.settings.aiModel) + modelSelect("s-fast", "Модель для разбора слова (быстрая)", S.settings.aiFast||S.settings.aiModel) + `<p class="small muted" style="margin:8px 0 0">Если модель перегружена, программа сама попробует другую.</p>` : ""}
-    <p class="small muted" style="margin:12px 0 0">Как получить бесплатный ключ: откройте <b>aistudio.google.com</b>, войдите через Google-аккаунт, нажмите «Get API key» → «Create API key», скопируйте ключ и вставьте сюда.</p></div>`}
+    ${V.keyMsg ? `<div class="notice ${V.keyMsg.ok?"":"warn"}">${esc(V.keyMsg.text)}</div>` : ""}</div>`}
   <div class="card"><b>Резервная копия</b>
     <p class="small muted" style="margin:6px 0 10px">Файл со всеми словами, категориями и прогрессом (обоих языков). Ключ ИИ в файл не попадает.</p>
     <div class="row rate"><button class="btn sec" data-act="export">Скачать копию</button><button class="btn sec" data-act="import">Загрузить копию</button></div>
@@ -1575,7 +1504,7 @@ function render(){
   const sc = V.screen;
   if (sc?.type==="session") h = viewSession();
   else if (sc?.type==="done") h = viewDone();
-  else if (sc?.type==="train") h = viewTrain();
+  else if (sc?.type==="practice") h = viewPractice();
   else if (sc?.type==="word") h = viewWord(sc.id);
   else if (sc?.type==="cat") h = viewCategory(sc.id);
   else h = V.tab==="learn" ? viewLearn() : V.tab==="dict" ? viewDict() : viewSettings();
@@ -1595,7 +1524,7 @@ function go(screen){ V.screen = screen; V.delAsk = null; V.catDelAsk = null; V.e
 function back(){
   const sc = V.screen;
   if (sc?.type==="word" && sc.from) return go(sc.from);
-  if (sc?.type==="train") return go(sc.from || null);
+  if (sc?.type==="practice") return go(sc.from || null);
   V.adding = null;
   go(null);
 }
@@ -1759,15 +1688,11 @@ async function rewriteExample(wid, i, mode){
   V.exBusy = null; render();
 }
 function nameOf(id){ return (S.settings.aiModels||[]).find(m=>m.id===id)?.name || id; }
-function modelSelect(id, label, cur){ return `<label class="set" for="${id}">${label}</label><select class="full" id="${id}">${S.settings.aiModels.map(m=>`<option value="${esc(m.id)}" ${m.id===cur?"selected":""}>${esc(m.name)}</option>`).join("")}</select>`; }
 function openaiSettings(){
-  const list = S.settings.openaiModels || [];
   return `<label class="set" for="s-okey">Ключ ChatGPT</label>
     <input class="full" id="s-okey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставьте ключ API (sk-…)" value="${esc(S.settings.openaiKey||"")}">
     <button class="btn" style="margin-top:10px" data-act="checkokey" ${V.okeyMsg?.busy?"disabled":""}>Проверить ключ</button>
-    ${V.okeyMsg ? `<div class="notice ${V.okeyMsg.ok?"":"warn"}">${esc(V.okeyMsg.text)}</div>` : ""}
-    ${list.length && S.settings.openaiModel ? `<p class="small muted" style="margin:10px 0 0">Модели подобраны по проверкам: карточки — ${esc(oaModel(false))}, разбор слова — быстрая ${esc(oaModel(true))}.</p>` : ""}
-    <p class="small muted" style="margin:12px 0 0">Ключ: <b>platform.openai.com</b> → «API keys» → «Create new secret key». Оплата — с баланса там же (не подписка ChatGPT Plus).</p></div>`;
+    ${V.okeyMsg ? `<div class="notice ${V.okeyMsg.ok?"":"warn"}">${esc(V.okeyMsg.text)}</div>` : ""}</div>`;
 }
 async function checkOpenAIKey(){
   const el = document.getElementById("s-okey"); S.settings.openaiKey = (el?.value||"").trim(); save();
@@ -1804,10 +1729,9 @@ async function checkKey(){
     const list = await aiModels();
     if (!list.length) throw new Error("Ключ работает, но подходящих моделей Gemini Flash не найдено.");
     S.settings.aiModels = list;
-    const main = list.find(m=>!/lite/i.test(m.id)) || list[0], fast = list.find(m=>/lite/i.test(m.id)) || main;
-    if (!list.some(m=>m.id===S.settings.aiModel) || /lite/i.test(S.settings.aiModel)) S.settings.aiModel = main.id;
-    if (!list.some(m=>m.id===S.settings.aiFast)) S.settings.aiFast = fast.id;
-    save(); V.keyMsg = {ok:true, text:"Ключ работает. Карточки: " + nameOf(S.settings.aiModel) + ". Разбор слова: " + nameOf(S.settings.aiFast) + "."};
+    const lite = list.find(m=>/lite/i.test(m.id)) || list[0]; // всегда Flash Lite
+    S.settings.aiModel = lite.id; S.settings.aiFast = lite.id;
+    save(); V.keyMsg = {ok:true, text:"Ключ работает. Модель: " + nameOf(lite.id) + "."};
   } catch(e){ V.keyMsg = {text:e.message}; }
   render();
 }
@@ -1852,12 +1776,9 @@ document.addEventListener("click", e => {
   if (a==="catpickok"){ S.sel[S.lang] = V.catPick.size ? [...V.catPick] : "all"; V.catPick = null; save(); return render(); }
   if (a==="startnew") return startSession("new");
   if (a==="startreview") return startSession("review");
-  if (a==="train") return startTrain(t.dataset.wid, V.screen);
-  if (a==="thint"){ const tr = V.screen; tr.hint++; render(); document.getElementById("tin")?.focus(); return; }
-  if (a==="tcheck") return trainCheck();
-  if (a==="tnext") return trainNext();
-  if (a==="tskip"){ V.screen.skipped = (V.screen.skipped||0) + 1; return trainNext(); }
-  if (a==="tcoll"){ V.screen.showColl = !V.screen.showColl; return render(); }
+  if (a==="practice") return startPractice(t.dataset.wid, V.screen);
+  if (a==="phint"){ const p = V.screen; p.text = document.getElementById("tin")?.value || p.text; p.hint++; render(); document.getElementById("tin")?.focus(); return; }
+  if (a==="pcheck") return practiceCheck();
   if (a==="expand"){ V.screen.expanded = true; return render(); }
   if (a==="collapse"){ V.screen.expanded = false; render(); window.scrollTo(0,0); return; }
   if (a==="show"){ V.screen.shown=true; window.scrollTo(0,0); render(); const w=L().words[V.screen.queue[V.screen.i]]; if (S.settings.front==="ru") autoSpeak(w.card.word); return; }
@@ -1938,7 +1859,7 @@ document.addEventListener("keydown", e => {
   if (e.target.id==="newword"){ e.preventDefault(); createWord(); }
   if (e.target.dataset?.brow !== undefined && V.adding?.bulkRows){ e.preventDefault(); const i = +e.target.dataset.brow; V.adding.bulkRows[i] = e.target.value; if (i === V.adding.bulkRows.length-1){ if (!e.target.value.trim()) return; V.adding.bulkRows.push(""); render(); } focusRow(i+1); }
   if (e.target.id==="a-pass"){ e.preventDefault(); doAuth("in"); }
-  if (e.target.id==="tin" && !e.shiftKey){ e.preventDefault(); trainCheck(); }
+  if (e.target.id==="tin" && !e.shiftKey){ e.preventDefault(); practiceCheck(); }
   if (e.target.id==="catname"){ e.preventDefault(); document.querySelector('[data-act="catrensave"]').click(); }
   if (e.target.id==="newcat"){ e.preventDefault(); document.querySelector('[data-act="savecat"]').click(); }
 });
@@ -1952,7 +1873,7 @@ document.addEventListener("input", e => {
     else V.adding.bulkRows[i] = t.value;
   }
   if (t.id==="searchq"){ V.search = t.value; const pos = t.selectionStart; render(); const f = document.getElementById("searchq"); if (f){ f.focus(); f.setSelectionRange(pos, pos); } }
-  if (t.id==="tin" && V.screen?.type==="train"){ V.screen.text = t.value; }
+  if (t.id==="tin" && V.screen?.type==="practice"){ V.screen.text = t.value; }
   if (t.id==="s-key"){ S.settings.aiKey=t.value.trim(); V.keyMsg=null; save(); }
   if (t.id==="s-ckey"){ S.settings.claudeKey=t.value.trim(); V.ckeyMsg=null; save(); }
   if (t.id==="s-okey"){ S.settings.openaiKey=t.value.trim(); V.okeyMsg=null; save(); }
@@ -1972,8 +1893,6 @@ document.addEventListener("change", e => {
       if (t.dataset.pick==="all") ad.pick = t.checked ? "all" : null;
       else { if (!(ad.pick instanceof Set)) ad.pick = new Set(); const i = +t.dataset.pick; t.checked ? ad.pick.add(i) : ad.pick.delete(i); } }
     V.adding.msg=""; render(); }
-  if (t.id==="s-model"){ S.settings.aiModel=t.value; save(); }
-  if (t.id==="s-fast"){ S.settings.aiFast=t.value; save(); }
   if (t.id==="s-voice"){ S.settings.voice=t.value; save(); speak("advantage"); }
 });
 
