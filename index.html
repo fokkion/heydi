@@ -122,6 +122,14 @@ nav.tabs svg{width:24px;height:24px}
 .menu button .ck.small{font-size:12px;padding-left:12px}
 .menu button:hover{background:var(--surface2)}
 .lname-ar{font-size:1.1em;line-height:1;position:relative;top:-1px}
+.catdd{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:16px;text-align:left}
+.catdd .chev{color:var(--muted);transition:transform .15s}
+.catdd.open{border-color:var(--accent);border-radius:12px 12px 0 0}
+.catdd.open .chev{transform:rotate(180deg)}
+.catlist{position:relative;border:1px solid var(--accent);border-top:none;border-radius:0 0 12px 12px;background:var(--surface);max-height:220px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.catlist button{display:flex;justify-content:space-between;align-items:center;width:100%;border:none;border-top:1px solid var(--line);background:none;padding:12px 16px;font-size:16px;text-align:left}
+.catlist button.on{color:var(--accent);font-weight:600}
+.catlist button:active{background:var(--surface2)}
 .rel{position:relative}
 label.set,div.set{display:block;margin:14px 0 6px;font-weight:600}
 /* кнопки выбора и счётчик в «Меню» */
@@ -190,7 +198,10 @@ textarea#tin{resize:vertical}
 .sheet .card{margin:0;border-radius:18px;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
 .sheet .card{max-height:82vh;overflow:auto}
 .mean{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-top:8px;cursor:pointer}
-.mean input{margin:2px 0 0;width:18px;height:18px;accent-color:var(--accent);flex:none}
+.mean input{-webkit-appearance:none;appearance:none;margin:2px 0 0;width:20px;height:20px;flex:none;border:1.5px solid var(--muted);border-radius:6px;background:transparent;cursor:pointer;transition:background-color .12s,border-color .12s}
+.mean input:checked{border-color:var(--accent);background:var(--accent) var(--chk) center/14px no-repeat}
+.mean input:disabled{cursor:default}
+:root{--chk:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23ffffff%27 stroke-width=%273.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27/%3E%3C/svg%3E")}
 .mean.dis{opacity:.5;cursor:default}
 .busy{display:flex;align-items:center;gap:12px;padding:6px 0;color:var(--muted)}
 .spin{width:18px;height:18px;border:3px solid var(--surface2);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;flex:none}
@@ -202,8 +213,8 @@ header.top.static{position:static}
 .catpicker{margin-top:8px}
 /* прогресс */
 :root{--c-new:#c9c4b8;--c-learn:var(--accent);--c-known:var(--good);--c-fire:#f08a24}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c-new:#4a4a52}}
-:root[data-theme="dark"]{--c-new:#4a4a52}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c-new:#4a4a52;--chk:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%230f1220%27 stroke-width=%273.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27/%3E%3C/svg%3E")}}
+:root[data-theme="dark"]{--c-new:#4a4a52;--chk:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%230f1220%27 stroke-width=%273.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27/%3E%3C/svg%3E")}
 .rings{display:flex;justify-content:space-around}
 .ring{text-align:center}
 .rwrap{position:relative;width:104px;height:104px;margin:0 auto}
@@ -1054,8 +1065,9 @@ function addForm(){
 function addFormInner(){
   const a = V.adding;
   if (!L().cats.length) return `<div class="card"><div class="notice" style="margin-top:0">Сначала создайте категорию: «+ Добавить категорию».</div><button class="btn sec" data-act="canceladd">Закрыть</button></div>`;
-  const catSel = `<label class="set small" for="addcatsel" style="margin:12px 0 4px">В категорию</label>
-    <select class="full" id="addcatsel">${L().cats.map(c=>`<option value="${c.id}" ${c.id===a.cat?"selected":""}>${esc(c.name)}</option>`).join("")}</select>`;
+  const catSel = `<div class="set small" style="margin:12px 0 4px">В категорию</div>
+    <button class="catdd ${a.catOpen?"open":""}" data-act="addcatdd"><span>${esc(L().cats.find(c=>c.id===a.cat)?.name || "Выберите категорию")}</span><span class="chev">▾</span></button>
+    ${a.catOpen ? `<div class="catlist">${L().cats.map(c=>`<button data-addcat="${c.id}" class="${c.id===a.cat?"on":""}"><span>${esc(c.name)}</span>${c.id===a.cat?"<span>✓</span>":""}</button>`).join("")}</div>` : ""}`;
   if (a.busy) return `<div class="card"><div class="busy"><span class="spin"></span>${esc(a.busy)}</div><button class="btn sec" data-act="canceladd" style="margin-top:12px">Отмена</button></div>`;
   if (a.res){
     if (a.sentence){
@@ -1737,8 +1749,10 @@ async function checkKey(){
 }
 
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-say],[data-act],[data-tab],[data-lang],[data-cat],[data-word],[data-rate],[data-reveal],[data-addhere],[data-alt],[data-exm],[data-bdel],[data-draft],[data-seg]");
+  const t = e.target.closest("[data-say],[data-act],[data-tab],[data-lang],[data-cat],[data-word],[data-rate],[data-reveal],[data-addhere],[data-alt],[data-exm],[data-bdel],[data-draft],[data-seg],[data-addcat]");
+  if (V.adding?.catOpen && t?.dataset.act!=="addcatdd" && !t?.dataset.addcat){ V.adding.catOpen=false; if (!t) return render(); }
   if (!t){ if (V.menu){ V.menu=false; render(); } return; }
+  if (t.dataset.addcat && V.adding){ const c=t.dataset.addcat; Object.assign(V.adding, {cat:c, msg:"", catOpen:false}); S.lastCat[S.lang]=c; save(); return render(); }
   if (t.dataset.say !== undefined && !t.dataset.act){ speak(t.dataset.say); return; }
   if (t.dataset.tab){ V.tab=t.dataset.tab; V.screen=null; V.adding=null; V.addCat=false; V.menu=false; window.scrollTo(0,0); return render(); }
   if (t.dataset.lang){ const l = LANGS[t.dataset.lang]; V.menu=false; if (l?.soon) return alertMsg(`${l.name} — в разработке`); S.lang=t.dataset.lang; V.screen=null; save(); return render(); }
@@ -1811,6 +1825,7 @@ document.addEventListener("click", e => {
   if (a==="cancelcat"){ V.addCat=false; return render(); }
   if (a==="savecat"){ const n=document.getElementById("newcat").value.trim(); if(!n) return; const c={id:uid(),name:n}; L().cats.push(c); S.lastCat[S.lang]=c.id; save(); V.addCat=false; return render(); }
   if (a==="addword"){ V.adding={text:"", cat:defaultAddCat()}; return render(); }
+  if (a==="addcatdd" && V.adding){ V.adding.catOpen=!V.adding.catOpen; render(); const o=document.querySelector(".catlist .on"); if (o) o.parentElement.scrollTop = o.offsetTop - (o.parentElement.clientHeight - o.offsetHeight)/2; return; }
   if (a==="canceladd"){ V.adding=null; return render(); }
   // черновики
   if (a==="draftsgo") return startDrafts([...drafts()]);
@@ -1884,7 +1899,6 @@ document.addEventListener("change", e => {
   if (t.dataset.cpick !== undefined && V.catPick){ // галочки категорий на «Учить»
     if (t.dataset.cpick==="all") V.catPick.clear(); else t.checked ? V.catPick.add(t.dataset.cpick) : V.catPick.delete(t.dataset.cpick);
     return render(); }
-  if (t.id==="addcatsel" && V.adding){ V.adding.cat=t.value; V.adding.msg=""; S.lastCat[S.lang]=t.value; save(); render(); }
   if (t.id==="importfile" && t.files?.[0]){ importBackup(t.files[0]); t.value = ""; }
   if (t.id==="s-remind"){ t.checked ? remindOn() : remindOff(); return; }
   if (t.id==="s-rtime"){ remindTime(t.value); return; }
