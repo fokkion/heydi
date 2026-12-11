@@ -37,7 +37,7 @@ html,body{margin:0;background:var(--bg);color:var(--text);
   font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   -webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;cursor:pointer}
-input,select,textarea{font:inherit;color:var(--text)}
+input,textarea{font:inherit;color:var(--text)}
 #app{max-width:520px;margin:0 auto;min-height:100vh;padding:0 16px calc(166px + env(safe-area-inset-bottom))}
 header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(16px + env(safe-area-inset-top)) 0 8px;position:sticky;top:0;background:var(--bg);z-index:5}
 header.top h1{font-size:22px;margin:0;font-weight:700;padding-left:17px}
@@ -58,7 +58,7 @@ header.top h1{font-size:22px;margin:0;font-weight:700;padding-left:17px}
 .rate .btn{flex:1 1 0;margin:0}
 .rate .b3{background:var(--bad);color:#fff}
 .btn.danger{background:var(--bad);color:#fff}
-select.full,input.full,textarea.full{width:100%;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+input.full,textarea.full{width:100%;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .full:focus{outline:none;border-color:var(--accent)}
 .list{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:12px 0}
 .list .item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);background:none;border-left:none;border-right:none;border-top:none;width:100%;text-align:left}
@@ -71,7 +71,6 @@ select.full,input.full,textarea.full{width:100%;padding:12px 16px;border:1px sol
 .draftbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .addbtn{border:1px dashed var(--line);background:none;border-radius:12px;padding:12px 16px;width:100%;text-align:left;color:var(--accent);font-weight:600}
 h2{font-size:17px;margin:20px 0 4px;padding-left:17px}
-select.full{-webkit-appearance:none;appearance:none;padding-right:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23888%27 stroke-width=%272.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:16px}
 h3{font-size:14px;margin:16px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 /* word card */
 .w-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -166,7 +165,9 @@ label.set,div.set{display:block;margin:14px 0 6px;font-weight:600}
 .bprog{font-size:13px;color:var(--muted);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .catp{color:var(--good);font-size:14px;font-weight:600}
 .catr{display:flex;align-items:center;gap:14px;flex:none}
-.catr .catp{min-width:38px;text-align:right}
+.catr{font-variant-numeric:tabular-nums}
+.catr .catp{min-width:4.2ch;text-align:right}
+.catr .catn{min-width:4.6ch;text-align:right;white-space:nowrap}
 .bdel{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--muted);font-size:20px;line-height:1;padding:0}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:12px;padding:12px 16px;z-index:30;max-width:90%;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .full:disabled{opacity:.75}
@@ -366,7 +367,7 @@ for (const k in EX) LIB.en[k].ex = EX[k];
 const STARTER = ["advantage","go","child","information","decision","improve"];
 
 // soon:true — язык в разработке: виден в меню серым, выбрать пока нельзя
-const LANGS = { en:{flag:"🇬🇧",name:"English",tts:"en",ai:"English",adj:"английское",gen:"английский",po:"по-английски",test:"Speaking several languages gives her a clear advantage at work.",testWord:"advantage"}, tr:{flag:"🇹🇷",name:"Türkçe",tts:"tr",ai:"Turkish",adj:"турецкое",gen:"турецкий",po:"по-турецки",test:"Birkaç dil bilmek ona işte büyük avantaj sağlıyor.",testWord:"avantaj"}, ar:{flag:"🇸🇦",name:"العربية",tts:"ar",soon:true} };
+const LANGS = { en:{flag:"🇬🇧",name:"English",tts:"en",ai:"English",adj:"английское",gen:"английский",test:"Speaking several languages gives her a clear advantage at work.",testWord:"advantage"}, tr:{flag:"🇹🇷",name:"Türkçe",tts:"tr",ai:"Turkish",adj:"турецкое",gen:"турецкий",test:"Birkaç dil bilmek ona işte büyük avantaj sağlıyor.",testWord:"avantaj"}, ar:{flag:"🇸🇦",name:"العربية",tts:"ar",soon:true} };
 function langName(k){ return k==="ar" ? `<span class="lname-ar" lang="ar">${LANGS[k].name}</span>` : LANGS[k].name; }
 // Место для слов каждого языка (старые данные и данные из облака могут быть без арабского); выбран язык «в разработке» — на английский
 function normalizeLangs(s){
@@ -814,13 +815,13 @@ All Russian must be natural Russian, the way a native speaker would actually say
 - irregular: has=true only if something is irregular: irregular verb (label "Неправильный глагол", forms like "go — went — gone", speak=true); irregular plural (label "Мн. ч. (нестандартное)", forms like "children", speak=true); uncountable noun (label "Неисчисляемое", forms = short Russian note like "нет множественного числа: some information, a piece of information", speak=false); irregular comparison (label "Неправильные степени сравнения", forms like "bad — worse — worst", speak=true). Otherwise has=false with empty strings.
 - collocations: exactly 3. Choose yourself the most frequent and useful collocations or set phrases with this word in everyday modern English (for the chosen meaning only, or across its meanings if "all meanings"; most frequent first). Each must teach a different typical combination; do not just fill a pattern with a verb (for "reluctant to do something", "reluctant to admit" is not a new collocation — prefer e.g. "a reluctant agreement" or "remain reluctant"). The Russian is the natural Russian equivalent, not a word-for-word gloss. A collocation is always this word together with other words (never a single word like a derivative or antonym). Set phrases with other words belong HERE, and the most important one must not be missed (e.g. for "advantage": "take advantage of"; for "decision": "make a decision"). They must NOT repeat or rephrase the patterns, and must NOT be phrasal verbs of this word (those are separate words); en + ru.
 - examples: exactly 3 natural, short, clear sentences at about the word's level. Example 1 must use collocation 1, example 2 collocation 2, example 3 collocation 3 (a collocation may be inflected). If there are 2 patterns, the second pattern must also appear in an example: write example 3 so that it uses collocation 3 AND pattern 2, or, if that sounds unnatural, pattern 2 instead of collocation 3. en + natural Russian translation.
-- synonyms: 0–4 real synonyms (of the chosen meaning, the same part of speech — for a verb only verbs) that a learner at about this level would actually meet; skip rare, bookish or only loosely related words. antonyms: 0–3 direct opposites only; many words (most nouns, phrasal verbs) have none — then an empty array. English, single words or short phrases.
+- synonyms: 0–4 real synonyms (of the chosen meaning, the same part of speech — for a verb only verbs) that a learner at about this level would actually meet; skip rare, bookish or only loosely related words. antonyms: 0–3 direct opposites only; many words (most nouns, phrasal verbs) have none — then an empty array. Synonyms: English, single words or short phrases. Antonyms: the English word followed by a short Russian translation in round brackets, e.g. "disadvantage (недостаток)", "reluctant (неохотный)".
 - family: 0–3 common derivatives of the same root in other parts of speech (e.g. reluctant → reluctance, reluctantly; inform → information, informative). NOT inflected forms (worse, worst, took, children), NOT the base verb of a phrasal verb, NOT compounds or words that only look similar (take → mistake is wrong), NOT rare words. Empty array rather than weak ones. en + ru.`;
 // Турецкий: свои правила. Поля ответа те же, что у английского (en = турецкий текст).
 const ANALYZE_RULES_TR = `You help a Russian-speaking learner of Turkish (upper-intermediate, B2) make vocabulary flashcards. The request gives what the learner typed. Field names say "English" for historical reasons — here they mean Turkish.
 1. If the request says "EXACT HEADWORD": use exactly the typed text as the headword (the learner already chose it); correction = empty string, alternatives = empty array; skip the rest of points 1–3.
 Otherwise: fix spelling mistakes (including missing Turkish letters: ç ğ ı ö ş ü, e.g. "vazgecmek" → "vazgeçmek") and convert it to the dictionary form, removing all suffixes: verbs → infinitive in -mek/-mak (e.g. "gidiyorum" → "gitmek", "vazgeçtim" → "vazgeçmek", "yapılmalı" → "yapılmak" only if the passive has its own dictionary meaning, otherwise "yapmak"); nouns → bare singular nominative without case, possessive or plural suffixes (e.g. "evlerimizde" → "ev", "kitabını" → "kitap", "burnum" → "burun"); adjectives and adverbs → base form. Keep compound verbs with etmek/olmak/yapmak/vermek etc. whole when they have their own meaning (e.g. "yardım ettim" → "yardım etmek", "karar verdi" → "karar vermek"). Keep idioms (deyimler) and set phrases whole, in their dictionary form with the verb in the infinitive (e.g. "gözden düştü" → "gözden düşmek", "aklıma geldi" → "aklına gelmek"). Use lowercase unless it is a proper noun.
-2. correction: if you changed the form, a short explanation in Russian of what the typed form means, e.g. "gidiyorum — «я иду» (наст. время, 1 л. ед. ч.)", "evlerimizde — «в наших домах»", or "исправлена опечатка". Empty string if nothing changed.
+2. correction: if you changed the form, a short explanation in Russian of what the typed form means, WITHOUT repeating the typed word (the app already shows it) and WITHOUT case names or other grammar terms for nouns (no «винительный», «дательный», «притяжательная форма» etc.); for verbs only tense and person are allowed, e.g. for "gidiyorum": "«я иду» (наст. время, 1 л. ед. ч.)"; for "evlerimizde": "«в наших домах»"; for "kitabını": "«его/её книгу»"; or "исправлена опечатка". Empty string if nothing changed.
 3. alternatives: only if the typed form can also belong to a DIFFERENT dictionary word (e.g. "yüz" → лицо / сто / плавать (yüzmek); "gelin" → невеста / «приходите» (gelmek)), list the other options: headword + short Russian note. Otherwise an empty array.
 4. senses: group the meanings of the headword. Similar or related meanings must be ONE group. Make separate groups only for really different meanings that a learner must tell apart (e.g. "çıkmak": выходить / подниматься / встречаться с кем-то; "yüz": лицо / поверхность). Each group: ru (main Russian translations, 1–5 words) and level (CEFR). If there is basically one meaning, return exactly one group. At most 5 groups, most common first.
 5. isEnglish: false if the input is not Turkish at all.
@@ -842,9 +843,9 @@ All Russian must be natural Russian. All Turkish must be natural, modern Turkish
   • noun: has=true ONLY if something is not regular: consonant softening (kitap → kitabı, ağaç → ağacı, renk → rengi), vowel drop (burun → burnu, oğul → oğlu, akıl → aklı), doubling (his → hissi, hak → hakkı), or vowel harmony exception from a loanword (saat → saati, rol → rolü). forms = accusative/possessive 3sg and plural, e.g. "kitabı · kitaplar", "burnu · burunlar", "saati · saatler".
   • idiom or compound verb: has=true with the WHOLE phrase in the three forms, e.g. "karar verir · karar verdi · karar veriyor", "aklına gelir · aklına geldi · aklına geliyor".
   • otherwise has=false with empty strings.
-- collocations: exactly 3. The most frequent and useful collocations or set phrases with this word in everyday modern Turkish (for the chosen meaning only, or across its meanings if "all meanings"; most frequent first), each teaching a different typical combination, with natural Russian equivalents. A collocation is always this word together with other words. Collocations must NOT repeat the patterns and must NOT be derived words of the headword (causative, passive etc., e.g. for "gözden düşmek" not "gözden düşürmek"). Turkish in "en", Russian in "ru".
+- collocations: exactly 3. The most frequent and useful collocations or set phrases with this word in everyday modern Turkish (for the chosen meaning only, or across its meanings if "all meanings"; most frequent first), each teaching a different typical combination, with natural Russian equivalents. Prefer the words it is typically used WITH (its usual objects, subjects or partners, e.g. for "göz yummak": "hatalara göz yummak", "haksızlığa göz yummak", "yolsuzluğa göz yummak"; for "ertelemek": "toplantıyı ertelemek", "ödemeyi ertelemek") over generic adverbs of time, degree or manner (not "bir süre ...", "yıllarca ...", "çok ...", "... devam etmek") unless that combination is itself very typical. A collocation is always this word together with other words. Collocations must NOT repeat the patterns, must NOT be just a grammatical form of the headword itself (negative, tense, person — e.g. not "göz yummamak", not "vazgeçmedi"), and must NOT be derived words of the headword (causative, passive etc., e.g. for "gözden düşmek" not "gözden düşürmek"). Turkish in "en", Russian in "ru".
 - examples: exactly 3 natural, short, clear sentences at about the word's level, each logically coherent and something a native speaker would really say. Example 1 must use collocation 1, example 2 collocation 2, example 3 collocation 3 (inflected as needed). If there are 2 patterns, the second pattern must also appear in an example: write example 3 so that it uses collocation 3 AND pattern 2, or, if that sounds unnatural, pattern 2 instead of collocation 3. Turkish in "en", natural Russian translation in "ru".
-- synonyms: 0–4 real synonyms of the chosen meaning (same part of speech) that could replace the headword in a typical sentence; never a word that is part of the headword phrase, never a merely related word; an empty array if there are none. After each, in round brackets, a very short Russian note on its style or origin that helps choose between them, WITHOUT commas inside the brackets, e.g. for "cevap": "yanıt (чисто турецкое · чуть официальнее)"; for "dil": "lisan (арабское · книжное)"; for "vazgeçmek": "bırakmak (проще · разговорное)". If the headword itself has a common synonym pair of Arabic/Persian vs Turkish origin, always include the pair. antonyms: 0–3 direct opposites only, otherwise an empty array.
+- synonyms: 0–4 real synonyms of the chosen meaning (same part of speech) that could replace the headword in a typical sentence; never a word that is part of the headword phrase, never a merely related word; an empty array if there are none. After each, in round brackets, a very short Russian note on its style or origin that helps choose between them, WITHOUT commas inside the brackets, e.g. for "cevap": "yanıt (чисто турецкое · чуть официальнее)"; for "dil": "lisan (арабское · книжное)"; for "vazgeçmek": "bırakmak (проще · разговорное)". If the headword itself has a common synonym pair of Arabic/Persian vs Turkish origin, always include the pair. antonyms: 0–3 direct opposites only, otherwise an empty array; each is the Turkish word followed by a short Russian translation in round brackets, e.g. "tecrübesizlik (неопытность)", "devam etmek (продолжать)".
 - family: 0–3 common words from the same root in other parts of speech (e.g. sevmek → sevgi, sevgili; bilmek → bilgi, bilgili). NOT inflected forms. For an idiom or compound verb, never list the words it consists of (for "gözden düşmek" not "göz", "düşmek"); usually an empty array, or its derived form if common ("gözden düşürmek"). Empty array rather than weak ones. Turkish in "en", Russian in "ru".`;
 function promptCard(head, sense, avoid){
   return {sys:S.lang==="tr" ? CARD_RULES_TR : CARD_RULES, user:`Word: «${head}»
@@ -969,14 +970,12 @@ function renderCard(w, editable){
         : `<button class="exref" data-exm="replace" data-exi="${i}" data-exw="${w.id}" aria-label="Другой пример" title="Другой пример" ${V.exBusy?"disabled":""}>${REFRESH}</button>`}</div>
       ${msg ? `<div class="small" style="color:var(--bad);margin-top:6px">${esc(msg)}</div>` : ""}</div>`;
   });
-  if (c.syn.length){
-    const sp = c.syn.map(synSplit);
-    h += sp.some(x=>x[1]) // есть пометки — списком, по одному в строке
-      ? `<h3>Синонимы</h3><ul class="plain">${sp.map(x=>`<li>${say(x[0])}${x[1] ? ` <span class="muted">— ${esc(x[1])}</span>` : ""}</li>`).join("")}</ul>`
-      : `<p style="margin:14px 0 4px"><span class="muted">Синонимы:</span> ${words(c.syn)}</p>`;
-  }
-  if (c.ant.length) h += `<p style="margin:4px 0"><span class="muted">Антонимы:</span> ${words(c.ant)}</p>`;
-  h += `<h3>Семья слов</h3><ul class="plain">${list(c.fam)}</ul>`;
+  // Синонимы и антонимы оформлены одинаково: если у синонимов есть пометки — оба блоком (по одному в строке), иначе оба строкой
+  const asBlock = [...c.syn, ...c.ant].some(x=>synSplit(x)[1]);
+  const block = (title, arr) => `<h3>${title}</h3><ul class="plain">${arr.map(synSplit).map(x=>`<li>${say(x[0])}${x[1] ? ` <span class="muted">— ${esc(x[1])}</span>` : ""}</li>`).join("")}</ul>`;
+  if (c.syn.length) h += asBlock ? block("Синонимы", c.syn) : `<p style="margin:14px 0 4px"><span class="muted">Синонимы:</span> ${words(c.syn)}</p>`;
+  if (c.ant.length) h += asBlock ? block("Антонимы", c.ant) : `<p style="margin:4px 0"><span class="muted">Антонимы:</span> ${words(c.ant)}</p>`;
+  if ((c.fam||[]).length) h += `<h3>Семья слов</h3><ul class="plain">${list(c.fam)}</ul>`;
   h += `<p class="small muted" style="margin:10px 0 0">Категории: ${w.cats.map(id=>esc(catName(id))).join(", ")} · ${statusChip(w)}</p>`;
   return h + `</div>`;
 }
@@ -1086,7 +1085,7 @@ function viewDict(){
     }
   }
   h += `<div class="list">${L().cats.map(c=>{ const n=words().filter(w=>w.cats.includes(c.id)).length; const k = words().filter(w=>w.cats.includes(c.id) && isKnown(w)).length, p = n ? Math.round(k*100/n) : 0;
-      return `<button class="item" data-cat="${c.id}"><span>${esc(c.name)}</span><span class="catr"><span class="catp">${p}%</span><span class="muted small">${n} ›</span></span></button>`; }).join("") || `<div class="item muted">Категорий пока нет</div>`}</div>`;
+      return `<button class="item" data-cat="${c.id}"><span>${esc(c.name)}</span><span class="catr"><span class="catp">${p}%</span><span class="muted small catn">${n} ›</span></span></button>`; }).join("") || `<div class="item muted">Категорий пока нет</div>`}</div>`;
   h += V.addCat
     ? `<div class="card"><input class="full" id="newcat" placeholder="Название категории, например книга" maxlength="60"><div class="row" style="margin-top:10px"><button class="btn sec" data-act="cancelcat">Отмена</button><button class="btn" data-act="savecat">Создать</button></div></div>`
     : `<button class="addbtn" data-act="addcat">+ Добавить категорию</button>`;
@@ -1349,12 +1348,18 @@ async function remindTime(t){
   try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub && sbUser) await saveSub(sub, true); }
   catch(e){ V.remMsg = e.message; render(); }
 }
+// Список в стиле HEYDI (как выбор категории): строка с ▾, под ней раскрывается список, выбранное с ✓
+function ddHtml(key, cur, opts){
+  const open = V.dd===key, curL = (opts.find(o=>o[0]===cur) || opts[0])[1];
+  return `<button class="catdd ${open?"open":""}" data-act="ddtoggle" data-dd="${key}"><span>${esc(curL)}</span><span class="chev">▾</span></button>`
+    + (open ? `<div class="catlist">${opts.map(o=>`<button data-dd="${key}" data-ddval="${esc(o[0])}" class="${o[0]===cur?"on":""}"><span>${esc(o[1])}</span>${o[0]===cur?"<span>✓</span>":""}</button>`).join("")}</div>` : "");
+}
 function viewReminders(){
   const on = !!S.settings.remind, t = S.settings.remindTime || "20:00";
   const times = []; for (let h=6; h<=23; h++){ times.push(String(h).padStart(2,"0")+":00"); if (h<23) times.push(String(h).padStart(2,"0")+":30"); }
   return `<div class="card">
     <label class="switch" for="s-remind" style="margin-top:0"><span>Напоминания</span><input type="checkbox" id="s-remind" ${on?"checked":""} ${V.remBusy?"disabled":""}></label>
-    ${on ? `<label class="set" for="s-rtime">Время ежедневного напоминания</label><select class="full" id="s-rtime">${times.map(x=>`<option ${x===t?"selected":""}>${x}</option>`).join("")}</select>` : ""}
+    ${on ? `<div class="set">Время ежедневного напоминания</div>${ddHtml("rtime", t, times.map(x=>[x,x]))}` : ""}
     ${V.remMsg ? `<div class="notice warn">${esc(V.remMsg)}</div>` : ""}</div>`;
 }
 
@@ -1446,10 +1451,9 @@ function viewPractice(){
   const c = w.card, coll = c.coll || [], pat = c.pat || [];
   let h = header("",{back:true}) + `<div class="progress">Практика</div>`;
   h += `<div class="card front tcard"><div class="muted small">Придумайте предложение со словом или словосочетанием</div>
-    <div class="task">${esc(c.word)} ${spk(c.word)}</div><div class="muted small">${esc(c.meaning.split(";").slice(0,2).join(";"))}</div>
-    ${coll.length || pat.length ? `<div class="tcoll">${pat.length ? `<div class="muted small" style="margin-bottom:4px">Употребляется</div>${pat.map(x=>`<div>${say(x[0])} <span class="muted">— ${esc(x[1])}</span></div>`).join("")}` : ""}
-      ${coll.length ? `<div class="muted small" style="margin:${pat.length?"8px":"0"} 0 4px">Сочетания</div>${coll.map(x=>`<div>${say(x[0])} <span class="muted">— ${esc(x[1])}</span></div>`).join("")}` : ""}</div>` : ""}</div>`;
-  h += `<textarea class="full" id="tin" rows="3" placeholder="Ваше предложение ${LANGS[S.lang].po}" autocapitalize="sentences" spellcheck="false" ${t.busy?"disabled":""}>${esc(t.text||"")}</textarea>`;
+    <div class="task">${pat.length ? pat.map(x=>esc(x[0])).join("<br>") : esc(c.word)} ${spk(c.word)}</div><div class="muted small">${esc(c.meaning.split(";").slice(0,2).join(";"))}</div>
+    ${coll.length ? `<div class="tcoll"><div class="muted small" style="margin:0 0 4px">Сочетания</div>${coll.map(x=>`<div>${say(x[0])} <span class="muted">— ${esc(x[1])}</span></div>`).join("")}</div>` : ""}</div>`;
+  h += `<textarea class="full" id="tin" rows="3" autocapitalize="sentences" spellcheck="false" ${t.busy?"disabled":""}>${esc(t.text||"")}</textarea>`;
   if (t.hint && c.ex?.length){ const ex = c.ex[(t.hint-1) % c.ex.length][0]; h += `<div class="notice"><span class="muted">Пример:</span> ${say(ex)}</div>`; }
   if (t.busy) h += `<div class="busy" style="margin-top:12px"><span class="spin"></span>ИИ проверяет предложение…</div>`;
   else h += `<div class="row rate" style="margin-top:12px"><button class="btn sec" data-act="phint">Пример</button><button class="btn" data-act="pcheck">Проверить</button></div>`;
@@ -1516,8 +1520,8 @@ function viewSettings(){
   </div>
   <div class="card">
     <label class="switch" for="s-auto" style="margin-top:0"><span>Озвучивать автоматически<br><span class="small muted" style="font-weight:400">Слово звучит само при показе карточки и после верного ответа. Если выключено — только по нажатию.</span></span><input type="checkbox" id="s-auto" ${S.settings.autoSpeak?"checked":""}></label>
-    <label class="set" for="s-voice">Голос (${LANGS[S.lang].gen})</label>
-    <select class="full" id="s-voice"><option value="">Автоматически</option>${vs.map(v=>`<option value="${esc(v.voiceURI)}" ${v.voiceURI===S.settings[voiceKey()]?"selected":""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")}</select>
+    <div class="set">Голос (${LANGS[S.lang].gen})</div>
+    ${ddHtml("voice", vs.some(v=>v.voiceURI===S.settings[voiceKey()]) ? S.settings[voiceKey()] : "", [["","Автоматически"], ...vs.map(v=>[v.voiceURI, `${v.name} (${v.lang})`])])}
     <label class="set" for="s-rate">Скорость речи: <span id="ratev">${S.settings.rate}</span></label>
     <input type="range" id="s-rate" min="0.5" max="1.2" step="0.05" value="${S.settings.rate}" style="width:100%">
     <button class="btn sec" style="margin-top:12px" data-say="${esc(LANGS[S.lang].test)}">Проверить голос</button>
@@ -1789,9 +1793,14 @@ async function checkKey(){
 }
 
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-say],[data-act],[data-tab],[data-lang],[data-cat],[data-word],[data-rate],[data-reveal],[data-addhere],[data-alt],[data-exm],[data-bdel],[data-draft],[data-seg],[data-addcat]");
+  const t = e.target.closest("[data-say],[data-act],[data-tab],[data-lang],[data-cat],[data-word],[data-rate],[data-reveal],[data-addhere],[data-alt],[data-exm],[data-bdel],[data-draft],[data-seg],[data-addcat],[data-ddval]");
+  if (V.dd && t?.dataset.act!=="ddtoggle" && t?.dataset.ddval===undefined){ V.dd=null; if (!t) return render(); }
   if (V.adding?.catOpen && t?.dataset.act!=="addcatdd" && !t?.dataset.addcat){ V.adding.catOpen=false; if (!t) return render(); }
   if (!t){ if (V.menu){ V.menu=false; render(); } return; }
+  if (t.dataset.ddval !== undefined){ const k=t.dataset.dd, v=t.dataset.ddval; V.dd=null;
+    if (k==="rtime"){ remindTime(v); return render(); }
+    if (k==="voice"){ S.settings[voiceKey()]=v; save(); render(); return speak(LANGS[S.lang].testWord); }
+    return render(); }
   if (t.dataset.addcat && V.adding){ const c=t.dataset.addcat; Object.assign(V.adding, {cat:c, msg:"", catOpen:false}); S.lastCat[S.lang]=c; save(); return render(); }
   if (t.dataset.say !== undefined && !t.dataset.act){ speak(t.dataset.say); return; }
   if (t.dataset.tab){ V.tab=t.dataset.tab; V.screen=null; V.adding=null; V.addCat=false; V.menu=false; window.scrollTo(0,0); return render(); }
@@ -1865,6 +1874,7 @@ document.addEventListener("click", e => {
   if (a==="cancelcat"){ V.addCat=false; return render(); }
   if (a==="savecat"){ const n=document.getElementById("newcat").value.trim(); if(!n) return; const c={id:uid(),name:n}; L().cats.push(c); S.lastCat[S.lang]=c.id; save(); V.addCat=false; return render(); }
   if (a==="addword"){ V.adding={text:"", cat:defaultAddCat()}; return render(); }
+  if (a==="ddtoggle"){ V.dd = V.dd===t.dataset.dd ? null : t.dataset.dd; render(); const o=document.querySelector(".catlist .on"); if (o) o.parentElement.scrollTop = o.offsetTop - (o.parentElement.clientHeight - o.offsetHeight)/2; return; }
   if (a==="addcatdd" && V.adding){ V.adding.catOpen=!V.adding.catOpen; render(); const o=document.querySelector(".catlist .on"); if (o) o.parentElement.scrollTop = o.offsetTop - (o.parentElement.clientHeight - o.offsetHeight)/2; return; }
   if (a==="canceladd"){ V.adding=null; return render(); }
   // черновики
@@ -1941,13 +1951,11 @@ document.addEventListener("change", e => {
     return render(); }
   if (t.id==="importfile" && t.files?.[0]){ importBackup(t.files[0]); t.value = ""; }
   if (t.id==="s-remind"){ t.checked ? remindOn() : remindOff(); return; }
-  if (t.id==="s-rtime"){ remindTime(t.value); return; }
   if (t.id==="s-auto"){ S.settings.autoSpeak=t.checked; save(); }
   if (t.dataset.pick !== undefined && V.adding){ if (V.adding.sentence){ const i = +t.dataset.pick; t.checked ? V.adding.picked.add(i) : V.adding.picked.delete(i); } else { const ad = V.adding; // значения: можно несколько; «Все в одной карточке» — отдельно от них
       if (t.dataset.pick==="all") ad.pick = t.checked ? "all" : null;
       else { if (!(ad.pick instanceof Set)) ad.pick = new Set(); const i = +t.dataset.pick; t.checked ? ad.pick.add(i) : ad.pick.delete(i); } }
     V.adding.msg=""; render(); }
-  if (t.id==="s-voice"){ S.settings[voiceKey()]=t.value; save(); speak(LANGS[S.lang].testWord); }
 });
 
 // Как в приложении: экран не растягивается двумя пальцами (Safari на iPhone иначе разрешает это всегда)
