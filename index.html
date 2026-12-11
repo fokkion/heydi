@@ -1107,11 +1107,12 @@ function addFormInner(){
     }
     if (multi){
       const has = s => senseCard(s, ex);
-      h += `<div class="small" style="margin:12px 0 2px;font-weight:600">В каком значении?</div>` + r.senses.map((s,i)=>{ const w = has(s);
-        return `<label class="mean ${w?"dis":""}"><input type="radio" name="sense" data-pick="${i}" ${a.pick===i?"checked":""} ${w?"disabled":""}><span><b>${esc(s.ru)}</b> <span class="muted small">${esc(s.level)}${w?" · уже есть":""}</span>${w && !w.cats.includes(a.cat) ? ` <button class="reveal" data-addhere="${w.id}">добавить и сюда</button>` : ""}</span></label>`; }).join("")
-        + `<label class="mean"><input type="radio" name="sense" data-pick="all" ${a.pick==="all"?"checked":""}><span><b>Все значения в одной карточке</b></span></label>`;
+      h += `<div class="small" style="margin:12px 0 2px;font-weight:600">В каком значении? <span class="muted" style="font-weight:400">Можно отметить несколько — на каждое будет своя карточка</span></div>` + r.senses.map((s,i)=>{ const w = has(s);
+        return `<label class="mean ${w?"dis":""}"><input type="checkbox" data-pick="${i}" ${a.pick instanceof Set && a.pick.has(i)?"checked":""} ${w?"disabled":""}><span><b>${esc(s.ru)}</b> <span class="muted small">${esc(s.level)}${w?" · уже есть":""}</span>${w && !w.cats.includes(a.cat) ? ` <button class="reveal" data-addhere="${w.id}">добавить и сюда</button>` : ""}</span></label>`; }).join("")
+        + `<label class="mean"><input type="checkbox" data-pick="all" ${a.pick==="all"?"checked":""}><span><b>Все значения в одной карточке</b></span></label>`;
     }
-    h += catSel + `<div class="row" style="margin-top:12px"><button class="btn sec" data-act="canceladd">Отмена</button><button class="btn" data-act="makecards" ${multi && a.pick==null ? "disabled" : ""}>Создать карточку</button></div>${a.msg||""}</div>`;
+    const nCards = !multi ? 1 : a.pick==="all" ? 1 : a.pick instanceof Set ? a.pick.size : 0;
+    h += catSel + `<div class="row" style="margin-top:12px"><button class="btn sec" data-act="canceladd">Отмена</button><button class="btn" data-act="makecards" ${nCards ? "" : "disabled"}>${nCards>1 ? `Создать карточки (${nCards})` : "Создать карточку"}</button></div>${a.msg||""}</div>`;
 
     return h;
   }
@@ -1273,8 +1274,10 @@ function viewSession(){
     return h;
   }
   if (!s.shown){
+    // у слова несколько карточек на разные значения — английский пример подсказывает, какое вспоминать (без перевода)
+    const twin = w.card.sense && words().some(x=>x.id!==w.id && x.card.sense && x.card.word.toLowerCase()===w.card.word.toLowerCase());
     const front = S.settings.front==="en"
-      ? `<div class="w-word">${esc(w.card.word)}</div>${(w.card.pat||[]).length ? `<div class="muted" style="margin-top:6px">${w.card.pat.map(p=>esc(p[0])).join(" · ")}</div>` : ""}<div style="margin-top:12px">${spk(w.card.word)}</div>`
+      ? `<div class="w-word">${esc(w.card.word)}</div>${(w.card.pat||[]).length ? `<div class="muted" style="margin-top:6px">${w.card.pat.map(p=>esc(p[0])).join(" · ")}</div>` : ""}${twin && w.card.ex?.[0]?.[0] ? `<div class="muted small" style="margin-top:10px;font-style:italic">${esc(w.card.ex[0][0])}</div>` : ""}<div style="margin-top:12px">${spk(w.card.word)}</div>`
       : `<div style="font-size:22px;font-weight:600">${esc(w.card.meaning)}</div><div class="muted small" style="margin-top:8px">${esc(w.card.pos)}</div>`;
     h += pos + `<div class="card front">${front}</div><button class="btn" data-act="show">Показать</button>`;
     return h;
@@ -1597,12 +1600,23 @@ function back(){
   go(null);
 }
 
+// Карточки одного слова (разные значения) не ставим подряд — между ними другие слова, чтобы одна не подсказывала другую
+function spreadSameWord(ids){
+  const key = id => (L().words[id]?.card.word || "").toLowerCase(), pool = [...ids], out = [];
+  while (pool.length){
+    const last = out.length ? key(out[out.length-1]) : null;
+    const i = pool.findIndex(id => key(id) !== last);
+    out.push(pool.splice(i >= 0 ? i : 0, 1)[0]);
+  }
+  return out;
+}
 function startSession(kind){
   const sel = learnSel(); V.catPick = null;
   let ids;
   if (kind==="new") ids = newWords(sel).slice(0, newLeft()).map(w=>w.id);
   else ids = shuffle(reviewPool(sel).map(w=>w.id));
   if (!ids.length) return;
+  ids = spreadSameWord(ids);
   go({type:"session", kind, queue:ids, i:0, shown:false, count:0, forgot:false});
 }
 function nextInSession(){
@@ -1671,7 +1685,7 @@ async function analyze(text, exact){
       if (V.adding!==a) return;
       a.busy = null;
     }
-    if (r.senses.length > 1){ const i = r.senses.findIndex(s=>!senseCard(s, ex)); a.pick = i>=0 ? i : null; }
+    if (r.senses.length > 1){ const i = r.senses.findIndex(s=>!senseCard(s, ex)); a.pick = i>=0 ? new Set([i]) : null; } // отмечено первое новое значение; можно добавить ещё
     if (r.senses.length <= 1 && !(r.alternatives||[]).length && !ex.length) return makeCards(); // спрашивать нечего — сразу создаём
     render();
   } catch(e){ if (V.adding!==a) return; if (isNetErr(e)) return netFallback(a); a.busy = null; if (a.queue){ if (e.limit && (a.retries = (a.retries||0) + 1) <= 3){ return bulkWait(text); } a.retries = 0; return bulkStep("failed", text); } a.msg = `<div class="notice warn">${esc(e.message)}</div>`; render(); }
@@ -1707,23 +1721,29 @@ async function makeSentenceCards(){
 async function makeCards(){
   const a = V.adding, r = a?.res; if (!r || a.busy) return;
   if (a.sentence) return makeSentenceCards();
-  a.busy = "ИИ создаёт карточку…"; a.msg = ""; render();
-  let card;
-  try {
-    const sense = (r.senses||[]).length > 1 && a.pick!=="all" && a.pick!=null ? r.senses[a.pick] : null;
-    card = await aiCard(r.headword, sense);
-    if (V.adding!==a) return;
-    if (!card.coll.length || !card.ex.length || !card.meaning) throw new Error("ИИ вернул неполную карточку. Попробуйте ещё раз.");
-  } catch(e){ if (V.adding!==a) return; if (isNetErr(e)) return netFallback(a); a.busy = null; if (a.queue){ if (e.limit && (a.retries = (a.retries||0) + 1) <= 3) return bulkWait(a.text); return bulkStep("failed", a.text); } a.msg = `<div class="notice warn">${esc(e.message)}</div>`; return render(); }
-  const id = uid();
-  L().words[id] = { id, key:null, card, cats:[a.cat], status:"new", stage:0, due:0, note:"", added:Date.now(), started:0,
-    seenAs: a.text.toLowerCase()!==r.headword.toLowerCase() ? a.text : "" };
-  if (a.queue){ a.busy = null; return bulkStep("made", card.word); }
+  // какие значения: несколько отмеченных → по карточке на каждое; «все» или одно значение у слова → одна общая
+  const multi = (r.senses||[]).length > 1;
+  const senses = !multi || a.pick==="all" ? [null] : [...(a.pick instanceof Set ? a.pick : [])].sort((x,y)=>x-y).map(i=>r.senses[i]).filter(Boolean);
+  if (!senses.length) return;
+  a.busy = senses.length > 1 ? `ИИ создаёт карточки (${senses.length})…` : "ИИ создаёт карточку…"; a.msg = ""; render();
+  const one = async s => { const c = await aiCard(r.headword, s); if (!c.coll.length || !c.ex.length || !c.meaning) throw new Error("ИИ вернул неполную карточку. Попробуйте ещё раз."); return c; };
+  // Claude и ChatGPT — одновременно (столько же времени, сколько одна карточка); бесплатный Gemini — по очереди, чтобы не упереться в лимит
+  let results;
+  if (isClaude() || isOpenAI()) results = await Promise.allSettled(senses.map(one));
+  else { results = []; for (const s of senses){ try { results.push({status:"fulfilled", value: await one(s)}); } catch(e){ results.push({status:"rejected", reason:e}); } } }
+  if (V.adding!==a) return;
+  const cards = results.filter(x=>x.status==="fulfilled").map(x=>x.value), errs = results.filter(x=>x.status==="rejected").map(x=>x.reason);
+  if (!cards.length){ const e = errs[0]; a.busy = null; if (isNetErr(e)) return netFallback(a); if (a.queue){ if (e.limit && (a.retries = (a.retries||0) + 1) <= 3) return bulkWait(a.text); return bulkStep("failed", a.text); } a.msg = `<div class="notice warn">${esc(e.message)}</div>`; return render(); }
+  const ids = cards.map((card, n) => { const id = uid();
+    L().words[id] = { id, key:null, card, cats:[a.cat], status:"new", stage:0, due:0, note:"", added:Date.now()+n, started:0,
+      seenAs: a.text.toLowerCase()!==r.headword.toLowerCase() ? a.text : "" }; return id; });
+  const failed = senses.filter((s,i)=>results[i].status==="rejected").map(s=>s?.ru).filter(Boolean);
+  if (a.queue){ a.busy = null; if (failed.length) a.failed.push(...failed.map(f=>`${r.headword} (${f})`)); return bulkStep("made", cards.map(c=>c.sense ? `${c.word} (${c.sense})` : c.word)); }
   removeDraft(a.draftId);
   S.lastCat[S.lang] = a.cat; save();
   const from = V.screen; V.adding = null;
-  go({type:"word", id, from});
-
+  if (ids.length > 1) go({type:"cat", id:a.cat}); else go({type:"word", id:ids[0], from});
+  if (ids.length > 1 || failed.length) alertMsg(`Создано карточек: ${ids.length}` + (failed.length ? `. Не получилось: ${failed.join(", ")} — добавьте слово ещё раз` : ""));
 }
 async function rewriteExample(wid, i, mode){
   const w = L().words[wid]; if (!w || V.exBusy) return;
@@ -1948,7 +1968,10 @@ document.addEventListener("change", e => {
   if (t.id==="s-remind"){ t.checked ? remindOn() : remindOff(); return; }
   if (t.id==="s-rtime"){ remindTime(t.value); return; }
   if (t.id==="s-auto"){ S.settings.autoSpeak=t.checked; save(); }
-  if (t.dataset.pick !== undefined && V.adding){ if (V.adding.sentence){ const i = +t.dataset.pick; t.checked ? V.adding.picked.add(i) : V.adding.picked.delete(i); } else V.adding.pick = t.dataset.pick==="all" ? "all" : +t.dataset.pick; V.adding.msg=""; render(); }
+  if (t.dataset.pick !== undefined && V.adding){ if (V.adding.sentence){ const i = +t.dataset.pick; t.checked ? V.adding.picked.add(i) : V.adding.picked.delete(i); } else { const ad = V.adding; // значения: можно несколько; «Все в одной карточке» — отдельно от них
+      if (t.dataset.pick==="all") ad.pick = t.checked ? "all" : null;
+      else { if (!(ad.pick instanceof Set)) ad.pick = new Set(); const i = +t.dataset.pick; t.checked ? ad.pick.add(i) : ad.pick.delete(i); } }
+    V.adding.msg=""; render(); }
   if (t.id==="s-model"){ S.settings.aiModel=t.value; save(); }
   if (t.id==="s-fast"){ S.settings.aiFast=t.value; save(); }
   if (t.id==="s-voice"){ S.settings.voice=t.value; save(); speak("advantage"); }
