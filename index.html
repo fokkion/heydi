@@ -366,7 +366,7 @@ for (const k in EX) LIB.en[k].ex = EX[k];
 const STARTER = ["advantage","go","child","information","decision","improve"];
 
 // soon:true — язык в разработке: виден в меню серым, выбрать пока нельзя
-const LANGS = { en:{flag:"🇬🇧",name:"English",tts:"en"}, tr:{flag:"🇹🇷",name:"Türkçe",tts:"tr",soon:true}, ar:{flag:"🇸🇦",name:"العربية",tts:"ar",soon:true} };
+const LANGS = { en:{flag:"🇬🇧",name:"English",tts:"en",ai:"English",adj:"английское",gen:"английский",po:"по-английски",test:"Speaking several languages gives her a clear advantage at work.",testWord:"advantage"}, tr:{flag:"🇹🇷",name:"Türkçe",tts:"tr",ai:"Turkish",adj:"турецкое",gen:"турецкий",po:"по-турецки",test:"Birkaç dil bilmek ona işte büyük avantaj sağlıyor.",testWord:"avantaj"}, ar:{flag:"🇸🇦",name:"العربية",tts:"ar",soon:true} };
 function langName(k){ return k==="ar" ? `<span class="lname-ar" lang="ar">${LANGS[k].name}</span>` : LANGS[k].name; }
 // Место для слов каждого языка (старые данные и данные из облака могут быть без арабского); выбран язык «в разработке» — на английский
 function normalizeLangs(s){
@@ -557,10 +557,14 @@ let voices = [];
 function loadVoices(){ try { voices = speechSynthesis.getVoices(); } catch(e){ voices=[]; } }
 if ("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged = () => { loadVoices(); if (V.tab==="settings") render(); }; }
 function langVoices(lang){ return voices.filter(v => v.lang && v.lang.toLowerCase().startsWith(LANGS[lang].tts)); }
+// Голос выбирается для каждого языка отдельно: английский — settings.voice, остальные — settings.voice_tr и т. д.
+const voiceKey = (lang=S.lang) => lang==="en" ? "voice" : "voice_" + lang;
 function pickVoice(lang){
   const list = langVoices(lang);
-  if (S.settings.voice){ const v = list.find(v=>v.voiceURI===S.settings.voice); if (v) return v; }
+  const want = S.settings[voiceKey(lang)];
+  if (want){ const v = list.find(v=>v.voiceURI===want); if (v) return v; }
   const good = /(premium|enhanced|natural|neural|samantha|daniel|google)/i;
+  if (lang!=="en") return list.find(v=>good.test(v.name)) || list[0] || null;
   return list.find(v=>good.test(v.name) && /en-(us|gb)/i.test(v.lang)) || list.find(v=>/en-(us|gb)/i.test(v.lang)) || list[0] || null;
 }
 function speak(text, rate){
@@ -795,7 +799,7 @@ Otherwise: fix spelling mistakes and convert it to the dictionary (base) form: v
 6. kind: "word" for a single word; "phrase" for a collocation, set phrase, idiom or phrasal verb (no full subject + verb clause), e.g. "take advantage of", "in a hurry", "give up"; "sentence" for a full sentence or clause with its own subject and verb, e.g. "My friend is the best", "I can't wait to see you".
 7. items: ONLY if kind = "sentence": the words and expressions from this sentence that are worth learning for an intermediate learner, in dictionary form, set phrases kept whole (e.g. "can't wait to do something"), skipping very basic words (I, my, is, the, a, be, have, go, good…) and any simple everyday word an intermediate learner already knows (A1–A2 level, e.g. again, see, meet, want, friend, today). It is fine to return only one item if only one is worth learning. Each: headword, ru (short Russian translation in this sentence), level. At most 6, most useful first. If kind = "sentence", headword may be the most useful item. Otherwise items = empty array.`;
 function promptAnalyze(text, exact){
-  return {sys:ANALYZE_RULES, user:`The learner typed: «${text}»${exact ? "\nEXACT HEADWORD" : ""}`};
+  return {sys:S.lang==="tr" ? ANALYZE_RULES_TR : ANALYZE_RULES, user:`The learner typed: «${text}»${exact ? "\nEXACT HEADWORD" : ""}`};
 }
 const CARD_RULES = `Create ONE vocabulary flashcard for a Russian-speaking learner of English. The request gives the word and either ONE chosen meaning or "all meanings".
 - If ONE meaning is given, the card covers ONLY that meaning. Everything on the card — translations, patterns, collocations, examples, synonyms, antonyms — must be about this meaning only. Never add collocations or translations that belong to other meanings of the word.
@@ -809,22 +813,52 @@ All Russian must be natural Russian, the way a native speaker would actually say
 - level: CEFR level of the most common meaning. freq: integer 1–10, how common the word is in modern English (10 = extremely common). style: 1–2 Russian words (нейтральный, разговорный, формальный, книжный, сленг…).
 - irregular: has=true only if something is irregular: irregular verb (label "Неправильный глагол", forms like "go — went — gone", speak=true); irregular plural (label "Мн. ч. (нестандартное)", forms like "children", speak=true); uncountable noun (label "Неисчисляемое", forms = short Russian note like "нет множественного числа: some information, a piece of information", speak=false); irregular comparison (label "Неправильные степени сравнения", forms like "bad — worse — worst", speak=true). Otherwise has=false with empty strings.
 - collocations: exactly 3. Choose yourself the most frequent and useful collocations or set phrases with this word in everyday modern English (for the chosen meaning only, or across its meanings if "all meanings"; most frequent first). Each must teach a different typical combination; do not just fill a pattern with a verb (for "reluctant to do something", "reluctant to admit" is not a new collocation — prefer e.g. "a reluctant agreement" or "remain reluctant"). The Russian is the natural Russian equivalent, not a word-for-word gloss. A collocation is always this word together with other words (never a single word like a derivative or antonym). Set phrases with other words belong HERE, and the most important one must not be missed (e.g. for "advantage": "take advantage of"; for "decision": "make a decision"). They must NOT repeat or rephrase the patterns, and must NOT be phrasal verbs of this word (those are separate words); en + ru.
-- examples: exactly 3 natural, short, clear sentences at about the word's level. Example 1 must use collocation 1, example 2 collocation 2, example 3 collocation 3 (a collocation may be inflected). en + natural Russian translation.
+- examples: exactly 3 natural, short, clear sentences at about the word's level. Example 1 must use collocation 1, example 2 collocation 2, example 3 collocation 3 (a collocation may be inflected). If there are 2 patterns, the second pattern must also appear in an example: write example 3 so that it uses collocation 3 AND pattern 2, or, if that sounds unnatural, pattern 2 instead of collocation 3. en + natural Russian translation.
 - synonyms: 0–4 real synonyms (of the chosen meaning, the same part of speech — for a verb only verbs) that a learner at about this level would actually meet; skip rare, bookish or only loosely related words. antonyms: 0–3 direct opposites only; many words (most nouns, phrasal verbs) have none — then an empty array. English, single words or short phrases.
 - family: 0–3 common derivatives of the same root in other parts of speech (e.g. reluctant → reluctance, reluctantly; inform → information, informative). NOT inflected forms (worse, worst, took, children), NOT the base verb of a phrasal verb, NOT compounds or words that only look similar (take → mistake is wrong), NOT rare words. Empty array rather than weak ones. en + ru.`;
+// Турецкий: свои правила. Поля ответа те же, что у английского (en = турецкий текст).
+const ANALYZE_RULES_TR = `You help a Russian-speaking learner of Turkish (upper-intermediate, B2) make vocabulary flashcards. The request gives what the learner typed. Field names say "English" for historical reasons — here they mean Turkish.
+1. If the request says "EXACT HEADWORD": use exactly the typed text as the headword (the learner already chose it); correction = empty string, alternatives = empty array; skip the rest of points 1–3.
+Otherwise: fix spelling mistakes (including missing Turkish letters: ç ğ ı ö ş ü, e.g. "vazgecmek" → "vazgeçmek") and convert it to the dictionary form, removing all suffixes: verbs → infinitive in -mek/-mak (e.g. "gidiyorum" → "gitmek", "vazgeçtim" → "vazgeçmek", "yapılmalı" → "yapılmak" only if the passive has its own dictionary meaning, otherwise "yapmak"); nouns → bare singular nominative without case, possessive or plural suffixes (e.g. "evlerimizde" → "ev", "kitabını" → "kitap", "burnum" → "burun"); adjectives and adverbs → base form. Keep compound verbs with etmek/olmak/yapmak/vermek etc. whole when they have their own meaning (e.g. "yardım ettim" → "yardım etmek", "karar verdi" → "karar vermek"). Keep idioms (deyimler) and set phrases whole, in their dictionary form with the verb in the infinitive (e.g. "gözden düştü" → "gözden düşmek", "aklıma geldi" → "aklına gelmek"). Use lowercase unless it is a proper noun.
+2. correction: if you changed the form, a short explanation in Russian of what the typed form means, e.g. "gidiyorum — «я иду» (наст. время, 1 л. ед. ч.)", "evlerimizde — «в наших домах»", or "исправлена опечатка". Empty string if nothing changed.
+3. alternatives: only if the typed form can also belong to a DIFFERENT dictionary word (e.g. "yüz" → лицо / сто / плавать (yüzmek); "gelin" → невеста / «приходите» (gelmek)), list the other options: headword + short Russian note. Otherwise an empty array.
+4. senses: group the meanings of the headword. Similar or related meanings must be ONE group. Make separate groups only for really different meanings that a learner must tell apart (e.g. "çıkmak": выходить / подниматься / встречаться с кем-то; "yüz": лицо / поверхность). Each group: ru (main Russian translations, 1–5 words) and level (CEFR). If there is basically one meaning, return exactly one group. At most 5 groups, most common first.
+5. isEnglish: false if the input is not Turkish at all.
+6. kind: "word" for a single word; "phrase" for a compound verb, collocation, set phrase or idiom (no full clause with its own subject and finite verb), e.g. "karar vermek", "gözden düşmek", "ne yazık ki"; "sentence" for a full sentence or clause, e.g. "Bu işten vazgeçtim", "Yarın görüşürüz".
+7. items: ONLY if kind = "sentence": the words and expressions from this sentence that are worth learning for an upper-intermediate learner, in dictionary form, idioms and compound verbs kept whole, skipping very basic words and any simple everyday word a learner already knows (A1–A2 level, e.g. ev, gitmek, güzel, bugün, arkadaş). It is fine to return only one item if only one is worth learning. Each: headword, ru (short Russian translation in this sentence), level. At most 6, most useful first. If kind = "sentence", headword may be the most useful item. Otherwise items = empty array.`;
+
+const CARD_RULES_TR = `Create ONE vocabulary flashcard for a Russian-speaking learner of Turkish (upper-intermediate, B2). The request gives the word and either ONE chosen meaning or "all meanings". Field names say "en" for historical reasons — put TURKISH text there.
+- If ONE meaning is given, the card covers ONLY that meaning. Everything on the card — translations, patterns, collocations, examples, synonyms — must be about this meaning only.
+- If "all meanings": the card covers the word as a whole: put all its common meanings into this one card (merge similar meanings).
+- If the request lists collocations to avoid, do not use them (they overlap the patterns).
+Quality over quantity: every item must be genuinely common and useful in modern Turkish as spoken in Turkey. Fewer good items are better than more weak ones — never pad a list.
+All Russian must be natural Russian. All Turkish must be natural, modern Turkish with correct Turkish letters (ç ğ ı İ ö ş ü) and correct vowel harmony. Double-check spelling.
+- pos: part(s) of speech in English, e.g. "verb", "noun", "adjective", "idiom" (most common first).
+- patterns: the case or postposition that THIS word requires — this is the most important grammar for Turkish. Write the suffix with a hyphen before the word, giving exactly TWO main variants separated by a slash (front and back vowel, never more, no consonant variants), e.g. "-den/-dan vazgeçmek", "-e/-a bakmak", "-i/-ı özlemek", "-le/-la evlenmek", "-e/-a göre", "-den/-dan korkmak", "-diğine/-dığına rağmen". ru: ONLY a short natural Russian equivalent (2–6 words), with nothing in brackets, e.g. "отказаться от чего-то", "смотреть на что-то", "скучать по кому-то", "несмотря на то, что…". NEVER write grammar terms or case names (no «дательный», «винительный», «исходный падеж», «притяжательный суффикс» etc.). Never use linguistic placeholder notation with capital letters (not "-DIğInA rağmen", not "-(y)Ip"): always write real suffixes, e.g. "-diğine/-dığına rağmen", "-dığı/-diği halde". Up to 2. Empty array if the word requires no particular case (many nouns and adjectives).
+- meaning: 2–4 main Russian translations (of the chosen meaning, or covering the common meanings if "all meanings"), most common first, separated by "; ". Add a short clarification in brackets only where needed. Leave out rare, old-fashioned and specialist meanings, and for an idiom do not add its literal meaning. Then, ONLY if the translations alone could be misunderstood, add "; " and a short Russian explanation (at most 8 words).
+- level: CEFR level of the most common meaning. freq: integer 1–10, how common the word is in modern Turkish (10 = extremely common). style: 1–2 Russian words (нейтральный, разговорный, книжный, официальный, устаревающий, сленг…).
+- irregular: use it for the word's key forms, label "Формы", speak=true:
+  • verb: has=true always; forms = "aorist 3sg · past 3sg · present continuous 3sg", e.g. "vazgeçer · vazgeçti · vazgeçiyor", "gelir · geldi · geliyor", "gider · gitti · gidiyor" (watch irregular aorists like alır, verir, bilir, kalır, gelir, olur, bulur, durur, sanır, varır, ölür, görür, vurur, and consonant changes like gitmek → gider, etmek → eder).
+  • noun: has=true ONLY if something is not regular: consonant softening (kitap → kitabı, ağaç → ağacı, renk → rengi), vowel drop (burun → burnu, oğul → oğlu, akıl → aklı), doubling (his → hissi, hak → hakkı), or vowel harmony exception from a loanword (saat → saati, rol → rolü). forms = accusative/possessive 3sg and plural, e.g. "kitabı · kitaplar", "burnu · burunlar", "saati · saatler".
+  • idiom or compound verb: has=true with the WHOLE phrase in the three forms, e.g. "karar verir · karar verdi · karar veriyor", "aklına gelir · aklına geldi · aklına geliyor".
+  • otherwise has=false with empty strings.
+- collocations: exactly 3. The most frequent and useful collocations or set phrases with this word in everyday modern Turkish (for the chosen meaning only, or across its meanings if "all meanings"; most frequent first), each teaching a different typical combination, with natural Russian equivalents. A collocation is always this word together with other words. Collocations must NOT repeat the patterns and must NOT be derived words of the headword (causative, passive etc., e.g. for "gözden düşmek" not "gözden düşürmek"). Turkish in "en", Russian in "ru".
+- examples: exactly 3 natural, short, clear sentences at about the word's level, each logically coherent and something a native speaker would really say. Example 1 must use collocation 1, example 2 collocation 2, example 3 collocation 3 (inflected as needed). If there are 2 patterns, the second pattern must also appear in an example: write example 3 so that it uses collocation 3 AND pattern 2, or, if that sounds unnatural, pattern 2 instead of collocation 3. Turkish in "en", natural Russian translation in "ru".
+- synonyms: 0–4 real synonyms of the chosen meaning (same part of speech) that could replace the headword in a typical sentence; never a word that is part of the headword phrase, never a merely related word; an empty array if there are none. After each, in round brackets, a very short Russian note on its style or origin that helps choose between them, WITHOUT commas inside the brackets, e.g. for "cevap": "yanıt (чисто турецкое · чуть официальнее)"; for "dil": "lisan (арабское · книжное)"; for "vazgeçmek": "bırakmak (проще · разговорное)". If the headword itself has a common synonym pair of Arabic/Persian vs Turkish origin, always include the pair. antonyms: 0–3 direct opposites only, otherwise an empty array.
+- family: 0–3 common words from the same root in other parts of speech (e.g. sevmek → sevgi, sevgili; bilmek → bilgi, bilgili). NOT inflected forms. For an idiom or compound verb, never list the words it consists of (for "gözden düşmek" not "göz", "düşmek"); usually an empty array, or its derived form if common ("gözden düşürmek"). Empty array rather than weak ones. Turkish in "en", Russian in "ru".`;
 function promptCard(head, sense, avoid){
-  return {sys:CARD_RULES, user:`Word: «${head}»
+  return {sys:S.lang==="tr" ? CARD_RULES_TR : CARD_RULES, user:`Word: «${head}»
 ${sense ? `ONE meaning: «${sense.ru}» (level about ${sense.level})` : "All meanings"}${avoid ? `\nCollocations to avoid: ${avoid.join("; ")}` : ""}`};
 }
 function promptExample(c, i, mode){
   const cur = c.ex[i], lvl = cur[2] || c.level, li = Math.max(0, LEVELS.indexOf(lvl));
   const target = mode==="easier" ? LEVELS[Math.max(0, li-1)] : mode==="harder" ? LEVELS[Math.min(5, li+1)] : lvl;
   const how = mode==="easier" ? " It must be simpler than the current one: shorter, easier words and grammar." : mode==="harder" ? " It must be more advanced than the current one: richer vocabulary and grammar." : "";
-  return {target, prompt:`Write one example sentence for a vocabulary flashcard for a Russian-speaking learner of English.
+  return {target, prompt:`Write one example sentence for a vocabulary flashcard for a Russian-speaking learner of ${LANGS[S.lang].ai}.
 Word: «${c.word}» (${c.pos}), meaning: «${c.meaning}».
-The sentence must use the collocation «${(c.coll[i]||c.coll[0]||[c.word])[0]}» (it may be inflected).
+The sentence must use the collocation «${(c.coll[i]||c.coll[0]||[c.word])[0]}» (it may be inflected).${i===2 && (c.pat||[]).length>1 ? ` It should also use the construction «${c.pat[1][0]}» if that sounds natural.` : ""}
 Current sentence: «${cur[0]}». Write a NEW, different, natural sentence at CEFR level ${target}.${how}
-Return en, ru (natural Russian translation) and level.`};
+Return en (the sentence in ${LANGS[S.lang].ai}), ru (natural Russian translation) and level.`};
 }
 // Сочетания, которые по сути повторяют блок «Употребляется»
 // Повтор — сочетание, которое начинается со слова и того же предлога / «to», что в «Употребляется»:
@@ -915,6 +949,8 @@ function renderCard(w, editable){
   const c = w.card;
   const list = (arr) => arr.map(x => `<li>${say(x[0])} <span class="muted">— ${esc(x[1])}</span></li>`).join("");
   const words = (arr) => arr.map(x => say(x)).join(", ");
+  // синоним с пометкой: «yanıt (чисто турецкое · официальнее)» → слово и пометка отдельно
+  const synSplit = x => { const m = String(x).match(/^(.+?)\s*\((.+)\)$/); return m ? [m[1], m[2]] : [String(x), ""]; };
   let h = `<div class="card">
     <div class="w-head"><span class="w-word">${esc(c.word)}</span> ${spk(c.word)} <span class="w-pos">${esc(c.pos)}</span>${editable ? `<button class="iconbtn editbtn" data-act="editcard" aria-label="Редактировать" title="Редактировать"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>` : ""}</div>
     ${(c.pat||[]).length ? `<div class="pat"><span class="small muted">Употребляется:</span>${c.pat.map(p=>`<div>${say(p[0])} <span class="muted">— ${esc(p[1])}</span></div>`).join("")}</div>` : ""}
@@ -933,7 +969,12 @@ function renderCard(w, editable){
         : `<button class="exref" data-exm="replace" data-exi="${i}" data-exw="${w.id}" aria-label="Другой пример" title="Другой пример" ${V.exBusy?"disabled":""}>${REFRESH}</button>`}</div>
       ${msg ? `<div class="small" style="color:var(--bad);margin-top:6px">${esc(msg)}</div>` : ""}</div>`;
   });
-  if (c.syn.length) h +=`<p style="margin:14px 0 4px"><span class="muted">Синонимы:</span> ${words(c.syn)}</p>`;
+  if (c.syn.length){
+    const sp = c.syn.map(synSplit);
+    h += sp.some(x=>x[1]) // есть пометки — списком, по одному в строке
+      ? `<h3>Синонимы</h3><ul class="plain">${sp.map(x=>`<li>${say(x[0])}${x[1] ? ` <span class="muted">— ${esc(x[1])}</span>` : ""}</li>`).join("")}</ul>`
+      : `<p style="margin:14px 0 4px"><span class="muted">Синонимы:</span> ${words(c.syn)}</p>`;
+  }
   if (c.ant.length) h += `<p style="margin:4px 0"><span class="muted">Антонимы:</span> ${words(c.ant)}</p>`;
   h += `<h3>Семья слов</h3><ul class="plain">${list(c.fam)}</ul>`;
   h += `<p class="small muted" style="margin:10px 0 0">Категории: ${w.cats.map(id=>esc(catName(id))).join(", ")} · ${statusChip(w)}</p>`;
@@ -1117,7 +1158,7 @@ function senseCard(s, ex){
 }
 const SCH_MATCH = OBJ({matches:ARR({type:"INTEGER"})});
 async function matchSenses(head, senses, cards){
-  const prompt = `English word «${head}». The learner already has flashcards for these meanings:
+  const prompt = `${LANGS[S.lang].ai} word «${head}». The learner already has flashcards for these meanings:
 ${cards.map((w,i)=>`${i+1}. ${w.card.sense}`).join("\n")}
 New list of meanings:
 ${senses.map((s,i)=>`${i+1}. ${s.ru}`).join("\n")}
@@ -1194,7 +1235,7 @@ function editForm(w){
     ? `<textarea class="full" id="${id}" rows="${rows}" spellcheck="false">${esc(val||"")}</textarea>`
     : `<input class="full" id="${id}" value="${esc(val||"")}" autocomplete="off" spellcheck="false">`);
   return `<div class="card"><b>Редактирование карточки</b>
-    <p class="small muted" style="margin:4px 0 0">В списках — по одному в строке, английское и перевод через « — ».</p>
+    <p class="small muted" style="margin:4px 0 0">В списках — по одному в строке, ${LANGS[S.lang].adj} и перевод через « — ».</p>
     ${f("e-word","Слово",c.word)}${f("e-pos","Часть речи",c.pos)}
     ${f("e-pat","Употребляется",pairLines(c.pat),2)}
     ${f("e-meaning","Значение",c.meaning,3)}
@@ -1408,7 +1449,7 @@ function viewPractice(){
     <div class="task">${esc(c.word)} ${spk(c.word)}</div><div class="muted small">${esc(c.meaning.split(";").slice(0,2).join(";"))}</div>
     ${coll.length || pat.length ? `<div class="tcoll">${pat.length ? `<div class="muted small" style="margin-bottom:4px">Употребляется</div>${pat.map(x=>`<div>${say(x[0])} <span class="muted">— ${esc(x[1])}</span></div>`).join("")}` : ""}
       ${coll.length ? `<div class="muted small" style="margin:${pat.length?"8px":"0"} 0 4px">Сочетания</div>${coll.map(x=>`<div>${say(x[0])} <span class="muted">— ${esc(x[1])}</span></div>`).join("")}` : ""}</div>` : ""}</div>`;
-  h += `<textarea class="full" id="tin" rows="3" placeholder="Ваше предложение по-английски" autocapitalize="sentences" spellcheck="false" ${t.busy?"disabled":""}>${esc(t.text||"")}</textarea>`;
+  h += `<textarea class="full" id="tin" rows="3" placeholder="Ваше предложение ${LANGS[S.lang].po}" autocapitalize="sentences" spellcheck="false" ${t.busy?"disabled":""}>${esc(t.text||"")}</textarea>`;
   if (t.hint && c.ex?.length){ const ex = c.ex[(t.hint-1) % c.ex.length][0]; h += `<div class="notice"><span class="muted">Пример:</span> ${say(ex)}</div>`; }
   if (t.busy) h += `<div class="busy" style="margin-top:12px"><span class="spin"></span>ИИ проверяет предложение…</div>`;
   else h += `<div class="row rate" style="margin-top:12px"><button class="btn sec" data-act="phint">Пример</button><button class="btn" data-act="pcheck">Проверить</button></div>`;
@@ -1429,7 +1470,7 @@ async function practiceCheck(){
   if (!aiReady()){ t.msg = resBox(false, "Для проверки предложения нужен ключ ИИ в «Меню»."); return render(); }
   t.busy = true; t.msg = null; render();
   try {
-    const r = await gemini(`A Russian-speaking learner of English wrote a sentence to practise the word «${c.word}» (meaning: «${c.meaning}»). The learner may use the word on its own or in a collocation (e.g. ${(c.coll||[]).map(x=>"«"+x[0]+"»").join(", ") || "any"}).
+    const r = await gemini(`A Russian-speaking learner of ${LANGS[S.lang].ai} wrote a sentence to practise the word «${c.word}» (meaning: «${c.meaning}»). The learner may use the word on its own or in a collocation (e.g. ${(c.coll||[]).map(x=>"«"+x[0]+"»").join(", ") || "any"}).
 Sentence: «${val}»
 - wordUsedCorrectly: true if «${c.word}» (any grammatical form, alone or inside a collocation) is in the sentence and is used correctly and naturally in a fitting meaning. Ignore other mistakes for this field.
 - otherMistakes: true if there are any other grammar, spelling or word-choice mistakes.
@@ -1461,7 +1502,7 @@ Sentence: «${val}»
 }
 
 function viewSettings(){
-  const vs = langVoices("en");
+  const vs = langVoices(S.lang);
   return header("Меню", {right: themeBtn()}) + viewAccount() + viewReminders() + `<div class="card">
     <div class="set" style="margin-top:0">Новых слов в день</div>
     <div class="step"><button data-act="newdec" aria-label="Меньше" ${NEW_STEPS.indexOf(+S.settings.newPerDay)<=0?"disabled":""}>−</button><b>${S.settings.newPerDay}</b><button data-act="newinc" aria-label="Больше" ${NEW_STEPS.indexOf(+S.settings.newPerDay)>=NEW_STEPS.length-1?"disabled":""}>+</button></div>
@@ -1471,15 +1512,15 @@ function viewSettings(){
     <div class="set">Последнее повторение через, дней</div>
     ${seg("last", [30,60,90,180].map(d=>[String(d), String(d)]), String(S.settings.lastDays||60))}
     <div class="set">При повторении сначала показывать</div>
-    ${seg("front", [["en","Английское слово"],["ru","Русское значение"]], S.settings.front||"en")}
+    ${seg("front", [["en",LANGS[S.lang].adj[0].toUpperCase()+LANGS[S.lang].adj.slice(1)+" слово"],["ru","Русское значение"]], S.settings.front||"en")}
   </div>
   <div class="card">
     <label class="switch" for="s-auto" style="margin-top:0"><span>Озвучивать автоматически<br><span class="small muted" style="font-weight:400">Слово звучит само при показе карточки и после верного ответа. Если выключено — только по нажатию.</span></span><input type="checkbox" id="s-auto" ${S.settings.autoSpeak?"checked":""}></label>
-    <label class="set" for="s-voice">Голос (английский)</label>
-    <select class="full" id="s-voice"><option value="">Автоматически</option>${vs.map(v=>`<option value="${esc(v.voiceURI)}" ${v.voiceURI===S.settings.voice?"selected":""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")}</select>
+    <label class="set" for="s-voice">Голос (${LANGS[S.lang].gen})</label>
+    <select class="full" id="s-voice"><option value="">Автоматически</option>${vs.map(v=>`<option value="${esc(v.voiceURI)}" ${v.voiceURI===S.settings[voiceKey()]?"selected":""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")}</select>
     <label class="set" for="s-rate">Скорость речи: <span id="ratev">${S.settings.rate}</span></label>
     <input type="range" id="s-rate" min="0.5" max="1.2" step="0.05" value="${S.settings.rate}" style="width:100%">
-    <button class="btn sec" style="margin-top:12px" data-say="Speaking several languages gives her a clear advantage at work.">Проверить голос</button>
+    <button class="btn sec" style="margin-top:12px" data-say="${esc(LANGS[S.lang].test)}">Проверить голос</button>
     <p class="small muted">Голоса лучше качества можно скачать в настройках системы: на Mac и iPhone — «Универсальный доступ → Устная речь».</p>
   </div>
   <div class="card">
@@ -1586,8 +1627,7 @@ function createWord(){
   const a = V.adding; if (!a || a.busy) return;
   const text = (document.getElementById("newword")?.value ?? a.text ?? "").trim();
   a.text = text; if (!text) return;
-  if (S.lang!=="en"){ a.msg = `<div class="notice">Карточки для турецкого появятся после английского.</div>`; return render(); }
-  if (!navigator.onLine){ // без интернета — в черновики
+    if (!navigator.onLine){ // без интернета — в черновики
     if (existingFor(text).length){ a.msg = `<div class="notice warn">Это слово уже есть в словаре.</div>`; return render(); }
     const ok = addDraft(text, a.cat); V.adding = null;
     return alertMsg(ok ? "Сохранено в черновике" : `«${text}» уже есть в черновиках.`);
@@ -1612,7 +1652,7 @@ async function analyze(text, exact){
       a.picked = new Set(r.items.map((x,i)=>i).filter(i=>!existingFor(r.items[i].headword).length).slice(0,1));
       return render();
     }
-    if (r.isEnglish===false || !r.headword?.trim()){ if (bulkStep("failed", text)) return; a.msg = `<div class="notice warn">Это не похоже на английское слово. Проверьте написание.</div>`; return render(); }
+    if (r.isEnglish===false || !r.headword?.trim()){ if (bulkStep("failed", text)) return; a.msg = `<div class="notice warn">Это не похоже на ${LANGS[S.lang].adj} слово. Проверьте написание.</div>`; return render(); }
     r.headword = r.headword.trim();
     if (exact) r.correction = a.text.toLowerCase()!==r.headword.toLowerCase() ? (r.correction || "") : "";
     r.senses = (r.senses||[]).filter(s=>s && s.ru).slice(0,5);
@@ -1907,7 +1947,7 @@ document.addEventListener("change", e => {
       if (t.dataset.pick==="all") ad.pick = t.checked ? "all" : null;
       else { if (!(ad.pick instanceof Set)) ad.pick = new Set(); const i = +t.dataset.pick; t.checked ? ad.pick.add(i) : ad.pick.delete(i); } }
     V.adding.msg=""; render(); }
-  if (t.id==="s-voice"){ S.settings.voice=t.value; save(); speak("advantage"); }
+  if (t.id==="s-voice"){ S.settings[voiceKey()]=t.value; save(); speak(LANGS[S.lang].testWord); }
 });
 
 // Как в приложении: экран не растягивается двумя пальцами (Safari на iPhone иначе разрешает это всегда)
