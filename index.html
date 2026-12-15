@@ -783,7 +783,7 @@ const STR = {type:"STRING"}, BOOL = {type:"BOOLEAN"}, LVL = {type:"STRING", enum
 const ARR = items => ({type:"ARRAY", items});
 const OBJ = props => ({type:"OBJECT", properties:props, required:Object.keys(props)});
 const PAIR = OBJ({en:STR, ru:STR});
-const SCH_ANALYZE = OBJ({isEnglish:BOOL, kind:{type:"STRING", enum:["word","phrase","sentence"]}, items:ARR(OBJ({headword:STR, ru:STR, level:LVL})), headword:STR, correction:STR, alternatives:ARR(OBJ({headword:STR, note:STR})), senses:ARR(OBJ({ru:STR, level:LVL}))});
+const SCH_ANALYZE = OBJ({isEnglish:BOOL, kind:{type:"STRING", enum:["word","phrase","sentence"]}, items:ARR(OBJ({headword:STR, ru:STR, level:LVL})), simple:ARR(OBJ({headword:STR, ru:STR, level:LVL})), headword:STR, correction:STR, alternatives:ARR(OBJ({headword:STR, note:STR})), senses:ARR(OBJ({ru:STR, level:LVL}))});
 const SCH_CARD = OBJ({pos:STR, patterns:ARR(PAIR), meaning:STR, level:LVL, freq:{type:"INTEGER"}, style:STR, irregular:OBJ({has:BOOL, label:STR, forms:STR, speak:BOOL}),
   collocations:ARR(PAIR), examples:ARR(PAIR), synonyms:ARR(STR), antonyms:ARR(STR), family:ARR(PAIR)});
 const SCH_EX = OBJ({en:STR, ru:STR, level:LVL});
@@ -798,7 +798,8 @@ Otherwise: fix spelling mistakes and convert it to the dictionary (base) form: v
 4. senses: group the meanings of the headword. Similar or related meanings must be ONE group (e.g. "bad": плохой, нехороший, вредный, испорченный — one group). Make separate groups only for really different meanings that a learner must tell apart, which is common for phrasal verbs (e.g. "bring up": воспитывать / поднимать тему / стошнить; "bank": банк / берег реки). Each group: ru (main Russian translations, 1–5 words) and level (CEFR). If there is basically one meaning, return exactly one group. At most 5 groups, most common first.
 5. isEnglish: false if the input is not English at all.
 6. kind: "word" for a single word; "phrase" for a collocation, set phrase, idiom or phrasal verb (no full subject + verb clause), e.g. "take advantage of", "in a hurry", "give up"; "sentence" for a full sentence or clause with its own subject and verb, e.g. "My friend is the best", "I can't wait to see you".
-7. items: ONLY if kind = "sentence": the words and expressions from this sentence that are worth learning for an intermediate learner, in dictionary form, set phrases kept whole (e.g. "can't wait to do something"), skipping very basic words (I, my, is, the, a, be, have, go, good…) and any simple everyday word an intermediate learner already knows (A1–A2 level, e.g. again, see, meet, want, friend, today). It is fine to return only one item if only one is worth learning. Each: headword, ru (short Russian translation in this sentence), level. At most 6, most useful first. If kind = "sentence", headword may be the most useful item. Otherwise items = empty array.`;
+7. items: ONLY if kind = "sentence": the words and expressions from this sentence that are worth learning for an intermediate learner, in dictionary form, set phrases kept whole (e.g. "can't wait to do something"), skipping very basic words (I, my, is, the, a, be, have, go, good…) and any simple everyday word an intermediate learner already knows (A1–A2 level, e.g. again, see, meet, want, friend, today). It is fine to return only one item if only one is worth learning. Each: headword, ru (short Russian translation in this sentence), level. At most 6, most useful first. If kind = "sentence", headword may be the most useful item. Otherwise items = empty array.
+8. simple: ONLY if kind = "sentence": ALL the simple everyday content words of level A1 or A2 (nouns, verbs, adjectives, adverbs) from this sentence that you left out of items (e.g. friend, make, again, mistake, weather), in dictionary form, in the order of the sentence. Never include function words (pronouns, articles, prepositions, postpositions, conjunctions, particles, question words, be / have / do / will and other auxiliary or modal verbs, intensifiers such as very / too / so; for Turkish also bu, şu, o, ve, ama, bir, için, ile, çok, değil, var, yok), names or numbers, and never repeat a word that is already in items, alone or inside a phrase. Each: headword, ru, level. At most 10. Empty array if there are none or if kind is not "sentence".`;
 function promptAnalyze(text, exact){
   return {sys:S.lang==="tr" ? ANALYZE_RULES_TR : ANALYZE_RULES, user:`The learner typed: «${text}»${exact ? "\nEXACT HEADWORD" : ""}`};
 }
@@ -826,7 +827,8 @@ Otherwise: fix spelling mistakes (including missing Turkish letters: ç ğ ı ö
 4. senses: group the meanings of the headword. Similar or related meanings must be ONE group. Make separate groups only for really different meanings that a learner must tell apart (e.g. "çıkmak": выходить / подниматься / встречаться с кем-то; "yüz": лицо / поверхность). Each group: ru (main Russian translations, 1–5 words) and level (CEFR). If there is basically one meaning, return exactly one group. At most 5 groups, most common first.
 5. isEnglish: false if the input is not Turkish at all.
 6. kind: "word" for a single word; "phrase" for a compound verb, collocation, set phrase or idiom (no full clause with its own subject and finite verb), e.g. "karar vermek", "gözden düşmek", "ne yazık ki"; "sentence" for a full sentence or clause, e.g. "Bu işten vazgeçtim", "Yarın görüşürüz".
-7. items: ONLY if kind = "sentence": the words and expressions from this sentence that are worth learning for an upper-intermediate learner, in dictionary form, idioms and compound verbs kept whole, skipping very basic words and any simple everyday word a learner already knows (A1–A2 level, e.g. ev, gitmek, güzel, bugün, arkadaş). It is fine to return only one item if only one is worth learning. Each: headword, ru (short Russian translation in this sentence), level. At most 6, most useful first. If kind = "sentence", headword may be the most useful item. Otherwise items = empty array.`;
+7. items: ONLY if kind = "sentence": the words and expressions from this sentence that are worth learning for an upper-intermediate learner, in dictionary form, idioms and compound verbs kept whole. Never glue a verb to a grammar construction that works with any verb (-mak zorunda kalmak / olmak, -maya başlamak, -maya çalışmak, -maya devam etmek, -mak istemek, -mak üzere olmak, -ebilmek): give the verb alone ("katlanmak", not "katlanmak zorunda kalmak") and, if the construction itself is B1 or higher, give it as its own separate item ("zorunda kalmak"). Skip very basic words and any simple everyday word a learner already knows (A1–A2 level, e.g. ev, gitmek, güzel, bugün, arkadaş). It is fine to return only one item if only one is worth learning. Each: headword, ru (short Russian translation in this sentence), level. At most 6, most useful first. If kind = "sentence", headword may be the most useful item. Otherwise items = empty array.
+8. simple: ONLY if kind = "sentence": ALL the simple everyday content words of level A1 or A2 (nouns, verbs, adjectives, adverbs) from this sentence that you left out of items (e.g. ev, gitmek, güzel, toplantı, unutmak), in dictionary form, in the order of the sentence. Never include function words (pronouns, articles, prepositions, postpositions, conjunctions, particles, question words, be / have / do / will and other auxiliary or modal verbs, intensifiers such as very / too / so; for Turkish also bu, şu, o, ve, ama, bir, için, ile, çok, değil, var, yok), names or numbers, and never repeat a word that is already in items, alone or inside a phrase. Each: headword, ru, level. At most 10. Empty array if there are none or if kind is not "sentence".`;
 
 const CARD_RULES_TR = `Create ONE vocabulary flashcard for a Russian-speaking learner of Turkish (upper-intermediate, B2). The request gives the word and either ONE chosen meaning or "all meanings". Field names say "en" for historical reasons — put TURKISH text there.
 - If ONE meaning is given, the card covers ONLY that meaning. Everything on the card — translations, patterns, collocations, examples, synonyms — must be about this meaning only.
@@ -1111,11 +1113,13 @@ function addFormInner(){
   if (a.busy) return `<div class="card"><div class="busy"><span class="spin"></span>${esc(a.busy)}</div><button class="btn sec" data-act="canceladd" style="margin-top:12px">Отмена</button></div>`;
   if (a.res){
     if (a.sentence){
-      const r = a.res;
+      const r = a.res, easyN = r.items.length - r.main;
+      const row = (it,i) => { const has = existingFor(it.headword).length;
+        return `<label class="mean ${has?"dis":""}"><input type="checkbox" data-pick="${i}" ${a.picked.has(i)?"checked":""} ${has?"disabled":""}><span><b>${esc(it.headword)}</b> <span class="muted">— ${esc(it.ru)}</span> <span class="muted small">${esc(it.level)}${has?" · уже есть":""}</span></span></label>`; };
       return `<div class="card"><div class="small muted">Это предложение. Что из него учить?</div>
         <p style="margin:6px 0 4px;font-size:17px">${say(a.sentence)}</p>
-        ${r.items.map((it,i)=>{ const has = existingFor(it.headword).length;
-          return `<label class="mean ${has?"dis":""}"><input type="checkbox" data-pick="${i}" ${a.picked.has(i)?"checked":""} ${has?"disabled":""}><span><b>${esc(it.headword)}</b> <span class="muted">— ${esc(it.ru)}</span> <span class="muted small">${esc(it.level)}${has?" · уже есть":""}</span></span></label>`; }).join("")}
+        ${r.items.slice(0, r.main).map(row).join("")}
+        ${easyN ? `<button class="linkbtn" data-act="simpletoggle" style="margin-top:8px">Простые слова (${easyN}) ${a.simpleOpen?"▴":"▾"}</button>${a.simpleOpen ? r.items.slice(r.main).map((it,i)=>row(it, i+r.main)).join("") : ""}` : ""}
         ${catSel}<div class="row rate" style="margin-top:12px"><button class="btn sec" data-act="canceladd">Отмена</button><button class="btn" data-act="makecards" ${a.picked.size?"":"disabled"}>Создать${a.picked.size>1?` (${a.picked.size})`:""}</button></div>${a.msg||""}</div>`;
     }
     const r = a.res, ex = existingFor(r.headword), multi = (r.senses||[]).length > 1;
@@ -1648,12 +1652,18 @@ async function analyze(text, exact){
     a.busy = null;
     if (r.kind==="sentence" && !exact){
       r.items = (r.items||[]).filter(x=>x && x.headword);
-      // простые слова (A1–A2: again, see, yesterday…) не предлагаем; если остались только они — показываем как есть
-      const hard = r.items.filter(x=>!/^A[12]$/i.test(x.level||""));
-      r.items = (hard.length ? hard : r.items).slice(0,6);
+      // простые слова (A1–A2) прячем под строку «Простые слова»; если кроме них ничего нет — показываем их сразу
+      const isSimple = x => /^A[12]$/i.test(x.level||""), all = [...r.items, ...(r.simple||[]).filter(x=>x && x.headword)];
+      const uniq = list => { const seen = new Set(); return list.filter(x=>{ const k = x.headword.toLowerCase(); return !seen.has(k) && seen.add(k); }); };
+      const hard = uniq(all.filter(x=>!isSimple(x))).slice(0,6);
+      const inHard = new Set(hard.flatMap(x=>x.headword.toLowerCase().split(/\s+/))); // «mistake» не повторяем, если выше есть «make a mistake»
+      const easy = uniq(all.filter(x=>isSimple(x) && !inHard.has(x.headword.toLowerCase()))).slice(0,10);
+      r.items = [...hard, ...easy];
+      r.main = hard.length || r.items.length; // сколько слов видно сразу, остальные — под строкой
+      a.simpleOpen = false;
       if (!r.items.length){ if (bulkStep("failed", text)) return; a.msg = `<div class="notice warn">В этом предложении ИИ не нашёл слов для изучения. Введите слово или выражение.</div>`; return render(); }
       a.res = r; a.sentence = text;
-      a.picked = new Set(r.items.map((x,i)=>i).filter(i=>!existingFor(r.items[i].headword).length).slice(0,1));
+      a.picked = new Set(r.items.map((x,i)=>i).filter(i=>!existingFor(r.items[i].headword).length).slice(0,1).filter(i=>i<r.main));
       return render();
     }
     if (r.isEnglish===false || !r.headword?.trim()){ if (bulkStep("failed", text)) return; a.msg = `<div class="notice warn">Это не похоже на ${LANGS[S.lang].adj} слово. Проверьте написание.</div>`; return render(); }
@@ -1876,6 +1886,7 @@ document.addEventListener("click", e => {
   if (a==="addword"){ V.adding={text:"", cat:defaultAddCat()}; return render(); }
   if (a==="ddtoggle"){ V.dd = V.dd===t.dataset.dd ? null : t.dataset.dd; render(); const o=document.querySelector(".catlist .on"); if (o) o.parentElement.scrollTop = o.offsetTop - (o.parentElement.clientHeight - o.offsetHeight)/2; return; }
   if (a==="addcatdd" && V.adding){ V.adding.catOpen=!V.adding.catOpen; render(); const o=document.querySelector(".catlist .on"); if (o) o.parentElement.scrollTop = o.offsetTop - (o.parentElement.clientHeight - o.offsetHeight)/2; return; }
+  if (a==="simpletoggle" && V.adding){ V.adding.simpleOpen = !V.adding.simpleOpen; return render(); }
   if (a==="canceladd"){ V.adding=null; return render(); }
   // черновики
   if (a==="draftsgo") return startDrafts([...drafts()]);
