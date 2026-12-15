@@ -150,9 +150,10 @@ label.set,div.set{display:block;margin:14px 0 6px;font-weight:600}
 .iconbtn.on{color:var(--accent);border-color:var(--accent)}
 .w-top{display:flex;align-items:flex-start;gap:10px}
 .w-top .w-head{flex:1;min-width:0}
-.ownrow{display:flex;align-items:center;gap:8px;margin-top:8px}
-.ownrow .full{flex:1;min-width:0}
-.ownrow .btn{width:auto;flex:none;padding:12px 14px;font-size:15px}
+.ownrow{display:flex;align-items:stretch;gap:8px;margin-top:8px}
+.ownrow .full{flex:1;min-width:0;padding:10px 12px}
+.ownrow .btn{width:auto;flex:none;padding:0 14px;font-size:15px}
+.ownrow .spin{align-self:center}
 .headbtns{display:flex;align-items:center;gap:8px;flex:none}
 .editbtn{width:36px;height:36px;color:var(--muted)}
 .editbtn:disabled{opacity:.4}
@@ -206,12 +207,17 @@ textarea#tin{resize:vertical}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:12;max-width:520px;margin:0 auto;padding:0 8px calc(8px + env(safe-area-inset-bottom))}
 .sheet .card{margin:0;border-radius:18px;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
 .sheet .card{max-height:82vh;overflow:auto}
-.mean{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-top:8px;cursor:pointer}
+.sheet .card > :last-child{margin-bottom:0}
+.mean{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;cursor:pointer}
 .mean input{-webkit-appearance:none;appearance:none;margin:2px 0 0;width:20px;height:20px;flex:none;border:1.5px solid var(--muted);border-radius:6px;background:transparent;cursor:pointer;transition:background-color .12s,border-color .12s}
 .mean input:checked{border-color:var(--accent);background:var(--accent) var(--chk) center/14px no-repeat}
 .mean input:disabled{cursor:default}
 :root{--chk:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23ffffff%27 stroke-width=%273.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27/%3E%3C/svg%3E")}
 .mean.dis{opacity:.5;cursor:default}
+.mean.ownopen{width:100%;border-style:dashed;background:none;color:var(--accent);font-weight:600;text-align:left}
+.mean.findopt{width:100%;background:none;text-align:left}
+.mean.simplerow{width:100%;background:var(--surface2);border-color:transparent;color:var(--muted);justify-content:space-between}
+.ownopen .plus{width:20px;flex:none;text-align:center}
 .busy{display:flex;align-items:center;gap:12px;padding:6px 0;color:var(--muted)}
 .spin{width:18px;height:18px;border:3px solid var(--surface2);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;flex:none}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -791,7 +797,7 @@ const STR = {type:"STRING"}, BOOL = {type:"BOOLEAN"}, LVL = {type:"STRING", enum
 const ARR = items => ({type:"ARRAY", items});
 const OBJ = props => ({type:"OBJECT", properties:props, required:Object.keys(props)});
 const PAIR = OBJ({en:STR, ru:STR});
-const SCH_ANALYZE = OBJ({isEnglish:BOOL, kind:{type:"STRING", enum:["word","phrase","sentence"]}, items:ARR(OBJ({headword:STR, ru:STR, level:LVL})), simple:ARR(OBJ({headword:STR, ru:STR, level:LVL})), headword:STR, correction:STR, alternatives:ARR(OBJ({headword:STR, note:STR})), senses:ARR(OBJ({ru:STR, level:LVL}))});
+const SCH_ANALYZE = OBJ({isEnglish:BOOL, exists:BOOL, kind:{type:"STRING", enum:["word","phrase","sentence"]}, items:ARR(OBJ({headword:STR, ru:STR, level:LVL})), simple:ARR(OBJ({headword:STR, ru:STR, level:LVL})), headword:STR, correction:STR, alternatives:ARR(OBJ({headword:STR, note:STR})), senses:ARR(OBJ({ru:STR, level:LVL}))});
 const SCH_CARD = OBJ({pos:STR, patterns:ARR(PAIR), meaning:STR, level:LVL, freq:{type:"INTEGER"}, style:STR, irregular:OBJ({has:BOOL, label:STR, forms:STR, speak:BOOL}),
   collocations:ARR(PAIR), examples:ARR(PAIR), synonyms:ARR(STR), antonyms:ARR(STR), family:ARR(PAIR)});
 const SCH_EX = OBJ({en:STR, ru:STR, level:LVL});
@@ -801,15 +807,16 @@ const SCH_EX = OBJ({en:STR, ru:STR, level:LVL});
 const ANALYZE_RULES = `You help a Russian-speaking learner of English make vocabulary flashcards. The request gives what the learner typed.
 1. If the request says "EXACT HEADWORD": use exactly the typed text as the headword (the learner already chose it); correction = empty string, alternatives = empty array; skip the rest of points 1–3.
 Otherwise: fix spelling mistakes and convert it to the dictionary (base) form: verbs → infinitive without "to"; nouns → singular; adjectives/adverbs → positive degree; phrases → base form (e.g. "took advantage of" → "take advantage of", "went" → "go", "children" → "child", "better" → "good"). Keep phrasal verbs and idioms as whole phrases. Use lowercase unless it is a proper noun.
-2. correction: a short explanation in Russian of what you changed, e.g. "прошедшее время от go", "множественное число от child", "исправлена опечатка". Empty string if nothing changed.
+2. correction: a short explanation in Russian of what you changed, WITHOUT repeating the typed word or the headword (the app already shows both), e.g. "went" → "прошедшее время", "children" → "множественное число", "covering" → "форма на -ing", "better" → "сравнительная степень", "recieve" → "исправлена опечатка". Empty string if nothing changed.
 3. alternatives: only if the typed form can also belong to a DIFFERENT dictionary word (e.g. "left" → "leave" (уходить) or the adjective "left" (левый)), list the other options: headword + short Russian note. Otherwise an empty array.
 4. senses: group the meanings of the headword. Similar or related meanings must be ONE group (e.g. "bad": плохой, нехороший, вредный, испорченный — one group). Make separate groups only for really different meanings that a learner must tell apart, which is common for phrasal verbs (e.g. "bring up": воспитывать / поднимать тему / стошнить; "bank": банк / берег реки). Divide by the IDEA, not by Russian translations: Russian often needs different verbs for one and the same idea depending on the object, and that is still ONE meaning (e.g. "take out": вынести мусор, вынуть батарейки, достать ключи, удалить зуб = one idea "move something from inside to outside" → one group «вынуть, достать, вынести»; its separate groups are only «пригласить куда-то» and «оформить (кредит, страховку)»). Before answering, compare every two groups: if the same English definition would fit both, or if a typical collocation of one could equally stand under the other, merge them. When in doubt, merge. Each group: ru (main Russian translations, 1–5 words) and level (CEFR). If there is basically one meaning, return exactly one group. At most 5 groups, most common first.
 5. isEnglish: false if the input is not English at all.
 6. kind: "word" for a single word; "phrase" for a collocation, set phrase, idiom or phrasal verb (no full subject + verb clause), e.g. "take advantage of", "in a hurry", "give up"; "sentence" for a full sentence or clause with its own subject and verb, e.g. "My friend is the best", "I can't wait to see you".
 7. items: ONLY if kind = "sentence": the words and expressions from this sentence that are worth learning for an intermediate learner, in dictionary form, set phrases kept whole (e.g. "can't wait to do something"), skipping very basic words (I, my, is, the, a, be, have, go, good…) and any simple everyday word an intermediate learner already knows (A1–A2 level, e.g. again, see, meet, want, friend, today). It is fine to return only one item if only one is worth learning. Each: headword, ru (short Russian translation in this sentence), level. At most 6, most useful first. If kind = "sentence", headword may be the most useful item. Otherwise items = empty array.
-8. simple: ONLY if kind = "sentence": ALL the simple everyday content words of level A1 or A2 (nouns, verbs, adjectives, adverbs) from this sentence that you left out of items (e.g. friend, make, again, mistake, weather), in dictionary form, in the order of the sentence. Never include function words (pronouns, articles, prepositions, postpositions, conjunctions, particles, question words, be / have / do / will and other auxiliary or modal verbs, intensifiers such as very / too / so; for Turkish also bu, şu, o, ve, ama, bir, için, ile, çok, değil, var, yok), names or numbers, and never repeat a word that is already in items, alone or inside a phrase. Each: headword, ru, level. At most 10. Empty array if there are none or if kind is not "sentence".`;
-function promptAnalyze(text, exact){
-  return {sys:S.lang==="tr" ? ANALYZE_RULES_TR : ANALYZE_RULES, user:`The learner typed: «${text}»${exact ? "\nEXACT HEADWORD" : ""}`};
+8. simple: ONLY if kind = "sentence": ALL the simple everyday content words of level A1 or A2 (nouns, verbs, adjectives, adverbs) from this sentence that you left out of items (e.g. friend, make, again, mistake, weather), in dictionary form, in the order of the sentence. Never include function words (pronouns, articles, prepositions, postpositions, conjunctions, particles, question words, be / have / do / will and other auxiliary or modal verbs, intensifiers such as very / too / so; for Turkish also bu, şu, o, ve, ama, bir, için, ile, çok, değil, var, yok), names or numbers, and never repeat a word that is already in items, alone or inside a phrase. Each: headword, ru, level. At most 10. Empty array if there are none or if kind is not "sentence".
+9. exists: decide this FIRST and honestly. true if the headword is an established English word, expression, common abbreviation, slang word or proper name that you would find in a dictionary or in ordinary texts, or an ordinary combination of such words. An obvious misspelling of ONE clear word is corrected by rule 1 and exists = true. exists = false if the typed word is not established (e.g. "coverman" → caveman (пещерный человек), cameraman (оператор); "snorfle"), even if its parts look meaningful: do NOT guess or invent a meaning from its parts. Then: headword = the typed text, correction = empty string, senses = empty array, and alternatives = 2–4 real English words or expressions the learner may have meant (similar in spelling or sound, most likely first), note = short Russian translation.`;
+function promptAnalyze(text, exact, wantRu){
+  return {sys:S.lang==="tr" ? ANALYZE_RULES_TR : ANALYZE_RULES, user:`The learner typed: «${text}»${exact ? "\nEXACT HEADWORD" : ""}${wantRu ? `\nThe learner is looking for the meaning «${wantRu}»: put the sense that covers it first.` : ""}`};
 }
 const CARD_RULES = `Create ONE vocabulary flashcard for a Russian-speaking learner of English. The request gives the word and either ONE chosen meaning, SEVERAL chosen meanings or "all meanings".
 - If ONE meaning is given, the card covers ONLY that meaning. Everything on the card — translations, patterns, collocations, examples, synonyms, antonyms — must be about this meaning only. Never add collocations or translations that belong to other meanings of the word.
@@ -838,7 +845,8 @@ Otherwise: fix spelling mistakes (including missing Turkish letters: ç ğ ı ö
 5. isEnglish: false if the input is not Turkish at all.
 6. kind: "word" for a single word; "phrase" for a compound verb, collocation, set phrase or idiom (no full clause with its own subject and finite verb), e.g. "karar vermek", "gözden düşmek", "ne yazık ki"; "sentence" for a full sentence or clause, e.g. "Bu işten vazgeçtim", "Yarın görüşürüz".
 7. items: ONLY if kind = "sentence": the words and expressions from this sentence that are worth learning for an upper-intermediate learner, in dictionary form, idioms and compound verbs kept whole. Never glue a verb to a grammar construction that works with any verb (-mak zorunda kalmak / olmak, -maya başlamak, -maya çalışmak, -maya devam etmek, -mak istemek, -mak üzere olmak, -ebilmek): give the verb alone ("katlanmak", not "katlanmak zorunda kalmak") and, if the construction itself is B1 or higher, give it as its own separate item ("zorunda kalmak"). Skip very basic words and any simple everyday word a learner already knows (A1–A2 level, e.g. ev, gitmek, güzel, bugün, arkadaş). It is fine to return only one item if only one is worth learning. Each: headword, ru (short Russian translation in this sentence), level. At most 6, most useful first. If kind = "sentence", headword may be the most useful item. Otherwise items = empty array.
-8. simple: ONLY if kind = "sentence": ALL the simple everyday content words of level A1 or A2 (nouns, verbs, adjectives, adverbs) from this sentence that you left out of items (e.g. ev, gitmek, güzel, toplantı, unutmak), in dictionary form, in the order of the sentence. Never include function words (pronouns, articles, prepositions, postpositions, conjunctions, particles, question words, be / have / do / will and other auxiliary or modal verbs, intensifiers such as very / too / so; for Turkish also bu, şu, o, ve, ama, bir, için, ile, çok, değil, var, yok), names or numbers, and never repeat a word that is already in items, alone or inside a phrase. Each: headword, ru, level. At most 10. Empty array if there are none or if kind is not "sentence".`;
+8. simple: ONLY if kind = "sentence": ALL the simple everyday content words of level A1 or A2 (nouns, verbs, adjectives, adverbs) from this sentence that you left out of items (e.g. ev, gitmek, güzel, toplantı, unutmak), in dictionary form, in the order of the sentence. Never include function words (pronouns, articles, prepositions, postpositions, conjunctions, particles, question words, be / have / do / will and other auxiliary or modal verbs, intensifiers such as very / too / so; for Turkish also bu, şu, o, ve, ama, bir, için, ile, çok, değil, var, yok), names or numbers, and never repeat a word that is already in items, alone or inside a phrase. Each: headword, ru, level. At most 10. Empty array if there are none or if kind is not "sentence".
+9. exists: decide this FIRST and honestly. true if the headword is an established Turkish word, expression, common abbreviation, slang word or proper name that you would find in a dictionary or in ordinary texts, or an ordinary combination of such words. An obvious misspelling of ONE clear word is corrected by rule 1 and exists = true. exists = false if the typed word is not established (e.g. "kalemlikçe"; "görüşlemek" → görüşmek (встречаться), gözlemek (наблюдать)), even if its parts look meaningful: do NOT guess or invent a meaning from its parts. Then: headword = the typed text, correction = empty string, senses = empty array, and alternatives = 2–4 real Turkish words or expressions the learner may have meant (similar in spelling or sound, most likely first), note = short Russian translation.`;
 
 const CARD_RULES_TR = `Create ONE vocabulary flashcard for a Russian-speaking learner of Turkish (upper-intermediate, B2). The request gives the word and either ONE chosen meaning, SEVERAL chosen meanings or "all meanings". Field names say "en" for historical reasons — put TURKISH text there.
 - If ONE meaning is given, the card covers ONLY that meaning. Everything on the card — translations, patterns, collocations, examples, synonyms — must be about this meaning only.
@@ -1129,20 +1137,27 @@ function addFormInner(){
     <button class="catdd ${a.catOpen?"open":""}" data-act="addcatdd"><span>${esc(L().cats.find(c=>c.id===a.cat)?.name || "Выберите категорию")}</span><span class="chev">▾</span></button>
     ${a.catOpen ? `<div class="catlist">${L().cats.map(c=>`<button data-addcat="${c.id}" class="${c.id===a.cat?"on":""}"><span>${esc(c.name)}</span>${c.id===a.cat?"<span>✓</span>":""}</button>`).join("")}</div>` : ""}`;
   if (a.busy) return `<div class="card"><div class="busy"><span class="spin"></span>${esc(a.busy)}</div><button class="btn sec" data-act="canceladd" style="margin-top:12px">Отмена</button></div>`;
-  if (a.res){
+  if (a.res || a.find){
     const moreBtn = `<span class="headbtns">${a.more==="more" ? `<span class="spin exspin" title="ИИ ищет другие варианты"></span>` : `<button class="iconbtn editbtn" data-act="more" aria-label="Найти другие варианты" title="Найти другие варианты" ${a.more?"disabled":""}>${REFRESH}</button>`}</span>`;
     const own = a.ownOpen
-      ? `<div class="ownrow"><input class="full" id="ownsense" value="${esc(a.ownText||"")}" aria-label="Своё значение по-русски" autocomplete="off" enterkeyhint="done" ${a.more?"disabled":""}>${a.more==="own" ? `<span class="spin exspin"></span>` : `<button class="btn" data-act="ownadd">Добавить</button>`}</div>`
-      : `<button class="linkbtn" data-act="ownopen" style="margin-top:8px">+ Своё значение</button>`;
+      ? `<div class="ownrow"><input class="full" id="ownsense" value="${esc(a.ownText||"")}" aria-label="${a.find ? "Написать по-русски" : "Своё значение по-русски"}" autocomplete="off" enterkeyhint="done" ${a.more?"disabled":""}>${a.more==="own" ? `<span class="spin exspin"></span>` : `<button class="btn" data-act="ownadd">${a.find ? "Найти" : "Добавить"}</button>`}</div>`
+      : `<button class="mean ownopen" data-act="ownopen"><span class="plus">+</span><span>${a.find ? "Написать по-русски" : "Своё значение"}</span></button>`;
+    if (a.find){
+      const f = a.find, sim = f.mode==="similar";
+      return `<div class="card"><div class="w-top"><div class="w-head"><span class="w-word" style="font-size:24px">${esc(f.text)}</span></div>${moreBtn}</div>
+        <div class="small" style="margin:12px 0 2px;font-weight:600">${sim ? `Такого слова нет.${f.list.length ? " Может, вы имели в виду:" : ""}` : f.list.length ? "Что подходит?" : "Ничего не нашлось. Напишите другими словами."}</div>
+        ${f.list.map((x,i)=>`<button class="mean findopt" data-find="${i}" ${a.more?"disabled":""}><span><b>${esc(x.headword)}</b> <span class="muted">— ${esc(x.ru)}</span>${x.level || existingFor(x.headword).length ? ` <span class="muted small">${esc(x.level)}${existingFor(x.headword).length ? " · уже есть" : ""}</span>` : ""}</span></button>`).join("")}
+        ${own}${a.msg||""}<div class="row" style="margin-top:12px"><button class="btn sec" data-act="canceladd">Отмена</button>${sim ? `<button class="btn sec" data-act="findforce" ${a.more?"disabled":""}>Всё равно создать</button>` : ""}</div></div>`;
+    }
     if (a.sentence){
       const r = a.res, easyN = r.items.length - r.main;
       const row = (it,i) => { const has = existingFor(it.headword).length;
         return `<label class="mean ${has?"dis":""}"><input type="checkbox" data-pick="${i}" ${a.picked.has(i)?"checked":""} ${has?"disabled":""}><span><b>${esc(it.headword)}</b> <span class="muted">— ${esc(it.ru)}</span> <span class="muted small">${esc(it.level)}${has?" · уже есть":""}</span></span></label>`; };
-      return `<div class="card"><div class="w-top" style="align-items:center"><div class="w-head small muted">Это предложение. Что из него учить?</div>${moreBtn}</div>
-        <p style="margin:6px 0 4px;font-size:17px">${say(a.sentence)}</p>
+      return `<div class="card"><div class="w-top"><div class="w-head" style="font-size:17px;font-weight:600"><span>${say(a.sentence)}</span></div>${moreBtn}</div>
+        <div class="small" style="margin:12px 0 2px;font-weight:600">Что из него учить? <span class="muted" style="font-weight:400">Можно отметить несколько</span></div>
         ${r.items.slice(0, r.main).map(row).join("")}
-        ${easyN ? `<button class="linkbtn" data-act="simpletoggle" style="margin-top:8px">Простые слова (${easyN}) ${a.simpleOpen?"▴":"▾"}</button>${a.simpleOpen ? r.items.slice(r.main).map((it,i)=>row(it, i+r.main)).join("") : ""}` : ""}
-        ${catSel}<div class="row rate" style="margin-top:12px"><button class="btn sec" data-act="canceladd">Отмена</button><button class="btn" data-act="makecards" ${a.picked.size && !a.more ? "" : "disabled"}>Создать${a.picked.size>1?` (${a.picked.size})`:""}</button></div>${a.msg||""}</div>`;
+        ${easyN ? `<button class="mean simplerow" data-act="simpletoggle"><span>Простые слова (${easyN})</span><span>${a.simpleOpen?"▴":"▾"}</span></button>${a.simpleOpen ? r.items.slice(r.main).map((it,i)=>row(it, i+r.main)).join("") : ""}` : ""}
+        ${a.msg||""}${catSel}<div class="row rate" style="margin-top:12px"><button class="btn sec" data-act="canceladd">Отмена</button><button class="btn" data-act="makecards" ${a.picked.size && !a.more ? "" : "disabled"}>Создать${a.picked.size>1?` (${a.picked.size})`:""}</button></div></div>`;
     }
     const r = a.res, ex = existingFor(r.headword), multi = (r.senses||[]).length > 1 || a.extra;
     const block = a.extra ? null : wholeCard(r), here = block && block.cats.includes(a.cat);
@@ -1151,17 +1166,17 @@ function addFormInner(){
     if ((r.alternatives||[]).length) h += `<div class="notice">Может, вы имели в виду: ${r.alternatives.map((x,i)=>`<button class="reveal" data-alt="${i}">${esc(x.headword)}</button> — ${esc(x.note)}`).join("; ")}</div>`;
     if (block){
       h += `<div class="notice warn">${here ? "Это слово уже есть в этой категории." : `Это слово уже есть в категории «${esc(block.cats.map(catName).join("», «"))}».`}</div>`;
-      return h + own + catSel + `<div class="row" style="margin-top:12px"><button class="btn sec" data-act="canceladd">Отмена</button>${here ? "" : `<button class="btn" data-addhere="${block.id}">Добавить и сюда</button>`}</div>${a.msg||""}</div>`;
+      return h + own + (a.msg||"") + catSel + `<div class="row" style="margin-top:12px"><button class="btn sec" data-act="canceladd">Отмена</button>${here ? "" : `<button class="btn" data-addhere="${block.id}">Добавить и сюда</button>`}</div></div>`;
     }
     if (multi){
       const has = s => senseCard(s, ex);
       h += `<div class="small" style="margin:12px 0 2px;font-weight:600">В каком значении? <span class="muted" style="font-weight:400">Можно отметить несколько</span></div>` + r.senses.map((s,i)=>{ const w = has(s);
-        return `<label class="mean ${w?"dis":""}"><input type="checkbox" data-pick="${i}" ${a.pick?.has(i)?"checked":""} ${w?"disabled":""}><span><b>${esc(s.ru)}</b> <span class="muted small">${esc(s.level)}${w?" · уже есть":""}</span>${w && !w.cats.includes(a.cat) ? ` <button class="reveal" data-addhere="${w.id}">добавить и сюда</button>` : ""}</span></label>`; }).join("") + own
+        return `<label class="mean ${w?"dis":""}"><input type="checkbox" data-pick="${i}" ${a.pick?.has(i)?"checked":""} ${w?"disabled":""}><span><b>${esc(s.ru)}</b> <span class="muted small">${esc(s.level)}${w?" · уже есть":""}</span>${w && !w.cats.includes(a.cat) ? ` <button class="reveal" data-addhere="${w.id}">добавить и сюда</button>` : ""}</span></label>`; }).join("") + own + (a.msg||"")
         + (a.pick?.size > 1 ? `<div style="margin-top:12px">${seg("merge", [["sep","Отдельные карточки"],["one","Одна карточка"]], a.merge ? "one" : "sep")}</div>` : "");
     }
-    else h += own;
+    else h += own + (a.msg||"");
     const nCards = !multi ? 1 : a.merge ? Math.min(1, a.pick?.size||0) : a.pick?.size||0;
-    h += catSel + `<div class="row" style="margin-top:12px"><button class="btn sec" data-act="canceladd">Отмена</button><button class="btn" data-act="makecards" ${nCards && !a.more ? "" : "disabled"}>${nCards>1 ? `Создать (${nCards})` : "Создать карточку"}</button></div>${a.msg||""}</div>`;
+    h += catSel + `<div class="row" style="margin-top:12px"><button class="btn sec" data-act="canceladd">Отмена</button><button class="btn" data-act="makecards" ${nCards && !a.more ? "" : "disabled"}>${nCards>1 ? `Создать (${nCards})` : "Создать карточку"}</button></div></div>`;
 
     return h;
   }
@@ -1472,8 +1487,8 @@ function nextBulk(){
     a.queue = null; return render();
   }
   if (a.qcats) a.cat = a.qcats[a.qi] ?? a.cat; // черновики: у каждого своя категория
-  a.text = a.queue[a.qi]; a.res = null; a.sentence = null; a.picked = null; a.pick = null; a.msg = "";
-  setTimeout(()=>analyze(a.text, false), a.qi ? 2500 : 0); // пауза между словами — чтобы не упираться в лимит бесплатных запросов
+  a.text = a.queue[a.qi]; a.res = null; a.find = null; a.wantRu = a.typed = ""; a.sentence = null; a.picked = null; a.pick = null; a.msg = "";
+  setTimeout(()=>{ if (V.adding===a) analyze(a.text, false); }, a.qi ? 2500 : 0); // пауза между словами — чтобы не упираться в лимит бесплатных запросов
 }
 // Лимит бесплатных запросов: ждём и повторяем то же слово
 async function bulkWait(text){
@@ -1695,9 +1710,10 @@ function createWord(){
 }
 async function analyze(text, exact){
   const a = V.adding;
-  a.busy = "ИИ разбирает слово…"; a.msg = ""; a.res = null; a.more = null; a.extra = a.touched = a.ownOpen = false; a.ownText = ""; render();
+  if (!exact && isRussian(text)){ a.res = a.find = null; a.typed = ""; return findWords("ru", text); } // написано по-русски — ищем, как это сказать
+  a.busy = "ИИ разбирает слово…"; a.msg = ""; a.res = null; a.find = null; a.more = null; a.extra = a.touched = a.ownOpen = false; a.ownText = ""; render();
   try {
-    const r = await gemini(promptAnalyze(text, exact), SCH_ANALYZE, true);
+    const r = await gemini(promptAnalyze(text, exact, a.wantRu), SCH_ANALYZE, true);
     if (V.adding!==a) return;
     a.busy = null;
     if (r.kind==="sentence" && !exact){
@@ -1714,6 +1730,10 @@ async function analyze(text, exact){
       if (!r.items.length){ if (bulkStep("failed", text)) return; a.msg = `<div class="notice warn">В этом предложении ИИ не нашёл слов для изучения. Введите слово или выражение.</div>`; return render(); }
       a.res = r; a.sentence = text;
       a.picked = new Set(r.items.map((x,i)=>i).filter(i=>!existingFor(r.items[i].headword).length).slice(0,1).filter(i=>i<r.main));
+      return render();
+    }
+    if (r.exists===false && !exact && !existingFor(text).length){ // такого слова нет — значение не выдумываем, показываем похожие
+      a.typed = text; a.find = {mode:"similar", text, list:(r.alternatives||[]).filter(x=>x && x.headword).map(x=>({headword:x.headword, ru:x.note, level:""}))};
       return render();
     }
     if (r.isEnglish===false || !r.headword?.trim()){ if (bulkStep("failed", text)) return; a.msg = `<div class="notice warn">Это не похоже на ${LANGS[S.lang].adj} слово. Проверьте написание.</div>`; return render(); }
@@ -1738,6 +1758,7 @@ async function analyze(text, exact){
 // ↻ в окне разбора: ИИ ищет то, чего ещё нет в списке. Найденное добавляется, прежнее и галочки остаются
 const SCH_MORE = OBJ({found:ARR(OBJ({headword:STR, ru:STR, level:LVL}))});
 async function moreOptions(){
+  if (V.adding?.find) return findWords(V.adding.find.mode, V.adding.find.text, true);
   const a = V.adding, r = a?.res; if (!r || a.busy || a.more) return;
   if (!navigator.onLine){ a.msg = `<div class="notice warn">Нет интернета.</div>`; return render(); }
   const ai = LANGS[S.lang].ai, sent = a.sentence, shown = (sent ? r.items.map(x=>x.headword) : r.senses.map(x=>x.ru)).map((x,i)=>`${i+1}. ${x}`).join("\n");
@@ -1770,9 +1791,45 @@ function addSenses(a, list){
 }
 // Карточка, которая закрывает слово целиком
 function wholeCard(r){ const ex = existingFor(r.headword); return ex.find(w=>!w.card.sense) || ((r.senses||[]).length <= 1 && ex[0]) || null; }
+// a.find — окно с вариантами, когда слово ещё не выбрано: {mode:"similar"} — такого слова нет, вот похожие;
+// {mode:"ru"} — написано по-русски, вот как это сказать. Нажатие на вариант запускает обычный разбор
+const isRussian = t => /[а-яё]/i.test(t) && !/[a-zçğıöşü]/i.test(t);
+async function findWords(mode, text, more){
+  const a = V.adding; if (!a || a.more) return;
+  const ai = LANGS[S.lang].ai, list = more ? a.find.list : [];
+  if (!navigator.onLine){ a.msg = `<div class="notice warn">Нет интернета.</div>`; return render(); }
+  if (more || a.find) a.more = more ? "more" : "own"; else a.busy = "ИИ ищет слово…";
+  a.msg = ""; render();
+  const shown = list.length ? `\nAlready shown, do not repeat: ${list.map(x=>x.headword).join("; ")}.` : "";
+  const prompt = (mode==="ru"
+    ? `A Russian-speaking learner wants to know how to say this in ${ai}: «${text}».
+List the real ${ai} words or expressions that native speakers actually use for it, the most common and natural first. Dictionary form.${a.typed ? ` The learner first typed «${a.typed}», so if a fitting word looks or sounds similar, put it first.` : ""}`
+    : `A Russian-speaking learner of ${ai} typed «${text}», which is not a real word. List real ${ai} words or expressions they may have meant: similar in spelling or sound, most likely first. Dictionary form.`)
+    + `${shown}
+Each: headword, ru (short Russian translation that shows how this option differs from the others), level (CEFR). At most 4; only options that really fit, never invented words, no spelling variants of the same word. ru: at most 8 words. Empty array if there are none.`;
+  try {
+    const f = await gemini(prompt, SCH_MORE, true);
+    if (V.adding!==a) return;
+    const seen = new Set(list.map(x=>x.headword.toLowerCase()));
+    const fresh = (f.found||[]).filter(x=>x && x.headword && !seen.has(x.headword.toLowerCase()) && seen.add(x.headword.toLowerCase()));
+    if (more && !fresh.length) a.msg = `<div class="notice">Других вариантов не нашлось.</div>`;
+    a.find = {mode, text, list:[...list, ...fresh]}; if (!more){ a.ownOpen = false; a.ownText = ""; }
+  } catch(e){
+    if (V.adding!==a) return;
+    if (!a.find && isNetErr(e)){ a.busy = null; return netFallback(a); }
+    if (!a.find && a.queue){ a.busy = null; return bulkStep("failed", text); }
+    a.msg = `<div class="notice warn">${isNetErr(e) ? "Нет связи с ИИ. Попробуйте ещё раз." : esc(e.message)}</div>`;
+  }
+  a.busy = a.more = null; render();
+}
+function pickFound(x){
+  const a = V.adding; if (!a?.find || a.more || !x) return;
+  a.wantRu = a.find.mode==="ru" ? a.find.text : ""; a.text = x.headword; analyze(x.headword, true);
+}
 // «+ Своё значение»: ИИ сверяет, что такое значение у слова есть и что его ещё нет в списке
 const SCH_OWN = OBJ({real:BOOL, ru:STR, level:LVL, same:{type:"INTEGER"}});
 async function addOwnSense(force){
+  if (V.adding?.find){ const t = (V.adding.ownText||"").trim(); return t ? findWords("ru", t) : undefined; }
   const a = V.adding, r = a?.res, text = (a?.ownText||"").trim(); if (!r || a.busy || a.more || !text) return;
   const pickOwn = x => { if (!a.touched) a.pick = new Set(); addSenses(a, [x]); if (!a.touched) a.pick = new Set(); a.pick.add(r.senses.length-1); a.touched = true; a.ownOpen = false; a.ownText = ""; };
   if (force){ pickOwn({ru:text, level:""}); a.msg = ""; return render(); }
@@ -1923,7 +1980,7 @@ async function checkKey(){
 }
 
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-say],[data-act],[data-tab],[data-lang],[data-cat],[data-word],[data-rate],[data-reveal],[data-addhere],[data-alt],[data-exm],[data-bdel],[data-draft],[data-seg],[data-addcat],[data-ddval]");
+  const t = e.target.closest("[data-say],[data-act],[data-tab],[data-lang],[data-cat],[data-word],[data-rate],[data-reveal],[data-addhere],[data-alt],[data-exm],[data-bdel],[data-draft],[data-seg],[data-addcat],[data-ddval],[data-find]");
   if (V.dd && t?.dataset.act!=="ddtoggle" && t?.dataset.ddval===undefined){ V.dd=null; if (!t) return render(); }
   if (V.adding?.catOpen && t?.dataset.act!=="addcatdd" && !t?.dataset.addcat){ V.adding.catOpen=false; if (!t) return render(); }
   if (!t){ if (V.menu){ V.menu=false; render(); } return; }
@@ -1949,6 +2006,7 @@ document.addEventListener("click", e => {
     save(); return render(); }
   if (t.dataset.draft){ V.draftOpen = V.draftOpen===t.dataset.draft ? null : t.dataset.draft; V.draftEdit = null; return render(); }
   if (t.dataset.addhere){ const w=L().words[t.dataset.addhere]; const c=V.adding.cat; if(!w.cats.includes(c)) w.cats.push(c); S.lastCat[S.lang]=c; save(); if (bulkStep("made", w.card.word + " (добавлено и сюда)")) return; removeDraft(V.adding.draftId); V.adding=null; return go({type:"word", id:w.id, from:V.screen}); }
+  if (t.dataset.find !== undefined) return pickFound(V.adding?.find?.list[+t.dataset.find]);
   if (t.dataset.alt !== undefined && V.adding?.res){ const x = V.adding.res.alternatives[+t.dataset.alt]; if (x) analyze(x.headword, true); return; }
   if (t.dataset.exm) return rewriteExample(t.dataset.exw, +t.dataset.exi, t.dataset.exm);
   if (t.dataset.bdel !== undefined && V.adding?.bulkRows){ V.adding.bulkRows.splice(+t.dataset.bdel, 1); if (!V.adding.bulkRows.length) V.adding.bulkRows.push(""); return render(); }
@@ -2010,6 +2068,7 @@ document.addEventListener("click", e => {
   if (a==="ddtoggle"){ V.dd = V.dd===t.dataset.dd ? null : t.dataset.dd; render(); const o=document.querySelector(".catlist .on"); if (o) o.parentElement.scrollTop = o.offsetTop - (o.parentElement.clientHeight - o.offsetHeight)/2; return; }
   if (a==="addcatdd" && V.adding){ V.adding.catOpen=!V.adding.catOpen; render(); const o=document.querySelector(".catlist .on"); if (o) o.parentElement.scrollTop = o.offsetTop - (o.parentElement.clientHeight - o.offsetHeight)/2; return; }
   if (a==="more") return moreOptions();
+  if (a==="findforce" && V.adding?.find){ const ad = V.adding; ad.res = {headword:ad.find.text, correction:"", alternatives:[], senses:[]}; ad.find = null; ad.ownOpen = false; return makeCards(); }
   if (a==="ownopen" && V.adding){ V.adding.ownOpen = true; V.adding.msg = ""; render(); document.getElementById("ownsense")?.focus(); return; }
   if (a==="ownadd") return addOwnSense();
   if (a==="ownforce") return addOwnSense(true);
