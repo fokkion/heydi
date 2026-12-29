@@ -271,14 +271,14 @@ header.top.static{position:static}
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><p class="muted" style="text-align:center;padding-top:40vh">Открываем…</p></div>
 <nav class="tabs"><div class="in" id="tabs"></div></nav>
 <script>
 // Если HEYDI не смог запуститься — вместо белого экрана показываем, что случилось, и даём выход
 (function(){
   var errs = [];
   function show(){
-    var app = document.getElementById("app"); if (!app || app.children.length) return;
+    var app = document.getElementById("app"); if (!app || (app.children.length && !(errs.length && app.textContent==="Открываем…"))) return;
     app.innerHTML = '<div style="padding:calc(40px + env(safe-area-inset-top)) 20px 20px;font:16px/1.45 -apple-system,Helvetica,Arial,sans-serif;color:#1d1d1f;background:#f6f5f2;min-height:100vh">'
       + '<h2 style="margin:0 0 10px">HEYDI не запустился</h2>'
       + '<p style="margin:0 0 12px;color:#6b6b70">Сделайте снимок экрана и пришлите его. Ваши слова в облаке — их не потерять.</p>'
@@ -289,8 +289,9 @@ header.top.static{position:static}
   }
   window.__heydiReset = function(){
     if (!confirm("Удалить данные HEYDI с этого устройства? Слова в облаке останутся.")) return;
-    try { localStorage.removeItem("word-cards-v2"); } catch(e){}
+    try { localStorage.removeItem("word-cards-v2"); localStorage.removeItem("word-cards-v2-big"); } catch(e){}
     var p = [];
+    if (window.indexedDB) p.push(new Promise(function(ok){ var r = indexedDB.deleteDatabase("heydi"); r.onsuccess = r.onerror = r.onblocked = ok; }));
     if (navigator.serviceWorker) p.push(navigator.serviceWorker.getRegistration().then(function(r){ return r && r.unregister(); }));
     if (window.caches) p.push(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k.indexOf("heydi-")===0; }).map(function(k){ return caches.delete(k); })); }));
     Promise.all(p).catch(function(){}).then(function(){ location.reload(); });
@@ -398,7 +399,7 @@ function nextDue(k){ const iv = ladder()[k]; return iv < DAY ? Date.now() + iv :
 const DAY = 86400000;
 
 /* ---------- Хранение ---------- */
-const KEY = "word-cards-v2";
+const KEY = "word-cards-v2", UNDO = KEY + "-before-import-";
 function uid(){ return Math.random().toString(36).slice(2,10); }
 function dayStart(t){ const d=new Date(t??Date.now()); d.setHours(0,0,0,0); return d.getTime(); }
 function dkey(t){ const d=new Date(t??Date.now()); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
@@ -417,11 +418,73 @@ function addWordTo(s, lang, key, catId){
   s.langs[lang].words[id] = { id, key, card: structuredClone(LIB[lang][key]), cats:[catId], status:"new", stage:0, due:0, note:"", added:Date.now(), started:0 };
   return id;
 }
-let S;
-try { S = JSON.parse(localStorage.getItem(KEY)) || freshState(); } catch(e){ S = freshState(); }
-normalizeLangs(S);
-// Карточки-образцы обновляются до текущей версии (прогресс и категории не трогаются)
-for (const w of Object.values(S.langs.en.words)) if (LIB.en[w.key] && (w.card.ex||[]).length < 3) w.card = structuredClone(LIB.en[w.key]);
+let S = normalizeLangs(freshState()), booted = false; // до загрузки словаря (loadState) ничего не показываем и не записываем
+
+/* Словарь хранится в большом хранилище браузера (IndexedDB). Пока он небольшой, вторая копия лежит в localStorage:
+   она записывается мгновенно и выручает, если большое хранилище недоступно. При загрузке берём более новую запись. */
+const SMALL_LIMIT = 1000000, BIG_FLAG = KEY + "-big"; // знаков; BIG_FLAG — словарь уже только в большом хранилище
+let idbConn = null, idbBroken = false, savedAt = 0, smallAt = 0, writing = null, writeAgain = false;
+let saveFailed = false; // не удалось записать на устройство — предупреждение вверху каждого экрана, пока запись не пройдёт
+const undoKeys = new Set(); // какие страховочные копии (до восстановления) есть на устройстве
+function idbOpen(){
+  return idbConn ||= new Promise((ok, no) => {
+    const r = indexedDB.open("heydi", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("kv");
+    r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); idbConn = null; }; r.result.onclose = () => { idbConn = null; }; ok(r.result); };
+    r.onerror = () => no(r.error);
+  }).catch(e => { idbConn = null; throw e; });
+}
+// Одна операция; соединение могло оборваться, пока iPhone спал, — тогда открываем заново и повторяем один раз
+async function idbRun(mode, fn){
+  for (let n=0; ; n++){
+    try {
+      const db = await idbOpen();
+      return await new Promise((ok, no) => { const t = db.transaction("kv", mode), r = fn(t.objectStore("kv")); t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(t.error || new Error("IndexedDB")); });
+    } catch(e){ idbConn = null; if (n) throw e; }
+  }
+}
+const idbPut = (key, value) => idbRun("readwrite", st => st.put(value, key));
+const inTime = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
+// Записать словарь на устройство. Ответ — получилось ли
+function persist(){
+  if (!booted) return Promise.resolve(false);
+  savedAt = S.savedAt = Math.max(Date.now(), savedAt + 1);
+  try { const raw = JSON.stringify(S); if (raw.length <= SMALL_LIMIT || idbBroken){ localStorage.setItem(KEY, raw); smallAt = savedAt; } } catch(e){}
+  if (writing){ writeAgain = true; return writing; }
+  return writing = (async () => {
+    await null; // чтобы writing успел записаться
+    let ok, at;
+    do {
+      writeAgain = false; at = savedAt; ok = smallAt === at;
+      if (!idbBroken) try {
+        await idbPut("state", S); ok = true;
+        if (smallAt < at && !writeAgain) try { localStorage.setItem(BIG_FLAG, "1"); localStorage.removeItem(KEY); } catch(e){} // не помещается — старую малую копию убираем
+        else if (smallAt >= at) try { localStorage.removeItem(BIG_FLAG); } catch(e){}
+      } catch(e){}
+      if (smallAt === savedAt) ok = true;
+    } while (writeAgain);
+    writing = null;
+    const was = saveFailed; saveFailed = !ok;
+    if (was !== saveFailed && !document.activeElement?.matches?.("input,textarea")) render();
+    return ok;
+  })();
+}
+async function loadState(){
+  let small = null, big = null, opened = false;
+  try { small = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+  try {
+    big = await inTime(idbRun("readonly", st => st.get("state")), 4000); opened = true;
+    for (const k of await inTime(idbRun("readonly", st => st.getAllKeys()), 4000)) if (String(k).startsWith(UNDO)) undoKeys.add(k);
+  } catch(e){ idbBroken = !opened; }
+  let flag = null; try { flag = localStorage.getItem(BIG_FLAG); for (let i=0; i<localStorage.length; i++){ const k = localStorage.key(i); if (k.startsWith(UNDO)) undoKeys.add(k); } } catch(e){}
+  if (!opened && flag) throw new Error("Большое хранилище не открылось"); // словарь там: пустой не показываем, чтобы его не затереть
+  S = normalizeLangs((small && big ? ((big.savedAt||0) > (small.savedAt||0) ? big : small) : small || big) || freshState());
+  savedAt = S.savedAt || 0; booted = true;
+  // Карточки-образцы обновляются до текущей версии (прогресс и категории не трогаются)
+  for (const w of Object.values(S.langs.en.words)) if (LIB.en[w.key] && (w.card.ex||[]).length < 3) w.card = structuredClone(LIB.en[w.key]);
+  if (!big) persist(); // первый запуск с большим хранилищем
+  try { navigator.storage?.persist?.().catch(()=>{}); } catch(e){} // просим браузер не удалять данные при нехватке места
+}
 /* ---------- Облако (Supabase): вход и синхронизация ---------- */
 const SB_URL = "https://pnyqgdhcemkkrzyuimbb.supabase.co";
 const SB_KEY = "sb_publishable_bPAvNlzFsogqzb4K4Nzh3w_wxj1yQXz"; // публичный ключ: доступ к данным закрыт правилами базы
@@ -431,13 +494,11 @@ const hasAiKey = st => !!(st?.aiKey || st?.claudeKey || st?.openaiKey);
 let sb = null, sbUser = null, pushTimer = null, applying = false, editSeq = 0; // editSeq — счётчик правок: видно, меняли ли что-то во время отправки
 const SY = { status:"", busy:false, err:"" };
 
-let saveFailed = false; // не удалось записать на устройство — предупреждение вверху каждого экрана, пока запись не пройдёт
-function persist(){ try { localStorage.setItem(KEY, JSON.stringify(S)); saveFailed = false; } catch(e){ saveFailed = true; } }
 function save(){
   if (!applying){ S.modifiedAt = Date.now(); (S.sync ||= {}).dirty = true; editSeq++; schedulePush(); }
   persist();
 }
-function cloudData(){ const d = JSON.parse(JSON.stringify(S)); LOCAL_ONLY.forEach(k=>delete d.settings[k]); delete d.sync; return d; }
+function cloudData(){ const d = JSON.parse(JSON.stringify(S)); LOCAL_ONLY.forEach(k=>delete d.settings[k]); delete d.sync; delete d.savedAt; return d; }
 function applyCloud(d){
   const keep = {}; LOCAL_ONLY.forEach(k=>{ if (S.settings[k]!==undefined) keep[k] = S.settings[k]; });
   let keepAi = false;
@@ -557,7 +618,8 @@ function refreshAfterMerge(){
   if (V.adding || document.activeElement?.matches?.("input,textarea")) return; // не стираем то, что сейчас набирают
   if (!sc || V.tab==="settings") render();
 }
-function schedulePush(ms=1500){ if (!sbUser) return; clearTimeout(pushTimer); pushTimer = setTimeout(push, ms); }
+// большой словарь отправляем реже: он уходит целиком
+function schedulePush(ms = wordCount(S) > 1000 ? 8000 : 1500){ if (!sbUser) return; clearTimeout(pushTimer); pushTimer = setTimeout(push, ms); }
 const push = () => syncCloud(false), pull = () => syncCloud(true);
 // look — сначала посмотреть, что в облаке; force — «Отправить это устройство в облако» (без объединения)
 async function syncCloud(look, force){
@@ -567,6 +629,12 @@ async function syncCloud(look, force){
   const user = sbUser.id; let merged = false, failed = "";
   SY.busy = true; SY.err = "";
   try {
+    const known = S.sync;
+    if (look && !force && known?.base && known.lastRemote && known.linked===user && !known.pending?.length){ // сначала спрашиваем только время: словарь скачиваем, если он изменился
+      const {data, error} = await sb.from("user_data").select("updated_at").maybeSingle();
+      if (sbUser?.id!==user) return;
+      if (!error && data?.updated_at===S.sync.lastRemote){ look = false; if (!S.sync.dirty){ SY.status = "Всё синхронизировано"; return; } }
+    }
     for (let n=0; ; n++){
       if (n===5){ failed = "Облако занято другим устройством. Повторим чуть позже."; break; }
       let y = S.sync ||= {}, exists = true; y.device ||= uid();
@@ -609,7 +677,7 @@ async function syncCloud(look, force){
     SY.busy = false;
     if (sbUser?.id===user){
       if (failed) SY.err = failed;
-      if (S.sync?.dirty && !SY.ask) schedulePush(failed ? 30000 : 1500); // после сбоя повторяем сами
+      if (S.sync?.dirty && !SY.ask) schedulePush(failed ? 30000 : undefined); // после сбоя повторяем сами
     }
     if (SY.ask) render(); else if (merged) refreshAfterMerge(); else if (V.tab==="settings" && !V.screen && !document.activeElement?.matches?.("input,textarea")) render();
   }
@@ -627,7 +695,7 @@ async function initSync(){
   sbUser = data.session?.user || null;
   if (V.recovery && sbUser){ V.tab = "settings"; V.screen = null; render(); }
   if (sbUser) pull();
-  document.addEventListener("visibilitychange", ()=>{ if (!document.hidden && sbUser) pull(); });
+  document.addEventListener("visibilitychange", ()=>{ if (!sbUser) return; if (!document.hidden) pull(); else if (S.sync?.dirty) push(); }); // сворачивают — отправляем, не дожидаясь паузы
   if (V.tab==="settings") render();
 }
 function authErr(e){
@@ -1574,7 +1642,7 @@ function viewReminders(){
 /* ---------- Резервная копия ---------- */
 function exportBackup(){
   const data = JSON.parse(JSON.stringify(S));
-  delete data.settings.aiKey; delete data.settings.claudeKey; delete data.settings.openaiKey; delete data.settings.aiBusy; delete data.sync;
+  delete data.settings.aiKey; delete data.settings.claudeKey; delete data.settings.openaiKey; delete data.settings.aiBusy; delete data.sync; delete data.savedAt;
   const blob = new Blob([JSON.stringify({app:"word-cards", version:2, exported:new Date().toISOString(), data}, null, 1)], {type:"application/json"});
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `heydi-kopiya-${dkey()}.json`;
   document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -1585,7 +1653,7 @@ function exportBackup(){
 function backupData(){
   const data = structuredClone(S);
   for (const k of ["aiKey","claudeKey","openaiKey","aiBusy"]) delete data.settings[k];
-  delete data.sync;
+  delete data.sync; delete data.savedAt;
   return data;
 }
 function validBackup(b){
@@ -1619,12 +1687,23 @@ function validBackup(b){
   return Object.values(d.log).every(days=>obj(days) && Object.values(days).every(day=>obj(day) &&
     ["reviews","started","trained"].every(k=>day[k]===undefined || (Number.isInteger(day[k]) && day[k]>=0))));
 }
-function undoKey(){ return KEY + "-before-import-" + (sbUser?.id || S.sync?.linked || "local"); }
-function hasUndo(){
-  try { return localStorage.getItem(undoKey())!==null; } catch { return false; }
+function undoKey(){ return UNDO + (sbUser?.id || S.sync?.linked || "local"); }
+const hasUndo = () => undoKeys.has(undoKey());
+async function putUndo(key, raw){
+  if (idbBroken) localStorage.setItem(key, raw); else { await idbPut(key, raw); try { localStorage.removeItem(key); } catch(e){} }
+  undoKeys.add(key);
+}
+async function getUndo(key){
+  let raw; if (!idbBroken) try { raw = await idbRun("readonly", st => st.get(key)); } catch(e){}
+  try { return raw ?? localStorage.getItem(key); } catch(e){}
+}
+async function dropUndo(key){
+  undoKeys.delete(key);
+  if (!idbBroken) try { await idbRun("readwrite", st => st.delete(key)); } catch(e){}
+  try { localStorage.removeItem(key); } catch(e){}
 }
 function backupMessage(text, ok=false){ V.bkMsg = {text,ok}; render(); }
-function restoreBackup(raw, undo=false){
+async function restoreBackup(raw, undo=false){
   if (SY.busy || SY.ask || V.ref?.busy || V.exBusy || (sbUser && S.sync?.linked!==sbUser.id)) return backupMessage("Дождитесь завершения текущей операции и повторите попытку.");
   let b;
   try { b = JSON.parse(raw); } catch {}
@@ -1645,38 +1724,28 @@ function restoreBackup(raw, undo=false){
   }
   next.sync = {...S.sync,dirty:true};
   next.modifiedAt = Date.now();
-  const key = undoKey();
-  let previous, staged = false;
+  const key = undoKey(), prev = S;
+  SY.busy = true; // пока заменяем словарь, синхронизация ждёт
   try {
     if (!undo){
       const backup = {app:"word-cards",version:2,exported:new Date().toISOString(),data:backupData()};
-      if (!validBackup(backup)) return backupMessage("Не удалось проверить текущие данные. Восстановление отменено.");
-      previous = localStorage.getItem(key);
-      const snapshot = JSON.stringify(backup);
-      localStorage.setItem(key,snapshot);
-      staged = true;
-      if (localStorage.getItem(key)!==snapshot) throw new Error();
+      if (!validBackup(backup)) throw new Error("check");
+      await putUndo(key, JSON.stringify(backup));
     }
-    // setItem при нехватке места оставляет старую запись. Только после записи меняем S.
-    localStorage.setItem(KEY,JSON.stringify(next));
-  } catch {
-    if (staged){
-      try { if (previous===null) localStorage.removeItem(key); else localStorage.setItem(key,previous); } catch {}
-    }
-    return backupMessage("Не удалось сохранить данные на устройстве. Проверьте свободное место. Словарь не заменён.");
+    S = next;
+    if (!await persist()){ S = prev; persist(); throw new Error("space"); }
+    if (undo) await dropUndo(key);
+  } catch(e){
+    SY.busy = false;
+    return backupMessage(e.message==="check" ? "Не удалось проверить текущие данные. Восстановление отменено." : "Не удалось сохранить данные на устройстве. Проверьте свободное место. Словарь не заменён.");
   }
-  S = next;
-  if (undo){ try { localStorage.removeItem(key); } catch {} }
+  SY.busy = false; editSeq++;
   SY.status = ""; SY.err = "";
   V = {tab:"settings",screen:null};
   schedulePush();
   backupMessage((undo ? "Прежние данные возвращены." : "Копия загружена. Вернуть прежние данные можно на этом устройстве.") + " Карточек — " + wordCount(S) + ".",true);
 }
-function undoBackup(){
-  let raw;
-  try { raw = localStorage.getItem(undoKey()); } catch {}
-  restoreBackup(raw,true);
-}
+async function undoBackup(){ return restoreBackup(await getUndo(undoKey()), true); }
 function importBackup(file){
   const rd = new FileReader();
   rd.onload = () => restoreBackup(rd.result);
@@ -1851,6 +1920,7 @@ function renderTabs(){
 }
 
 function render(){
+  if (!booted) return;
   let h;
   const sc = V.screen;
   if (sc?.type==="session") h = viewSession();
@@ -2391,9 +2461,9 @@ document.addEventListener("change", e => {
 // Как в приложении: экран не растягивается двумя пальцами (Safari на iPhone иначе разрешает это всегда)
 ["gesturestart", "gesturechange", "gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
-applyTheme();
-render();
-initSync();
+loadState().then(() => { applyTheme(); render(); initSync(); }, () => {
+  document.getElementById("app").innerHTML = `<div class="card" style="margin-top:calc(40px + env(safe-area-inset-top))"><b>Словарь не открылся</b><p>Слова на месте, но телефон не дал их прочитать. Закройте HEYDI полностью и откройте снова.</p><button class="btn" onclick="location.reload()">Открыть снова</button></div>`;
+});
 setTimeout(preloadClaude, 1500); // после первого показа экрана, чтобы не замедлять запуск
 if ("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")) navigator.serviceWorker.register("sw.js").catch(()=>{});
 window.addEventListener("online", ()=>{ render(); if (sbUser) pull(); preloadClaude(); });
