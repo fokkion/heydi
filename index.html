@@ -47,6 +47,7 @@ header.top h1{font-size:22px;margin:0;font-weight:700;padding-left:17px}
 .flag{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:15px;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .back{border:none;background:none;padding:6px 0 6px 17px;color:var(--accent);font-size:16px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 0}
+.card > :last-child{margin-bottom:0}
 .muted{color:var(--muted)}
 .small{font-size:14px}
 .btn{display:block;width:100%;border:none;border-radius:12px;padding:14px 16px;font-weight:600;font-size:16px;background:var(--accent);color:var(--accent-text);text-align:center}
@@ -71,7 +72,8 @@ input.full,textarea.full{width:100%;padding:12px 16px;border:1px solid var(--lin
 .chip.learning{color:var(--accent)}
 .chip.known{color:var(--good)}
 .chip.draft{color:var(--warn)}
-.draftbox{display:block;cursor:default}
+.list .draftbox{display:block;cursor:default}
+.draftbox .rate{margin-bottom:0}
 .draftbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .cico{position:relative;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:none;border-radius:11px;overflow:hidden}
 .cico::before{content:"";position:absolute;inset:0;background:currentColor;opacity:.15}
@@ -85,6 +87,17 @@ input.full,textarea.full{width:100%;padding:12px 16px;border:1px solid var(--lin
 .cicos{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;justify-items:center}
 .cicos button{border:2px solid transparent;border-radius:15px;padding:2px;background:none;line-height:0}
 .cicos button.on{border-color:var(--accent)}
+.ways{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.linebtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:49px;padding:8px 6px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--accent);font-size:15px;font-weight:600}
+.chatitem{border:1px solid var(--line);border-radius:12px;margin-top:8px}
+.chatitem .mean{border:none;margin:0;padding-right:16px}
+.chatsub{display:block;margin-top:2px;font-size:14px;color:var(--muted)}
+.sheet .chatprev .card{border:none;border-top:1px solid var(--line);border-radius:0 0 12px 12px;box-shadow:none;max-height:none;padding:12px}
+.chatrow{flex:1;min-width:0;display:flex;justify-content:space-between;gap:10px;border:none;background:none;padding:0;text-align:left;overflow-wrap:anywhere}
+.chatprev .exref{display:none}
+.moreword{display:flex;align-items:center;justify-content:center;width:72px;height:40px;margin:10px auto 0;padding:0;border:1px dashed var(--line);border-radius:12px;background:none;color:var(--accent)}
+.moreword svg{width:20px;height:20px}
+.ways .moreword{margin-top:0;border-style:solid}
 .addbtn{border:1px dashed var(--line);background:none;border-radius:12px;padding:12px 16px;width:100%;text-align:left;color:var(--accent);font-weight:600}
 h2{font-size:17px;margin:20px 0 4px;padding-left:17px}
 h3{font-size:14px;margin:16px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
@@ -187,17 +200,19 @@ label.set,div.set{display:block;margin:14px 0 6px;font-weight:600}
 .linkbtn.cancel{display:inline-block;font-size:16px;padding:6px 0 6px 4px;flex:none}
 .title-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .linkbtn{border:none;background:none;color:var(--accent);font-size:15px;padding:6px 0;display:block}
-.brow{display:flex;align-items:center;gap:8px;margin-top:8px}
-.brow .full{flex:1}
-.bnum{width:20px;text-align:right;color:var(--muted);font-size:14px;flex:none}
+.brow{position:relative;margin-top:8px}
+.brow:first-child{margin-top:0}
+.brow .full{padding:12px 46px 12px 40px}
+.bnum{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;pointer-events:none}
 .bprog{font-size:13px;color:var(--muted);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .catp{color:var(--good);font-size:14px;font-weight:600}
 .catr{display:flex;align-items:center;gap:14px;flex:none}
 .catr{font-variant-numeric:tabular-nums}
 .catr .catp{min-width:4.2ch;text-align:right}
 .catr .catn{min-width:4.6ch;text-align:right;white-space:nowrap}
-.bdel{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--muted);font-size:20px;line-height:1;padding:0}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:12px;padding:12px 16px;z-index:30;max-width:90%;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.bdel{position:absolute;right:1px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:none;background:none;color:var(--muted);font-size:20px;line-height:1;padding:0}
+.toast{position:fixed;width:max-content;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:12px;padding:12px 16px;z-index:30;max-width:90%;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.toast.ok{border-left-color:var(--good)}
 .full:disabled{opacity:.75}
 textarea.full{resize:vertical;line-height:1.4;display:block}
 .res{margin-top:12px;padding:14px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--good)}
@@ -226,7 +241,11 @@ textarea#tin{resize:vertical}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:12;max-width:520px;margin:0 auto;padding:0 8px calc(8px + env(safe-area-inset-bottom))}
 .sheet .card{margin:0;border-radius:18px;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
 .sheet .card{max-height:82vh;overflow:auto}
-.sheet .card > :last-child{margin-bottom:0}
+.ask .backdrop{z-index:40}
+.ask .sheet{z-index:41}
+.ask .card{outline:none}
+.ask p{margin:6px 0 0}
+.ask .row{margin-top:12px}
 .mean{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;cursor:pointer}
 .mean input{-webkit-appearance:none;appearance:none;margin:2px 0 0;width:20px;height:20px;flex:none;border:1.5px solid var(--muted);border-radius:6px;background:transparent;cursor:pointer;transition:background-color .12s,border-color .12s}
 .mean input:checked{border-color:var(--accent);background:var(--accent) var(--chk) center/14px no-repeat}
@@ -242,9 +261,16 @@ textarea#tin{resize:vertical}
 @keyframes spin{to{transform:rotate(360deg)}}
 header.top.static{position:static}
 .catsel{font-size:17px;font-weight:600;margin-top:4px}
-.catpick{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text)}
-.catpick span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.catpick{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;min-height:52px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text)}
+.catpick .cname > span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .catpicker{margin-top:8px}
+.catpicker .mean:first-child{margin-top:0}
+.catpicker .mean{align-items:center}
+.catpicker .mean input{margin-top:0}
+.catpicker .catr{gap:6px}
+.catpicker .catp{min-width:0}
+.catpicker .catn{min-width:3ch}
+.catpicker .mean > span:not(.cico):not(.catr){flex:1;min-width:0;overflow-wrap:anywhere}
 /* прогресс */
 :root{--c-new:#c9c4b8;--c-learn:var(--accent);--c-known:var(--good);--c-fire:#f08a24}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c-new:#4a4a52;--chk:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%230f1220%27 stroke-width=%273.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27/%3E%3C/svg%3E")}}
@@ -280,12 +306,10 @@ header.top.static{position:static}
 .stack i{display:block;height:100%;transform-origin:left;animation:growx .8s ease-out}
 @keyframes growx{from{transform:scaleX(0)}}
 .stt{width:100%;border-collapse:collapse;table-layout:fixed}
-.stt th{font-size:14px;color:var(--text);font-weight:700;text-align:center;padding:0 0 6px;white-space:nowrap;width:58px}
+.stt th{font-size:14px;color:var(--text);font-weight:700;text-align:center;padding:0 0 6px;white-space:nowrap;width:50px}
 .stt th:last-child{text-align:left;width:auto}
-.stt td{padding:8px 0;text-align:center;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;width:58px}
-.stt td:last-child{text-align:left;font-weight:600;font-size:15px;width:auto;display:flex;align-items:center;gap:8px;white-space:nowrap;padding-left:8px}
-.stt i{width:20px;height:20px;border-radius:6px;display:inline-block;flex:none}
-.s-new2{background:var(--accent)} .s-rev{background:var(--good)} .s-full{background:var(--warn)} .s-skip{background:var(--muted)}
+.stt td{padding:6px 0;text-align:center;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;width:50px}
+.stt td:last-child{text-align:left;font-weight:600;font-size:15px;width:auto;display:flex;align-items:center;gap:8px;line-height:1.25;padding-left:8px}
 @media (prefers-reduced-motion: reduce){.rv,.dot.on i,.barv i,.stack i{animation:none}}
 </style>
 </head>
@@ -306,15 +330,36 @@ header.top.static{position:static}
       + '<button onclick="window.__heydiReset()" style="width:100%;padding:14px;margin-top:10px;border:1px solid #e2dfd8;border-radius:12px;background:#fff;color:#c43d3d;font-size:16px">Очистить HEYDI на этом устройстве</button>'
       + '<p style="font-size:13px;color:#6b6b70">Очистка удаляет данные только с этого телефона. Потом войдите в аккаунт и нажмите «Взять данные из облака».</p></div>';
   }
+  // Вопрос с двумя кнопками. Здесь, а не ниже: нужен и на экране «HEYDI не запустился»
+  window.ask = function(title, lines, yes, danger){
+    return new Promise(function(done){
+      var box = document.createElement("div"), others = [].slice.call(document.body.children).filter(function(x){ return !x.inert; });
+      box.className = "ask";
+      box.innerHTML = '<div class="backdrop"></div><div class="sheet"><div class="card" role="alertdialog" aria-modal="true" aria-labelledby="ask-t" tabindex="-1"><b id="ask-t"></b>'
+        + '<div class="row"><button class="btn sec">Отмена</button><button class="btn"></button></div></div></div>';
+      var card = box.querySelector(".card"), row = box.querySelector(".row"), btns = box.querySelectorAll("button");
+      card.firstChild.textContent = title;
+      lines.forEach(function(x){ var p = document.createElement("p"); p.className = "small muted"; p.textContent = x; card.insertBefore(p, row); });
+      btns[1].textContent = yes; if (danger) btns[1].className += " danger";
+      function close(ok){ others.forEach(function(x){ x.inert = false; }); box.remove(); done(ok); }
+      box.addEventListener("click", function(e){ e.stopPropagation();
+        if (e.target===btns[1]) close(true); else if (e.target===btns[0] || e.target.className==="backdrop") close(false); });
+      box.addEventListener("keydown", function(e){ e.stopPropagation(); if (e.key==="Escape") close(false); });
+      others.forEach(function(x){ x.inert = true; });
+      document.body.appendChild(box); card.focus();
+    });
+  };
   window.__heydiReset = function(){
-    if (!confirm("Удалить данные HEYDI с этого устройства? Слова в облаке останутся.")) return;
+    window.ask("Удалить данные HEYDI с этого устройства?", ["Слова в облаке останутся."], "Удалить", true).then(function(ok){ if (ok) reset(); });
+  };
+  function reset(){
     try { localStorage.removeItem("word-cards-v2"); localStorage.removeItem("word-cards-v2-big"); } catch(e){}
     var p = [];
     if (window.indexedDB) p.push(new Promise(function(ok){ var r = indexedDB.deleteDatabase("heydi"); r.onsuccess = r.onerror = r.onblocked = ok; }));
     if (navigator.serviceWorker) p.push(navigator.serviceWorker.getRegistration().then(function(r){ return r && r.unregister(); }));
     if (window.caches) p.push(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k.indexOf("heydi-")===0; }).map(function(k){ return caches.delete(k); })); }));
     Promise.all(p).catch(function(){}).then(function(){ location.reload(); });
-  };
+  }
   window.addEventListener("error", function(e){ errs.push((e.message || "Ошибка") + (e.lineno ? " (строка " + e.lineno + ":" + e.colno + ")" : "") + (e.error && e.error.stack ? "\n" + e.error.stack : "")); setTimeout(show, 0); });
   window.addEventListener("unhandledrejection", function(e){ errs.push("Promise: " + ((e.reason && (e.reason.stack || e.reason.message)) || e.reason)); });
   window.addEventListener("load", function(){ setTimeout(show, 1500); }); // запасной вариант: экран пустой без видимой ошибки
@@ -763,13 +808,13 @@ async function savePassword(){
 function viewAccount(){
   const pwBox = (title, hint) => `<div class="card"><b>${title}</b>
     <p class="small muted" style="margin:6px 0 10px">${hint}</p>
-    <input class="full" id="a-newpass" type="password" placeholder="Новый пароль (не меньше 6 символов)" autocomplete="new-password">
+    <input class="full" id="a-newpass" type="password" placeholder="Новый пароль (от 6 символов)" autocomplete="new-password">
     <div class="row rate" style="margin-top:10px">${V.recovery ? "" : `<button class="btn sec" data-act="pwcancel">Отмена</button>`}<button class="btn" data-act="pwsave" ${SY.busy?"disabled":""}>Сохранить пароль</button></div>
     ${SY.err ? `<div class="notice warn">${esc(SY.err)}</div>` : ""}</div>`;
   if (sb && sbUser && V.recovery) return pwBox("Новый пароль", `Придумайте новый пароль для <b>${esc(sbUser.email||"")}</b>.`);
   if (sb && sbUser && V.pwForm) return pwBox("Сменить пароль", `Аккаунт <b>${esc(sbUser.email||"")}</b>. После смены на других устройствах входите с новым паролем.`);
   if (SY.ask) return `<div class="card"><b>Облако и синхронизация</b>
-    <p style="margin:8px 0 12px">В облаке уже есть ваши данные: <b>${SY.ask.n} слов</b>. На этом устройстве сейчас <b>${SY.ask.m} слов</b>. Что оставить?</p>
+    <p style="margin:8px 0 12px">В облаке уже есть ваши данные: <b>${SY.ask.n} ${plural(SY.ask.n,"слово","слова","слов")}</b>. На этом устройстве сейчас <b>${SY.ask.m} ${plural(SY.ask.m,"слово","слова","слов")}</b>. Что оставить?</p>
     <button class="btn" data-act="takecloud">Взять данные из облака</button>
     <button class="btn sec" data-act="takelocal">Отправить это устройство в облако</button>
     <p class="small muted" style="margin:8px 0 0">Обычно нужно первое. Второе заменит данные в облаке данными этого устройства.</p></div>`;
@@ -778,7 +823,7 @@ function viewAccount(){
   if (!sbUser) return `<div class="card"><b>Облако и синхронизация</b>
     <p class="small muted" style="margin:6px 0 10px">Войдите, чтобы слова и прогресс хранились в облаке и были одинаковыми на всех устройствах.</p>
     <input class="full" id="a-email" type="email" placeholder="Почта" autocomplete="username" autocapitalize="off" value="${esc(V.authEmail||"")}">
-    <input class="full" id="a-pass" type="password" placeholder="Пароль (не меньше 6 символов)" autocomplete="current-password" style="margin-top:8px">
+    <input class="full" id="a-pass" type="password" placeholder="Пароль (от 6 символов)" autocomplete="current-password" style="margin-top:8px">
     <div class="row rate" style="margin-top:10px"><button class="btn sec" data-act="signup" ${SY.busy?"disabled":""}>Создать аккаунт</button><button class="btn" data-act="signin" ${SY.busy?"disabled":""}>Войти</button></div>
     <button class="linkbtn" data-act="pwreset" style="margin:8px auto 0" ${SY.busy?"disabled":""}>Забыли пароль?</button>${msg}</div>`;
   return `<div class="card"><b>Облако и синхронизация</b>
@@ -1209,7 +1254,10 @@ const FOLDER = "M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v
 const iconOf = c => Object.hasOwn(CAT_ICONS, c?.icon||"") ? CAT_ICONS[c.icon] : null; // нет значка или он незнакомый — серая папка
 function catIcon(c, cls=""){
   const ic = iconOf(c), k = ic && (Number.isInteger(c.color) && c.color >= 0 && c.color < CAT_COLORS ? c.color : ic[1]);
-  return `<span class="cico ${cls}" style="color:var(${ic ? "--k"+k : "--muted"})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${(ic ? ic[2] : FOLDER).split("|").map(d=>`<path d="${d}"/>`).join("")}</svg></span>`;
+  return tileIcon(ic ? ic[2] : FOLDER, ic ? "--k"+k : "--muted", cls);
+}
+function tileIcon(paths, color, cls=""){
+  return `<span class="cico ${cls}" style="color:var(${color})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths.split("|").map(d=>`<path d="${d}"/>`).join("")}</svg></span>`;
 }
 // Цвет значка: обычный, а если такой значок уже есть у другой категории — следующий свободный, чтобы их не путать
 function iconColor(icon, catId){
@@ -1289,7 +1337,7 @@ function renderCard(w, editable){
   if (c.syn.length) h += asBlock ? block("Синонимы", c.syn) : `<p style="margin:14px 0 4px"><span class="muted">Синонимы:</span> ${words(c.syn)}</p>`;
   if (c.ant.length) h += asBlock ? block("Антонимы", c.ant) : `<p style="margin:4px 0"><span class="muted">Антонимы:</span> ${words(c.ant)}</p>`;
   if ((c.fam||[]).length) h += `<h3>Семья слов</h3><ul class="plain">${list(c.fam)}</ul>`;
-  h += `<p class="small muted" style="margin:10px 0 0">Категории: ${w.cats.map(id=>esc(catName(id))).join(", ")} · ${statusChip(w)}</p>`;
+  if (w.id) h += `<p class="small muted" style="margin:10px 0 0">Категории: ${w.cats.map(id=>esc(catName(id))).join(", ")} · ${statusChip(w)}</p>`;
   return h + `</div>`;
 }
 
@@ -1337,12 +1385,12 @@ function statsTable(sel){
   const learned = ws.filter(w=>w.status==="learning"), skipped = ws.filter(w=>w.status==="skipped");
   const reviewed = ws.filter(w=>(w.revCount||0) > 0), full = learned.filter(w=>w.stage >= KNOWN_STAGE);
   const rows = [
-    ["s-new2", "Выучено новых слов", learned.length, learned.filter(w=>recent(w.started)).length],
-    ["s-rev",  "Повторено", reviewed.length, reviewed.filter(w=>recent(w.lastRev)).length],
-    ["s-full", "Полностью выучено", full.length, full.filter(w=>recent(w.knownAt)).length],
-    ["s-skip", "Уже известные", skipped.length, skipped.filter(w=>recent(w.knownAt)).length]]; // отмечены «Уже знаю»
+    [tileIcon(CAT_ICONS.book[2], "--accent", "sm"), "Выучено новых слов", learned.length, learned.filter(w=>recent(w.started)).length],
+    [tileIcon("M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4|M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4", "--good", "sm"), "Повторено", reviewed.length, reviewed.filter(w=>recent(w.lastRev)).length],
+    [tileIcon(CAT_ICONS.school[2], "--warn", "sm"), "Полностью выучено", full.length, full.filter(w=>recent(w.knownAt)).length],
+    [tileIcon("M5 12l5 5l10 -10", "--muted", "sm"), "Уже известные", skipped.length, skipped.filter(w=>recent(w.knownAt)).length]]; // отмечены «Уже знаю»
   return `<table class="stt"><thead><tr><th>Всего</th><th>7 дней</th><th></th></tr></thead><tbody>
-    ${rows.map(([c,t,a,b])=>`<tr><td>${a}</td><td>${b}</td><td><i class="${c}"></i>${t}</td></tr>`).join("")}</tbody></table>`;
+    ${rows.map(([ic,t,a,b])=>`<tr><td>${a}</td><td>${b}</td><td>${ic}${t}</td></tr>`).join("")}</tbody></table>`;
 }
 function viewProgress(sel){
   const g = LOG(), days = [];
@@ -1371,10 +1419,10 @@ function viewLearn(){
   const dn = drafts().length;
   if (dn) h += `<div class="notice draftbar"><span>Черновики: <b>${draftWord(dn)}</b></span><button class="reveal" data-act="draftsgo">Создать карточки</button></div>`;
   const pick = V.catPick; // открытый выбор категорий: Set отмеченных (пустой — «Все слова»)
-  h += `<button class="full catsel catpick" data-act="catpick"><span>${esc(learnSelName(sel))}</span><span class="muted">▾</span></button>`
+  h += `<button class="full catsel catpick" data-act="catpick"><span class="cname sm">${sel==="all" ? "" : sel.slice(0,3).map(id=>catIcon(L().cats.find(c=>c.id===id), "sm")).join("")}<span>${esc(learnSelName(sel))}</span></span><span class="muted">▾</span></button>`
     + (pick ? `<div class="card catpicker">
-      <label class="mean"><input type="checkbox" data-cpick="all" ${pick.size?"":"checked"}><span><b>Все слова</b></span></label>
-      ${L().cats.map(c=>`<label class="mean"><input type="checkbox" data-cpick="${c.id}" ${pick.has(c.id)?"checked":""}>${catIcon(c, "sm")}<span>${esc(c.name)} <span class="muted small">${words().filter(w=>w.cats.includes(c.id)).length}</span></span></label>`).join("")}
+      <label class="mean"><input type="checkbox" data-cpick="all" ${pick.size?"":"checked"}><span><b>Все слова</b></span>${catStats(words())}</label>
+      ${L().cats.map(c=>`<label class="mean"><input type="checkbox" data-cpick="${c.id}" ${pick.has(c.id)?"checked":""}>${catIcon(c, "sm")}<span>${esc(c.name)}</span>${catStats(words().filter(w=>w.cats.includes(c.id)))}</label>`).join("")}
       <div class="row rate" style="margin-top:10px"><button class="btn sec" data-act="catpickcancel">Отмена</button><button class="btn" data-act="catpickok">Готово</button></div></div>` : "")
     + `<div style="margin-top:16px">
       <button class="btn" data-act="startnew" ${canNew||over?"":"disabled"}>Учить новые слова${canNew?` (${canNew})`:""}</button>
@@ -1386,6 +1434,10 @@ function viewLearn(){
   return h + viewProgress(sel);
 }
 
+function catStats(ws, arrow=""){
+  const n = ws.length, p = n ? Math.round(ws.filter(isKnown).length*100/n) : 0;
+  return `<span class="catr"><span class="catp">${p}%</span><span class="muted small catn">${n}${arrow}</span></span>`;
+}
 function viewDict(){
   // Поиск всегда виден под заголовком (как в ReWords); × — очистить
   let h = `<header class="top"><h1>Словарь</h1>${flagHtml()}</header>
@@ -1397,8 +1449,7 @@ function viewDict(){
       return h + `<div class="list">${found.map(w=>`<button class="item" data-word="${w.id}"><span><b>${esc(w.card.word)}</b> <span class="muted small">— ${esc(w.card.meaning.split(";")[0])}</span></span>${statusChip(w)}</button>`).join("") || `<div class="item muted">Ничего не найдено</div>`}</div>`;
     }
   }
-  h += `<div class="list">${L().cats.map(c=>{ const n=words().filter(w=>w.cats.includes(c.id)).length; const k = words().filter(w=>w.cats.includes(c.id) && isKnown(w)).length, p = n ? Math.round(k*100/n) : 0;
-      return `<button class="item" data-cat="${c.id}"><span class="cname">${catIcon(c)}<span>${esc(c.name)}</span></span><span class="catr"><span class="catp">${p}%</span><span class="muted small catn">${n} ›</span></span></button>`; }).join("") || `<div class="item muted">Категорий пока нет</div>`}</div>`;
+  h += `<div class="list">${L().cats.map(c=>`<button class="item" data-cat="${c.id}"><span class="cname">${catIcon(c)}<span>${esc(c.name)}</span></span>${catStats(words().filter(w=>w.cats.includes(c.id)), " ›")}</button>`).join("") || `<div class="item muted">Категорий пока нет</div>`}</div>`;
   h += V.addCat
     ? catForm("newcat", "cancelcat", "savecat", "Создать")
     : `<button class="addbtn" data-act="addcat">+ Добавить категорию</button>`;
@@ -1417,10 +1468,12 @@ function addForm(){
 }
 function addFormInner(){
   const a = V.adding;
-  if (!L().cats.length) return `<div class="card"><div class="notice" style="margin-top:0">Сначала создайте категорию: «+ Добавить категорию».</div><button class="btn sec" data-act="canceladd">Закрыть</button></div>`;
+  if (!L().cats.length) return `<div class="card"><div class="notice" style="margin-top:0">Сначала создайте категорию: «+ Добавить категорию».</div><button class="btn sec" data-act="canceladd">Закрыть</button></div>`;
+  const cur = L().cats.find(c=>c.id===a.cat), rest = L().cats.filter(c=>c!==cur), open = a.catOpen && rest.length;
+  const catRow = `<span class="cname sm">${cur ? catIcon(cur, "sm") : ""}<span>${esc(cur?.name || "Выберите категорию")}</span></span>`;
   const catSel = `<div class="set small" style="margin:12px 0 4px">В категорию</div>
-    <button class="catdd ${a.catOpen?"open":""}" data-act="addcatdd"><span class="cname sm">${L().cats.some(c=>c.id===a.cat) ? catIcon(L().cats.find(c=>c.id===a.cat), "sm") : ""}<span>${esc(L().cats.find(c=>c.id===a.cat)?.name || "Выберите категорию")}</span></span><span class="chev">▾</span></button>
-    ${a.catOpen ? `<div class="catlist">${L().cats.map(c=>`<button data-addcat="${c.id}" class="${c.id===a.cat?"on":""}"><span class="cname sm">${catIcon(c, "sm")}<span>${esc(c.name)}</span></span>${c.id===a.cat?"<span>✓</span>":""}</button>`).join("")}</div>` : ""}`;
+    ${rest.length ? `<button class="catdd ${open?"open":""}" data-act="addcatdd" aria-expanded="${!!open}">${catRow}<span class="chev">▾</span></button>` : `<div class="catdd">${catRow}</div>`}
+    ${open ? `<div class="catlist">${rest.map(c=>`<button data-addcat="${c.id}"><span class="cname sm">${catIcon(c, "sm")}<span>${esc(c.name)}</span></span></button>`).join("")}</div>` : ""}`;
   if (a.busy) return `<div class="card"><div class="busy"><span class="spin"></span>${esc(a.busy)}</div><button class="btn sec" data-act="canceladd" style="margin-top:12px">Отмена</button></div>`;
   if (a.res || a.find){
     const moreBtn = `<span class="headbtns">${a.more==="more" ? `<span class="spin exspin" title="ИИ ищет другие варианты"></span>` : `<button class="iconbtn editbtn" data-act="more" aria-label="Найти другие варианты" title="Найти другие варианты" ${a.more?"disabled":""}>${REFRESH}</button>`}</span>`;
@@ -1454,7 +1507,7 @@ function addFormInner(){
       const has = s => senseCard(s, ex);
       h += `<div class="small" style="margin:12px 0 2px;font-weight:600">В каком значении?${r.senses.length > 1 ? ` <span class="muted" style="font-weight:400">Можно отметить несколько</span>` : ""}</div>` + r.senses.map((s,i)=>{ const w = has(s);
         return `<label class="mean ${w?"dis":""}"><input type="checkbox" data-pick="${i}" ${a.pick?.has(i)?"checked":""} ${w?"disabled":""}><span><b>${esc(s.ru)}</b> <span class="muted small">${esc(s.level)}${w?" · уже есть":""}</span>${w && !w.cats.includes(a.cat) ? ` <button class="reveal" data-addhere="${w.id}">добавить и сюда</button>` : ""}</span></label>`; }).join("") + own + (a.msg||"")
-        + (a.pick?.size > 1 ? `<div style="margin-top:12px">${seg("merge", [["sep","Отдельные карточки"],["one","Одна карточка"]], a.merge ? "one" : "sep")}</div>` : "");
+        + (a.pick?.size > 1 ? `<div style="margin-top:12px">${seg("merge", [["sep","По отдельности"],["one","Одна карточка"]], a.merge ? "one" : "sep")}</div>` : "");
     }
     else h += own + (a.msg||"");
     const nCards = !multi ? (ex.length ? 0 : 1) : a.merge ? Math.min(1, a.pick?.size||0) : a.pick?.size||0;
@@ -1462,16 +1515,14 @@ function addFormInner(){
 
     return h;
   }
+  if (a.chat) return chatForm(catSel);
   if (a.bulkDone) return `<div class="card"><b>Готово</b>${a.bulkDone}<button class="btn" data-act="canceladd" style="margin-top:12px">Закрыть</button></div>`;
-  if (a.bulk){ const rows = a.bulkRows || (a.bulkRows = [""]);
-    return `<div class="card"><div class="small muted" style="margin-bottom:6px">Несколько слов — каждое в своём поле. Можно слово, фразу или предложение.</div>
-    ${rows.map((v,i)=>`<div class="brow"><span class="bnum">${i+1}</span><input class="full" data-brow="${i}" value="${esc(v)}" placeholder="${["advantage","wait for","bring up"][i]||"ещё слово"}" autocapitalize="off" autocomplete="off" spellcheck="false" enterkeyhint="next">${rows.length>1 ? `<button class="bdel" data-bdel="${i}" aria-label="Убрать">×</button>` : ""}</div>`).join("")}
-    <button class="linkbtn" data-act="browadd">+ Ещё слово</button>
-    ${catSel}<div class="row rate" style="margin-top:12px"><button class="btn sec" data-act="bulkoff">Одно слово</button><button class="btn" data-act="bulkgo">Создать карточки</button></div>${a.msg||""}</div>`; }
-  return `<div class="card"><input class="full" id="newword" placeholder="Слово или словосочетание" value="${esc(a.text||"")}" autocapitalize="off" autocomplete="off" spellcheck="false">
-    ${catSel}
-    <div class="row" style="margin-top:12px"><button class="btn sec" data-act="canceladd">Отмена</button><button class="btn" data-act="createword">Создать карточку</button></div>
-    <button class="linkbtn" data-act="bulkon" style="margin-top:12px">Добавить сразу несколько слов</button>${a.msg||""}</div>`;
+  // одно поле — одно слово, несколько — список по очереди
+  const rows = a.bulkRows ||= [a.text||""], many = rows.length > 1;
+  return `<div class="card">${rows.map((v,i)=>`<div class="brow"><span class="bnum">${i+1}.</span><input class="full" ${many ? "" : `id="newword"`} data-brow="${i}" value="${esc(v)}" ${many ? `aria-label="Слово ${i+1}"` : `placeholder="Слово или словосочетание"`} autocapitalize="off" autocomplete="off" spellcheck="false" enterkeyhint="next"><button class="bdel" data-bdel="${i}" aria-label="${many ? "Убрать" : "Очистить"}">×</button></div>`).join("")}
+    <button class="moreword" data-act="browadd" aria-label="Ещё слово"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    ${catSel}${a.msg||""}<div class="row" style="margin-top:12px"><button class="btn sec" data-act="canceladd">Отмена</button><button class="btn" data-act="createword">${createLabel(a)}</button></div>
+    <div class="ways"><button class="moreword" data-act="chatstart" aria-label="Через чат с ИИ" title="Через чат с ИИ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9h8M8 13h6"/><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/></svg></button></div></div>`;
 }
 // Строчные буквы по правилам изучаемого языка: в турецком I → ı, İ → i
 const low = s => String(s||"").toLocaleLowerCase(S.lang);
@@ -1502,6 +1553,217 @@ For each new meaning, in order, give the number of the existing meaning that is 
   } catch(e){} // не получилось — останется сверка по точному тексту
 }
 
+/* ---------- Карточки через чат с ИИ (без ключа) ---------- */
+// HEYDI собирает запрос, вы отправляете его в любой чат и вставляете ответ. Незаконченное хранится на этом устройстве.
+// V.adding.chat = {step:"words"|"answer"|"check", rows, items:[{n, word, sense, card, miss, on}], text, open, msg, shown}
+const chatKey = () => KEY + "-chat-" + S.lang, CHAT_MAX = 20; // у каждого языка своя
+function chatSave(){ const a = V.adding, c = a?.chat; if (!c) return; try { localStorage.setItem(chatKey(), JSON.stringify({lang:S.lang, cat:a.cat, step:c.step, rows:c.rows, items:c.items, text:c.text})); } catch(e){} }
+function chatClear(){ try { localStorage.removeItem(chatKey()); } catch(e){} }
+function chatOpen(){
+  let s = null; try { s = JSON.parse(localStorage.getItem(chatKey())); } catch(e){}
+  const a = V.adding, typed = chatRows(wordRows(a)), ok = s && s.lang===S.lang && Array.isArray(s.rows) && Array.isArray(s.items);
+  const c = a.chat = ok ? {step:s.step, rows:s.rows, items:s.items, text:s.text||""} : {step:"words", rows:[], items:[], text:""};
+  if (typed.length){ // вписаны новые слова — добавляем их к незаконченным, ничего не теряя
+    if (c.items.some(x=>x.card)){
+      const top = Math.max(...c.items.map(x=>x.n)), known = new Set(c.items.flatMap(x=>[low(x.word), low(x.card?.word)]));
+      const fresh = typed.map(chatItem).filter(x=>x.sense || !known.has(low(x.word))), have = fresh.filter(x=>chatHas(x.word, x.sense));
+      if (have.length) c.msg = `Уже есть в словаре: ${have.map(x=>x.word).join(", ")}.`;
+      fresh.filter(x=>!have.includes(x)).forEach((x,i)=>c.items.push({...x, n:top+i+1, miss:"Новое слово, запрос ещё не отправлен"}));
+      c.step = "check";
+    } else { c.step = "words"; c.rows = chatRows([...c.rows, ...typed]); }
+  }
+  if (!c.rows.length) c.rows = [""];
+  if (ok && L().cats.some(c=>c.id===s.cat)) a.cat = s.cat;
+  chatSave(); render();
+}
+// Заполненные строки без повторов
+function chatRows(rows){ const seen = new Set(); return rows.map(x=>x.replace(/[’‘]/g, "'").trim()).filter(x=>x && !seen.has(low(x)) && seen.add(low(x))); }
+// «bring up (воспитывать)» → слово и нужное значение
+function chatItem(row, i){
+  const m = row.match(/^(.+?)\s*\(([^()]*[а-яё][^()]*)\)$/i);
+  return {n:i+1, word:(m ? m[1] : row).trim(), sense:m ? m[2].trim() : ""};
+}
+function chatRequest(items){
+  const one = x => {
+    if (/[.!?…]$/.test(x.word) && !x.sense) return `### Request ${x.n}\nSentence: «${x.word}»`;
+    const ex = existingFor(x.word); return `### Request ${x.n}\n` + promptCard(x.word, x.sense ? {ru:x.sense} : null, ex.flatMap(w=>(w.card.coll||[]).map(c=>c[0])), [], x.sentence ? {text:x.sentence} : null).user; };
+  const eg = {en:" (e.g. went → go)", tr:" (e.g. geldim → gelmek)"}[S.lang] || "";
+  return `${promptCard("", null).sys.replace("Create ONE vocabulary flashcard", "Create vocabulary flashcards")}
+
+---
+Make ${items.length===1 ? "a card for the request below" : `${items.length} separate cards, one for EACH numbered request below. Follow all the rules above for every card and keep the same quality to the last one`}.
+If a request is a whole sentence (not a word or a set expression), ignore "All meanings" for it and never make a card for the sentence itself. Choose from it the 1–3 words or expressions most worth learning (dictionary form; no simple A1–A2 words unless there is nothing else, no names) and make one card for each: repeat the request number in "n" and add "sentence": true. Such a card MUST cover the meaning the word has in that sentence: put its translation first and use it in collocation 1 and example 1. Do not copy the sentence into the card.
+If a request lists several separate words (e.g. divided by commas), make one card for each of them and repeat the request number in "n".
+
+Answer ONLY with a JSON array inside one code block, nothing else. Use straight double quotes; inside texts use «» instead of double quotes. One object per card, all fields present:
+[{
+  "n": request number,
+  "word": "the headword in dictionary form, spelling corrected${eg}",
+  "pos": "",
+  "patterns": [{"en": "", "ru": ""}],
+  "meaning": "",
+  "level": "A1|A2|B1|B2|C1|C2",
+  "freq": 1-10,
+  "style": "",
+  "irregular": {"has": false, "label": "", "forms": "", "speak": false},
+  "collocations": [{"en": "", "ru": ""}, {"en": "", "ru": ""}, {"en": "", "ru": ""}],
+  "examples": [{"en": "", "ru": ""}, {"en": "", "ru": ""}, {"en": "", "ru": ""}],
+  "synonyms": [""],
+  "antonyms": [""],
+  "family": [{"en": "", "ru": ""}]
+}]
+
+${items.map(one).join("\n\n")}`;
+}
+// Чат забыл экранировать кавычки внутри текста или вставил примечания — чиним
+function chatFix(text){
+  let out = "", str = false;
+  for (let i = Math.max(0, text.indexOf("{")); i < text.length; i++){ const ch = text[i], rest = text.slice(i+1, i+200);
+    if (!str){
+      if (ch==="/" && text[i+1]==="/"){ while (i+1 < text.length && text[i+1]!=="\n") i++; continue; }
+      if (ch==="/" && text[i+1]==="*"){ const e = text.indexOf("*/", i+2); if (e < 0) break; i = e+1; continue; }
+      if (ch==='"') str = true; out += ch; }
+    else if (ch==="\\"){ out += ch + (text[++i]||""); }
+    else if (ch==='"'){ if (/^\s*([}\]:]|,\s*["{}\[\]\/]|\/[\/*]|$)/.test(rest)){ str = false; out += ch; } else out += '\\"'; }
+    else out += ch; }
+  return out;
+}
+function chatObjects(text){ const a = chatScan(text), b = chatScan(chatFix(text)); return b.length > a.length ? b : a; }
+// Все объекты {…} из текста: лишние слова вокруг, несколько блоков и оборванный конец не мешают
+function chatScan(text){
+  const out = [], parse = s => { for (const t of [s, s.replace(/[\r\n]+/g, " ").replace(/,\s*([\]}])/g, "$1"), s.replace(/[“”„]/g, '"').replace(/[\r\n\u00a0]+/g, " ").replace(/,\s*([\]}])/g, "$1")]) try { return JSON.parse(t); } catch(e){} };
+  for (let i = text.indexOf("{"); i >= 0; i = text.indexOf("{", i)){
+    let depth = 0, str = false, j = i;
+    for (; j < text.length; j++){ const ch = text[j];
+      if (str){ if (ch==="\\") j++; else if (ch==='"') str = false; }
+      else if (ch==='"') str = true; else if (ch==="{") depth++; else if (ch==="}" && --depth===0) break; }
+    const o = j < text.length ? parse(text.slice(i, j+1)) : null;
+    if (!o){ i++; continue; }
+    const inner = "word" in o || "meaning" in o ? null : Object.values(o).find(Array.isArray);
+    out.push(...(inner ? inner : [o]).filter(x=>x && typeof x==="object" && ("word" in x || "meaning" in x))); i = j + 1;
+  }
+  return out;
+}
+// Берём только поля карточки и только текст
+const chatStr = x => typeof x==="string" ? x.replace(/\*\*|__|`/g, "").trim().slice(0, 600) : "";
+function chatClean(r){
+  const s = chatStr, arr = x => Array.isArray(x) ? x : typeof x==="string" ? x.split(/[,;](?![^(]*\))/) : [], pairs = x => (Array.isArray(x) ? x : []).map(p=>({en:s(p?.en), ru:s(p?.ru)})).filter(p=>p.en), ir = r.irregular;
+  const list = x => arr(x).map(w=>w?.en ? s(w.en) + (w.ru ? ` (${s(w.ru)})` : "") : s(w)).filter(Boolean);
+  return {pos:s(r.pos), patterns:pairs(r.patterns), meaning:Array.isArray(r.meaning) ? r.meaning.map(s).filter(Boolean).join("; ") : s(r.meaning), level:(s(r.level).toUpperCase().match(/[ABC][12]/)||[""])[0], freq:parseFloat(r.freq), style:s(r.style), irregular:{has:ir?.has===true, label:s(ir?.label), forms:s(ir?.forms), speak:ir?.speak===true},
+    collocations:pairs(r.collocations), examples:pairs(r.examples), synonyms:list(r.synonyms), antonyms:list(r.antonyms), family:pairs(r.family)};
+}
+// Слово из ответа в том виде, в каком оно хранится: «to harvest», «a harvest», «Harvest (noun)» → harvest
+function chatHead(r, items){
+  let w = chatStr(r.word).replace(/[’‘]/g, "'").slice(0, 120); const asked = x => items.some(y=>low(y.word)===low(x));
+  if (!asked(w)) w = w.replace(/\s*\([^)]*\)$/, "");
+  if (w.includes("/") && !asked(w)) w = items.find(y=>y.n===+r.n && !y.word.includes("/"))?.word || w.split("/")[0].trim();
+  if (S.lang==="en" && !asked(w)){ const pos = low(chatStr(r.pos)); if (pos.includes("verb")) w = w.replace(/^to\s+/i, ""); if (pos.includes("noun")) w = w.replace(/^(a|an)\s+/i, ""); }
+  const small = w && low(w[0]) + w.slice(1); // большая буква остаётся только у имён и названий
+  return small!==w && (Array.isArray(r.collocations) ? r.collocations : []).some(c=>chatStr(c?.en).includes(small)) ? small : w;
+}
+// Карточка, из-за которой новая была бы точной копией
+const chatHas = (word, sense) => existingFor(word).find(w=>sense ? sensesOf(w.card).some(m=>low(m)===low(sense)) : !w.card.sense);
+const chatTwin = x => chatHas(x.card.word, x.sense);
+function chatRead(){
+  const c = V.adding.chat, found = chatObjects(c.text), free = new Set(c.items.filter(x=>!x.card));
+  if (!found.length){ c.msg = c.text.trim() ? "Здесь нет карточек в нужном виде. Скопируйте ответ чата целиком или попросите чат ответить строго по запросу." : "Поле пустое: вставьте в него ответ чата."; return render(); }
+  let n = 0; const groups = new Map(); // одна строка может дать несколько карточек: предложение или слова через запятую
+  const all = [...c.items], parts = x => x.word.split(/[,;]/).map(s=>low(s.trim())).filter(Boolean);
+  const wordOf = r => chatHead(r, c.items), other = (r, x) => wordOf(r) && low(wordOf(r))!==low(x.word);
+  for (const r of found){
+    const word = wordOf(r), left = [...free], same = left.filter(x=>low(x.word)===low(word)), open = [...left, ...groups.keys()];
+    const inList = word && open.find(x=>parts(x).length>1 && parts(x).includes(low(word))), src = inList || open.find(x=>x.n===+r.n);
+    const fromSent = src && !inList && other(r, src) && src.word.split(/\s+/).length>2 && (r.sentence===true || /[.!?…]$/.test(src.word) || found.filter(y=>+y.n===src.n && other(y, src)).length>1);
+    let x;
+    if (inList || fromSent){
+      const list = groups.get(src) || []; groups.set(src, list); free.delete(src);
+      if ((fromSent && list.length >= 3) || list.some(y=>low(y.word)===low(word))) continue;
+      x = {n:Math.max(...all.map(y=>y.n)) + 1, word, sense:"", from:src.word, ...(fromSent ? {sentence:src.word} : {})}; all.push(x); list.push(x); n++;
+    } else { x = same.find(x=>x.n===+r.n) || same[0] || left.find(x=>x.n===+r.n); if (!x) continue; free.delete(x); n++; }
+    const q = chatClean(r), miss = [!q.meaning && "значения", !q.collocations.length && "сочетаний", !q.examples.length && "примеров"].filter(Boolean);
+    x.miss = miss.length ? "Не хватает: " + miss.join(", ") : "";
+    if (!miss.length){ x.card = buildCard(word || x.word, q, x.sense ? {ru:x.sense} : null); x.on = x.sense ? !chatTwin(x) : !existingFor(x.card.word).length; }
+  }
+  if (!n){ c.msg = "В ответе другие слова. Проверьте, что скопировали последний ответ."; return render(); }
+  c.items = c.items.flatMap(x=>groups.get(x) || [x]);
+  // Одно слово из двух строк — одна карточка; предпочитаем ту, что из предложения
+  const key = x => low(x.card.word) + "|" + low(x.sense), best = new Map();
+  c.items.forEach(x=>{ if (x.card && (!best.has(key(x)) || (x.sentence && !best.get(key(x)).sentence))) best.set(key(x), x); });
+  c.items = c.items.filter(x=>!x.card || best.get(key(x))===x);
+  c.items.forEach(x=>{ if (!x.card && !x.miss) x.miss = "Нет в ответе"; });
+  c.msg = ""; c.text = ""; c.open = null; c.step = "check"; chatSave(); render();
+}
+async function chatCopy(items, note = ""){
+  const c = V.adding.chat, text = chatRequest(items); let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch(e){}
+  if (!ok){ const t = document.createElement("textarea"); t.value = text; t.style.cssText = "position:fixed;opacity:0"; document.body.append(t); t.select(); try { ok = document.execCommand("copy"); } catch(e){} t.remove(); }
+  if (V.adding?.chat!==c) return;
+  c.step = "answer"; c.copied = ok; c.shown = ok ? "" : text; c.msg = note; chatSave(); render();
+}
+async function chatPaste(){
+  const c = V.adding.chat;
+  if (!c.text.trim()){ try { c.text = await navigator.clipboard.readText(); } catch(e){ c.msg = "Браузер не дал прочитать буфер. Нажмите на поле и вставьте ответ сами."; render(); document.getElementById("chatans")?.focus(); return; } }
+  if (V.adding?.chat===c) chatRead();
+}
+function chatForm(catSel){
+  const c = V.adding.chat, msg = c.msg ? `<div class="notice warn">${esc(c.msg)}</div>` : "";
+  if (c.step==="words") return `<div class="card"><b>Через чат с ИИ</b><div class="small muted" style="margin:4px 0 6px">Нужное значение укажите в скобках: ${S.lang==="tr" ? "çıkmak (выходить)" : "bring up (воспитывать)"}.</div>
+    ${c.rows.map((v,i)=>`<div class="brow"><span class="bnum">${i+1}.</span><input class="full" aria-label="Слово ${i+1}" data-chrow="${i}" value="${esc(v)}" autocapitalize="off" autocomplete="off" spellcheck="false" enterkeyhint="next"><button class="bdel" data-act="chatdel" data-i="${i}" aria-label="${c.rows.length>1 ? "Убрать" : "Очистить"}">×</button></div>`).join("")}
+    ${c.rows.length<CHAT_MAX ? `<button class="moreword" data-act="chatadd" aria-label="Ещё слово"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>` : ""}
+    ${catSel}${msg}<div class="row rate" style="margin-top:12px"><button class="btn sec" data-act="chatcancel">Отмена</button><button class="btn" data-act="chatcopy" style="flex:1.7">Скопировать запрос</button></div></div>`;
+  if (c.step==="answer") return `<div class="card"><b>${c.copied===false ? "Скопируйте запрос" : "Запрос скопирован"}</b><div class="small muted" style="margin:4px 0 10px">${c.copied===false ? "Скопируйте текст из первого поля, вставьте" : "Вставьте"} его в любой чат с ИИ. Ответ скопируйте целиком и вернитесь сюда.</div>
+    ${c.shown ? `<textarea class="full" rows="4" readonly aria-label="Запрос" style="margin-bottom:10px">${esc(c.shown)}</textarea>` : ""}
+    <textarea class="full" id="chatans" rows="6" placeholder="Ответ чата" aria-label="Ответ чата" autocapitalize="off" autocomplete="off" spellcheck="false">${esc(c.text)}</textarea>${msg}
+    <button class="btn" data-act="chatpaste" style="margin-top:12px">${c.text.trim() ? "Разобрать ответ" : "Вставить ответ"}</button>
+    <div class="row" style="margin-top:10px"><button class="btn sec" data-act="chatback">Назад</button><button class="btn sec" data-act="chatagain">Скопировать снова</button></div></div>`;
+  const good = c.items.filter(x=>x.card), bad = c.items.filter(x=>!x.card), on = good.filter(x=>x.on && !chatTwin(x)).length;
+  return `<div class="card"><b>Готово ${good.length} из ${c.items.length}</b>
+    ${good.map(x=>{ const twin = chatTwin(x), ex = existingFor(x.card.word).length, w = x.card.word;
+      const open = c.open===x.n, sub = s => `<span class="chatsub">${s}</span>`;
+      return `<div class="chatitem"><div class="mean ${twin?"dis":""}"><input type="checkbox" data-chpick="${x.n}" aria-label="${esc(w)}" ${x.on&&!twin?"checked":""} ${twin?"disabled":""}><button class="chatrow" data-act="chatopen" data-n="${x.n}" aria-expanded="${c.open===x.n}"><span><b>${esc(w)}</b> <span class="muted small">${esc(x.card.level)}${ex?" · уже есть":""}</span>${open ? "" : (low(w)!==low(x.word) ? sub(`Вы ввели: ${esc(x.word)}`) : "") + (x.sentence ? sub(`Из предложения: <i>${esc(x.sentence)}</i>`) : "") + sub(esc(x.card.meaning))}</span><span class="muted">${open?"▴":"▾"}</span></button></div>${open ? `<div class="chatprev">${renderCard({id:"", card:x.card, cats:[V.adding.cat], status:"new", stage:0, seenIn:x.sentence}, false)}</div>` : ""}</div>`; }).join("")}
+    ${bad.map(x=>`<div class="mean" style="cursor:default"><span style="color:var(--warn);width:20px;text-align:center;flex:none">!</span><span><b>${esc(x.word)}</b>${x.sense ? ` <span class="muted small">(${esc(x.sense)})</span>` : ""}<span class="chatsub">${esc(x.miss)}</span></span></div>`).join("")}
+    ${bad.length ? `<button class="linebtn" data-act="chatbad" style="margin-top:8px">Скопировать запрос для ${bad.length===1 ? "этого слова" : `этих слов (${bad.length})`}</button>` : ""}
+    ${catSel}${msg}<div class="row rate" style="margin-top:12px"><button class="btn sec" data-act="chatcancel">Отмена</button><button class="btn" data-act="chatsave" ${on?"":"disabled"}>Сохранить${on>1?` (${on})`:""}</button></div></div>`;
+}
+function chatAct(act, t){
+  const a = V.adding; if (!a) return;
+  if (act==="chatstart") return chatOpen();
+  const c = a.chat; if (!c) return;
+  if (act==="chatcancel"){ const ad = V.adding, close = () => { chatClear(); V.adding = null; render(); };
+    if (!c.items.some(x=>x.card)) return close();
+    ask("Не сохранять готовые карточки?", ["Они удалятся."], "Не сохранять", true).then(ok => { if (ok && V.adding===ad) close(); }); return; }
+  if (act==="chatadd"){ c.rows.push(""); render(); document.querySelector(`[data-chrow="${c.rows.length-1}"]`)?.focus(); return; }
+  if (act==="chatdel"){ c.rows.splice(+t.dataset.i, 1); if (c.rows.length){ chatSave(); return render(); } c.rows.push(""); chatSave(); render(); document.querySelector('[data-chrow="0"]')?.focus(); return; }
+  if (act==="chatcopy"){
+    const rows = chatRows(c.rows), items = rows.slice(0, CHAT_MAX).map(chatItem), have = items.filter(x=>chatHas(x.word, x.sense)), list = items.filter(x=>!have.includes(x)), names = have.map(x=>x.word).join(", ");
+    if (!rows.length){ c.msg = "Впишите хотя бы одно слово."; return render(); }
+    if (!list.length){ c.msg = `Уже есть в словаре: ${names}. Для другого значения укажите его в скобках.`; return render(); }
+    c.items = list; return chatCopy(list, [names && `Уже есть в словаре, в запрос не вошло: ${names}.`, rows.length > CHAT_MAX && `В запрос вошли первые ${CHAT_MAX} строк.`].filter(Boolean).join(" ")); }
+  if (act==="chatagain") return chatCopy(c.items.filter(x=>!x.card));
+  if (act==="chatbad") return chatCopy(c.items.filter(x=>!x.card));
+  if (act==="chatback"){ c.step = c.items.some(x=>x.card) ? "check" : "words"; c.msg = ""; chatSave(); return render(); }
+  if (act==="chatpaste") return chatPaste();
+  if (act==="chatopen"){ const n = +t.dataset.n; c.open = c.open===n ? null : n; return render(); }
+  if (act==="chatsave"){
+    const list = c.items.filter(x=>x.card && x.on && !chatTwin(x)); if (!list.length) return;
+    list.forEach((x,i)=>{ const id = uid(); L().words[id] = {id, key:null, card:x.card, cats:[a.cat], status:"new", stage:0, due:0, note:"", added:Date.now()+i, started:0, seenAs:"", ...(x.sentence ? {seenIn:x.sentence} : {})}; });
+    const done = new Set(list.map(x=>low(x.from || x.word))); // карточка создана — черновик этого слова больше не нужен
+    L().drafts = drafts().filter(d=>!done.has(low(chatItem(chatRows([d.text])[0], 0).word)));
+    S.lastCat[S.lang] = a.cat; save(); chatClear(); V.adding = null; go({type:"cat", id:a.cat}); return alertMsg(`Создано карточек: ${list.length}`, true); }
+}
+document.addEventListener("input", e => {
+  const c = V.adding?.chat, t = e.target; if (!c) return;
+  if (t.dataset.chrow !== undefined){ const i = +t.dataset.chrow, lines = t.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean); c.rows[i] = lines.length > 1 ? lines[0] : t.value; chatSave(); }
+  if (t.id==="chatans"){ c.text = t.value; const b = document.querySelector('[data-act="chatpaste"]'); if (b) b.textContent = c.text.trim() ? "Разобрать ответ" : "Вставить ответ"; }
+});
+document.addEventListener("paste", e => { // список слов — по полям
+  const c = V.adding?.chat, t = e.target; if (!c || t.dataset?.chrow === undefined) return;
+  const lines = (e.clipboardData?.getData("text")||"").split(/\r?\n/).map(s=>s.trim()).filter(Boolean); if (lines.length < 2) return;
+  e.preventDefault(); c.rows.splice(+t.dataset.chrow, 1, ...lines); c.rows = c.rows.slice(0, CHAT_MAX); chatSave(); render();
+});
+document.addEventListener("keydown", e => { if (e.key==="Enter" && !e.isComposing && e.target.dataset?.chrow !== undefined){ e.preventDefault(); const n = document.querySelector(`[data-chrow="${+e.target.dataset.chrow+1}"]`); if (n) n.focus(); else if (e.target.value.trim() && V.adding.chat.rows.length < CHAT_MAX) chatAct("chatadd"); else e.target.blur(); } });
+document.addEventListener("change", e => { const c = V.adding?.chat, t = e.target; if (!c || t.dataset.chpick === undefined) return; const x = c.items.find(x=>x.n===+t.dataset.chpick); if (x){ x.on = t.checked; chatSave(); render(); } });
+
 /* ---------- Черновики: слова, добавленные без интернета ---------- */
 // Хранятся вместе со словами (синхронизируются через облако). Карточку создаём, когда появится сеть.
 const drafts = () => (L().drafts ||= []);
@@ -1530,9 +1792,9 @@ function netFallback(a){
     for (let i = a.qi; i < a.queue.length; i++){ if (a.qdrafts?.[i] || addDraft(a.queue[i], a.qcats?.[i] ?? a.cat)) n++; }
     a.offline = n; a.qi = a.queue.length; return nextBulk();
   }
-  if (a.draftId){ V.adding = null; return alertMsg("Сохранено в черновике"); }
+  if (a.draftId){ V.adding = null; return alertMsg("Сохранено в черновике", true); }
   addDraft(a.text, a.cat); V.adding = null;
-  alertMsg("Сохранено в черновике");
+  alertMsg("Сохранено в черновике", true);
 }
 function defaultAddCat(){
   if (V.screen?.type==="cat") return V.screen.id;
@@ -1696,7 +1958,7 @@ async function saveSub(sub, enabled){
   if (error) throw new Error("Не удалось сохранить настройки напоминаний: " + error.message);
 }
 async function remindOn(){
-  if (!sbUser){ V.remMsg = "Сначала войдите в облако (вверху «Настроек»)."; return render(); }
+  if (!sbUser){ V.remMsg = "Сначала войдите в облако (вверху «Меню»)."; return render(); }
   if (!pushSupported()){ V.remMsg = "Напоминания работают, когда HEYDI открыт со значка на экране «Домой» (iPhone, iOS 16.4 и новее)."; return render(); }
   V.remBusy = true; V.remMsg = ""; render();
   try {
@@ -1742,7 +2004,7 @@ function exportBackup(){
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `heydi-kopiya-${dkey()}.json`;
   document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   const n = Object.values(S.langs).reduce((s,l)=>s+Object.keys(l.words).length, 0);
-  V.bkMsg = {ok:true, text:`Копия сохранена: ${n} слов. Файл — в папке «Загрузки».`}; render();
+  V.bkMsg = {ok:true, text:`Копия сохранена: ${n} ${plural(n,"слово","слова","слов")}. Файл — в папке «Загрузки».`}; render();
 }
 
 function backupData(){
@@ -1799,7 +2061,9 @@ async function dropUndo(key){
 }
 function backupMessage(text, ok=false){ V.bkMsg = {text,ok}; render(); }
 async function restoreBackup(raw, undo=false){
-  if (SY.busy || SY.ask || V.ref?.busy || V.exBusy || (sbUser && S.sync?.linked!==sbUser.id)) return backupMessage("Дождитесь завершения текущей операции и повторите попытку.");
+  const busy = () => SY.busy || SY.ask || V.ref?.busy || V.exBusy || (sbUser && S.sync?.linked!==sbUser.id);
+  const wait = () => backupMessage("Дождитесь завершения текущей операции и повторите попытку.");
+  if (busy()) return wait();
   let b;
   try { b = JSON.parse(raw); } catch {}
   if (!validBackup(b)) return backupMessage("Копия повреждена или имеет неподдерживаемый формат. Данные не изменены.");
@@ -1809,7 +2073,8 @@ async function restoreBackup(raw, undo=false){
   const warning = "Слова, категории и прогресс будут заменены на этом устройстве, а после синхронизации — в облаке и на других устройствах.";
   const note = undo ? "Текущие изменения после восстановления будут потеряны." :
     "Перед заменой сохраним текущие данные на этом устройстве. Хранится одна страховочная копия.";
-  if (!confirm([title,"Дата копии — "+date,"Сейчас: "+summary(S),"В копии: "+summary(b.data),warning,note].join("\n\n"))) return;
+  if (!await ask(title, ["Дата копии — "+date, "Сейчас: "+summary(S), "В копии: "+summary(b.data), warning, note], undo ? "Вернуть" : "Загрузить", undo)) return;
+  if (busy()) return wait(); // пока окно было открыто, могла начаться синхронизация
 
   const next = normalizeLangs(b.data);
   // Не переносим привязку к чужому аккаунту, ключи или настройки устройства из файла.
@@ -1849,18 +2114,28 @@ function importBackup(file){
 }
 /* ---------- Несколько слов сразу ---------- */
 function focusRow(i){ const f = document.querySelector(`[data-brow="${i}"]`); if (f){ f.focus(); f.setSelectionRange?.(f.value.length, f.value.length); } }
+// Заполненные поля без повторов
+function wordRows(a){ const seen = new Set(); return (a.bulkRows||[]).map(s=>s.trim()).filter(s=>s && !seen.has(low(s)) && seen.add(low(s))).slice(0, 50); }
+const createLabel = a => wordRows(a).length > 1 ? "Создать карточки" : "Создать карточку";
+// Одно слово — сразу карточка, несколько — по очереди
+function addWords(){
+  const a = V.adding; if (!a || a.busy) return;
+  const list = wordRows(a); if (!list.length) return;
+  if (list.length > 1) return bulkCreate();
+  a.text = list[0]; a.bulkRows = [a.text]; createWord();
+}
 async function bulkCreate(){
   const a = V.adding; if (!a || a.busy) return;
-  const seen = new Set(), list = (a.bulkRows||[]).map(s=>s.trim()).filter(s=>s && !seen.has(low(s)) && seen.add(low(s))).slice(0, 50);
+  const list = wordRows(a);
   if (!list.length) return;
   if (!navigator.onLine){ // без интернета — все слова в черновики
     let n = 0; for (const t of list) if (!existingFor(t).length && addDraft(t, a.cat)) n++;
     S.lastCat[S.lang] = a.cat; save(); V.adding = null;
-    return alertMsg(n ? `Сохранено в черновиках: ${n}` : "Эти слова уже есть в словаре или в черновиках.");
+    return alertMsg(n ? `Сохранено в черновиках: ${n}` : "Эти слова уже есть в словаре или в черновиках.", n > 0);
   }
   if (!aiReady()){ a.msg = `<div class="notice warn">Чтобы ИИ создавал карточки, добавьте ключ ИИ в «Меню».</div>`; return render(); }
   // каждое слово проходит те же шаги, что и одно: исправление, варианты, выбор значения, предложение
-  Object.assign(a, {bulk:false, queue:list, qi:0, made:[], skipped:[], failed:[], msg:""});
+  Object.assign(a, {queue:list, qi:0, made:[], skipped:[], failed:[], msg:""});
   nextBulk();
 }
 // Следующее слово из списка (или итог, если слова кончились)
@@ -1889,7 +2164,7 @@ async function bulkWait(text, again = () => analyze(text, false)){
 function bulkStep(kind, what){ const a = V.adding; if (!a?.queue) return false; a.retries = 0; a[kind].push(...[].concat(what));
   if (kind==="made") removeDraft(a.qdrafts?.[a.qi]); // карточка из черновика создана — черновик больше не нужен
   a.qi++; nextBulk(); return true; }
-function alertMsg(m){ V.exMsg = null; V.toast = m; render(); setTimeout(()=>{ V.toast = null; render(); }, 4000); }
+function alertMsg(m, ok){ V.exMsg = null; V.toast = m; V.toastOk = !!ok; render(); setTimeout(()=>{ V.toast = null; render(); }, 4000); }
 
 /* ---------- Практика: свои предложения со словом — сколько угодно, без этапов ---------- */
 // Каждое предложение проверяет ИИ; в карточке ничего не сохраняется — список только на этот раз.
@@ -1991,11 +2266,11 @@ function viewSettings(){
     ${isOpenAI() ? openaiSettings() : isClaude() ? `<label class="set" for="s-ckey">Ключ Claude</label>
     <input class="full" id="s-ckey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставьте ключ API" value="${esc(S.settings.claudeKey||"")}">
     <button class="btn" style="margin-top:10px" data-act="checkckey" ${V.ckeyMsg?.busy?"disabled":""}>Проверить ключ</button>
-    ${V.ckeyMsg ? `<div class="notice ${V.ckeyMsg.ok?"":"warn"}">${esc(V.ckeyMsg.text)}</div>` : ""}</div>` : `
+    ${V.ckeyMsg ? `<div class="notice ${V.ckeyMsg.busy?"":V.ckeyMsg.ok?"ok":"warn"}">${esc(V.ckeyMsg.text)}</div>` : ""}</div>` : `
     <label class="set" for="s-key">Ключ Gemini</label>
     <input class="full" id="s-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставьте ключ API" value="${esc(S.settings.aiKey||"")}">
     <button class="btn" style="margin-top:10px" data-act="checkkey" ${V.keyMsg?.busy?"disabled":""}>Проверить ключ</button>
-    ${V.keyMsg ? `<div class="notice ${V.keyMsg.ok?"":"warn"}">${esc(V.keyMsg.text)}</div>` : ""}</div>`}
+    ${V.keyMsg ? `<div class="notice ${V.keyMsg.busy?"":V.keyMsg.ok?"ok":"warn"}">${esc(V.keyMsg.text)}</div>` : ""}</div>`}
   <div class="card"><b>Резервная копия</b>
     <p class="small muted" style="margin:6px 0 10px">Файл со всеми словами, категориями и прогрессом (обоих языков). Ключ ИИ в файл не попадает.</p>
     <div class="row rate"><button class="btn sec" data-act="export">Скачать копию</button><button class="btn sec" data-act="import">Загрузить копию</button></div>
@@ -2029,7 +2304,7 @@ function render(){
     : V.addCat || V.catRename ? "" : `<button class="fab" data-act="addword">+ Слово</button>`; // не закрывает кнопки формы категории
   // значок «нет сети» — в шапке рядом с флажком языка (см. flagHtml)
   if (saveFailed) h = `<div class="notice warn" role="alert" style="margin-top:calc(12px + env(safe-area-inset-top))"><b>Не удалось сохранить на этом устройстве.</b> Не закрывайте HEYDI: скачайте копию и освободите место.<button class="btn sec" style="margin-top:10px" data-act="export">Скачать копию</button></div>` + h;
-  if (V.toast) h += `<div class="toast">${esc(V.toast)}</div>`;
+  if (V.toast) h += `<div class="toast ${V.toastOk?"ok":""}">${esc(V.toast)}</div>`;
   document.getElementById("app").innerHTML = h;
   renderTabs();
   const f = document.getElementById("newword") || document.getElementById("newcat");
@@ -2090,14 +2365,14 @@ function rate(r){
 
 function createWord(){
   const a = V.adding; if (!a || a.busy) return;
-  const text = (document.getElementById("newword")?.value ?? a.text ?? "").trim();
+  const text = (a.text||"").trim();
   a.text = text; if (!text) return;
     if (!navigator.onLine){ // без интернета — в черновики
     if (existingFor(text).length){ a.msg = `<div class="notice warn">Это слово уже есть в словаре.</div>`; return render(); }
     const ok = addDraft(text, a.cat); V.adding = null;
-    return alertMsg(ok ? "Сохранено в черновике" : `«${text}» уже есть в черновиках.`);
+    return alertMsg(ok ? "Сохранено в черновике" : `«${text}» уже есть в черновиках.`, ok);
   }
-  if (!aiReady()){ a.msg = `<div class="notice warn">Чтобы ИИ создавал карточки, добавьте ключ ИИ в «Меню». <button class="reveal" data-act="gosettings">Открыть настройки</button></div>`; return render(); }
+  if (!aiReady()){ a.msg = `<div class="notice warn">Чтобы ИИ создавал карточки, добавьте ключ ИИ в «Меню». <button class="reveal" data-act="gosettings">Открыть «Меню»</button></div>`; return render(); }
   analyze(text, false);
 }
 async function analyze(text, exact){
@@ -2307,7 +2582,7 @@ async function makeCards(){
   S.lastCat[S.lang] = a.cat; save();
   const from = V.screen; V.adding = null;
   if (ids.length > 1) go({type:"cat", id:a.cat}); else go({type:"word", id:ids[0], from});
-  if (ids.length > 1 || failed.length) alertMsg(`Создано карточек: ${ids.length}` + (failed.length ? `. Не получилось: ${failed.join(", ")} — добавьте слово ещё раз` : ""));
+  if (ids.length > 1 || failed.length) alertMsg(`Создано карточек: ${ids.length}` + (failed.length ? `. Не получилось: ${failed.join(", ")} — добавьте слово ещё раз` : ""), !failed.length);
 }
 async function rewriteExample(wid, i, mode){
   const w = L().words[wid]; if (!w || V.exBusy || V.ref?.busy) return;
@@ -2327,7 +2602,7 @@ function openaiSettings(){
   return `<label class="set" for="s-okey">Ключ ChatGPT</label>
     <input class="full" id="s-okey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставьте ключ API (sk-…)" value="${esc(S.settings.openaiKey||"")}">
     <button class="btn" style="margin-top:10px" data-act="checkokey" ${V.okeyMsg?.busy?"disabled":""}>Проверить ключ</button>
-    ${V.okeyMsg ? `<div class="notice ${V.okeyMsg.ok?"":"warn"}">${esc(V.okeyMsg.text)}</div>` : ""}</div>`;
+    ${V.okeyMsg ? `<div class="notice ${V.okeyMsg.busy?"":V.okeyMsg.ok?"ok":"warn"}">${esc(V.okeyMsg.text)}</div>` : ""}</div>`;
 }
 async function checkOpenAIKey(){
   const el = document.getElementById("s-okey"); S.settings.openaiKey = (el?.value||"").trim(); save();
@@ -2405,7 +2680,7 @@ document.addEventListener("click", e => {
   if (t.dataset.find !== undefined) return pickFound(V.adding?.find?.list[+t.dataset.find]);
   if (t.dataset.alt !== undefined && V.adding?.res){ const x = V.adding.res.alternatives[+t.dataset.alt]; if (x) analyze(x.headword, true); return; }
   if (t.dataset.exm) return rewriteExample(t.dataset.exw, +t.dataset.exi, t.dataset.exm);
-  if (t.dataset.bdel !== undefined && V.adding?.bulkRows){ V.adding.bulkRows.splice(+t.dataset.bdel, 1); if (!V.adding.bulkRows.length) V.adding.bulkRows.push(""); return render(); }
+  if (t.dataset.bdel !== undefined && V.adding?.bulkRows){ V.adding.bulkRows.splice(+t.dataset.bdel, 1); if (V.adding.bulkRows.length) return render(); V.adding.bulkRows.push(""); V.adding.text = ""; render(); return focusRow(0); }
   const a = t.dataset.act;
   if (a==="back") return back();
   if (a==="delask"){ V.delAsk = V.screen.id; render(); window.scrollTo(0, document.body.scrollHeight); return; }
@@ -2444,8 +2719,8 @@ document.addEventListener("click", e => {
   }
   if (a==="unskip"){ const w = L().words[V.screen?.id]; if (!w) return;
     w.backAt = Date.now(); // чтобы при синхронизации было видно, что это позже прошлых повторений
-    if (w.status==="skipped"){ w.status="new"; w.stage=0; w.due=0; delete w.knownAt; save(); alertMsg("Слово снова среди новых — появится в «Учить новые слова»"); }
-    else { w.status="learning"; w.stage=0; w.due=Date.now(); delete w.knownAt; save(); alertMsg("Слово снова на повторении — уже в «Повторить слова»"); } // полностью выученное — лестница заново
+    if (w.status==="skipped"){ w.status="new"; w.stage=0; w.due=0; delete w.knownAt; save(); alertMsg("Слово снова среди новых — появится в «Учить новые слова»", true); }
+    else { w.status="learning"; w.stage=0; w.due=Date.now(); delete w.knownAt; save(); alertMsg("Слово снова на повторении — уже в «Повторить слова»", true); } // полностью выученное — лестница заново
     return render(); }
   if (a==="theme"){ S.settings.theme = isDark() ? "light" : "dark"; save(); applyTheme(); render(); return; }
   if (a==="searchclear"){ V.search = ""; render(); document.getElementById("searchq")?.focus(); return; }
@@ -2457,23 +2732,23 @@ document.addEventListener("click", e => {
   if (a==="editcard"){ if (V.ref?.busy) return; V.editCard = V.screen.id; V.editCats = null; render(); window.scrollTo(0,0); return; }
   if (a==="editcancel"){ V.editCard = null; return render(); }
   if (a==="editsave") return saveEdit(V.screen.id);
-  if (a==="bulkon"){ V.adding.bulk = true; V.adding.msg = ""; V.adding.bulkRows = V.adding.bulkRows || [V.adding.text||""]; render(); focusRow(V.adding.bulkRows.length-1); return; }
+  if (a?.startsWith("chat")) return chatAct(a, t);
   if (a==="browadd"){ V.adding.bulkRows.push(""); render(); focusRow(V.adding.bulkRows.length-1); return; }
-  if (a==="bulkoff"){ V.adding.bulk = false; V.adding.msg = ""; return render(); }
-  if (a==="bulkgo") return bulkCreate();
   if (a==="bskip"){ const ad = V.adding; return bulkStep("skipped", ad.text); }
   if (a==="addcat"){ V.addCat=true; V.catForm={name:"", icon:""}; return render(); }
   if (a==="cancelcat"){ V.addCat=false; return render(); }
   if (a==="savecat"){ const n=document.getElementById("newcat").value.trim(); if(!n) return; const c={id:uid(),name:n}; setIcon(c); L().cats.push(c); S.lastCat[S.lang]=c.id; save(); V.addCat=false; return render(); }
   if (a==="addword"){ V.adding={text:"", cat:defaultAddCat()}; return render(); }
   if (a==="ddtoggle"){ V.dd = V.dd===t.dataset.dd ? null : t.dataset.dd; render(); const o=document.querySelector(".catlist .on"); if (o) o.parentElement.scrollTop = o.offsetTop - (o.parentElement.clientHeight - o.offsetHeight)/2; return; }
-  if (a==="addcatdd" && V.adding){ V.adding.catOpen=!V.adding.catOpen; render(); const o=document.querySelector(".catlist .on"); if (o) o.parentElement.scrollTop = o.offsetTop - (o.parentElement.clientHeight - o.offsetHeight)/2; return; }
+  if (a==="addcatdd" && V.adding){ V.adding.catOpen=!V.adding.catOpen; return render(); }
   if (a==="more") return moreOptions();
   if (a==="findforce" && V.adding?.find){ const ad = V.adding; ad.res = {headword:ad.find.text, correction:"", alternatives:[], senses:[]}; ad.find = null; ad.ownOpen = false; return makeCards(); }
   if (a==="ownopen" && V.adding){ V.adding.ownOpen = true; V.adding.msg = ""; render(); document.getElementById("ownsense")?.focus(); return; }
   if (a==="ownadd") return addOwnSense();
   if (a==="ownforce") return addOwnSense(true);
   if (a==="simpletoggle" && V.adding){ V.adding.simpleOpen = !V.adding.simpleOpen; return render(); }
+  if (a==="canceladd" && t.classList.contains("backdrop") && !V.adding?.queue && !V.adding?.chat && !V.adding?.res && V.adding?.bulkRows && wordRows(V.adding).length > 1){ const ad = V.adding;
+    ask("Закрыть?", ["Вписанные слова не сохранятся."], "Закрыть", true).then(ok => { if (ok && V.adding===ad){ V.adding = null; render(); } }); return; }
   if (a==="canceladd"){ V.adding=null; return render(); }
   // черновики
   if (a==="draftsgo") return startDrafts([...drafts()]);
@@ -2487,7 +2762,7 @@ document.addEventListener("click", e => {
   if (a==="draftcancel"){ V.draftEdit = null; return render(); }
   if (a==="draftsave"){ const d = drafts().find(x=>x.id===V.draftOpen), v = (document.getElementById("draftin")?.value||"").trim(); if (d && v){ d.text = v; save(); } V.draftEdit = null; return render(); }
   if (a==="draftdel"){ removeDraft(V.draftOpen); V.draftOpen = null; return render(); }
-  if (a==="createword") return createWord();
+  if (a==="createword") return addWords();
   if (a==="makecards") return makeCards();
   if (a==="checkkey") return checkKey();
   if (a==="checkckey") return checkClaudeKey();
@@ -2518,10 +2793,9 @@ document.addEventListener("paste", e => {
   V.adding.bulkRows.splice(i, 1, ...(t.value.trim() ? [t.value, ...lines] : lines)); render(); focusRow(i + lines.length - (t.value.trim()?0:1));
 });
 document.addEventListener("keydown", e => {
-  if (e.key!=="Enter") return;
-  if (e.target.id==="newword"){ e.preventDefault(); createWord(); }
+  if (e.key!=="Enter" || e.isComposing) return;
   if (e.target.id==="ownsense"){ e.preventDefault(); addOwnSense(); }
-  if (e.target.dataset?.brow !== undefined && V.adding?.bulkRows){ e.preventDefault(); const i = +e.target.dataset.brow; V.adding.bulkRows[i] = e.target.value; if (i === V.adding.bulkRows.length-1){ if (!e.target.value.trim()) return; V.adding.bulkRows.push(""); render(); } focusRow(i+1); }
+  if (e.target.dataset?.brow !== undefined && V.adding?.bulkRows){ e.preventDefault(); const i = +e.target.dataset.brow; V.adding.bulkRows[i] = e.target.value; if (i === V.adding.bulkRows.length-1){ if (!e.target.value.trim()) return e.target.blur(); V.adding.bulkRows.push(""); render(); } focusRow(i+1); }
   if (e.target.id==="a-pass"){ e.preventDefault(); doAuth("in"); }
   if (e.target.id==="tin" && !e.shiftKey){ e.preventDefault(); practiceCheck(); }
   if (e.target.id==="catname"){ e.preventDefault(); document.querySelector('[data-act="catrensave"]').click(); }
@@ -2536,7 +2810,7 @@ document.addEventListener("input", e => {
   if (t.dataset.brow !== undefined && V.adding?.bulkRows){
     const i = +t.dataset.brow, lines = t.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
     if (lines.length > 1){ V.adding.bulkRows.splice(i, 1, ...lines); render(); focusRow(i + lines.length - 1); } // вставили список — раскладываем по полям
-    else V.adding.bulkRows[i] = t.value;
+    else { V.adding.bulkRows[i] = t.value; const b = document.querySelector('[data-act="createword"]'); if (b) b.textContent = createLabel(V.adding); }
   }
   if (t.id==="searchq"){ V.search = t.value; const pos = t.selectionStart; render(); const f = document.getElementById("searchq"); if (f){ f.focus(); f.setSelectionRange(pos, pos); } }
   if (t.id==="tin" && V.screen?.type==="practice"){ V.screen.text = t.value; }
