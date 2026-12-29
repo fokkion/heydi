@@ -16,6 +16,7 @@
 :root{
   --bg:#f6f5f2; --surface:#ffffff; --surface2:#efede8; --text:#1d1d1f; --muted:#6b6b70;
   --line:#e2dfd8; --accent:#2f5bd3; --accent-text:#ffffff; --good:#2e8b57; --warn:#c7851a; --bad:#c43d3d;
+  --k0:#2f5bd3; --k1:#b3541e; --k2:#23794a; --k3:#b83a62; --k4:#7a4bc2; --k5:#94690a; --k6:#0f7c8a; --k7:#b3372f; /* цвета значков категорий */
   --radius:14px;
 }
 /* Тема: по умолчанию как в системе; значок в «Меню» включает светлую или тёмную принудительно */
@@ -23,11 +24,13 @@
   :root:not([data-theme="light"]){
     --bg:#141416; --surface:#1e1e21; --surface2:#28282c; --text:#f2f2f4; --muted:#9a9aa2;
     --line:#333338; --accent:#6d8ff0; --accent-text:#0f1220; --good:#5cbf86; --warn:#e0a84a; --bad:#e46a6a;
+    --k0:#7d9cf5; --k1:#ee9a5f; --k2:#5cbf86; --k3:#ef85a5; --k4:#b394ee; --k5:#e0b24a; --k6:#4fc0cf; --k7:#f0807a;
   }
 }
 :root[data-theme="dark"]{
   --bg:#141416; --surface:#1e1e21; --surface2:#28282c; --text:#f2f2f4; --muted:#9a9aa2;
   --line:#333338; --accent:#6d8ff0; --accent-text:#0f1220; --good:#5cbf86; --warn:#e0a84a; --bad:#e46a6a;
+  --k0:#7d9cf5; --k1:#ee9a5f; --k2:#5cbf86; --k3:#ef85a5; --k4:#b394ee; --k5:#e0b24a; --k6:#4fc0cf; --k7:#f0807a;
   color-scheme:dark;
 }
 :root[data-theme="light"]{color-scheme:light}
@@ -70,6 +73,18 @@ input.full,textarea.full{width:100%;padding:12px 16px;border:1px solid var(--lin
 .chip.draft{color:var(--warn)}
 .draftbox{display:block;cursor:default}
 .draftbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cico{position:relative;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:none;border-radius:11px;overflow:hidden}
+.cico::before{content:"";position:absolute;inset:0;background:currentColor;opacity:.15}
+.cico svg{position:relative;width:23px;height:23px}
+.cico.sm{width:26px;height:26px;border-radius:8px}
+.cico.sm svg{width:17px;height:17px}
+.cname{display:flex;align-items:center;gap:12px;min-width:0;overflow-wrap:anywhere}
+.cname.sm{gap:9px}
+.catname{display:flex;align-items:center;gap:10px}
+.catname .full{flex:1;min-width:0}
+.cicos{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;justify-items:center}
+.cicos button{border:2px solid transparent;border-radius:15px;padding:2px;background:none;line-height:0}
+.cicos button.on{border-color:var(--accent)}
 .addbtn{border:1px dashed var(--line);background:none;border-radius:12px;padding:12px 16px;width:100%;text-align:left;color:var(--accent);font-weight:600}
 h2{font-size:17px;margin:20px 0 4px;padding-left:17px}
 h3{font-size:14px;margin:16px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
@@ -103,6 +118,10 @@ ul.plain li{padding:6px 0}
 textarea.note{width:100%;min-height:70px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface2);resize:vertical}
 .front{text-align:center;padding:40px 16px}
 .front .w-word{font-size:34px}
+.goal p{margin:14px 0 0}
+.goal b{display:block;font-size:24px;margin-top:2px}
+.goal-t{font-size:28px;font-weight:700}
+.target{display:block;width:76px;height:76px;margin:0 auto 20px;color:var(--accent)}
 .notice{background:var(--surface2);border-radius:12px;padding:12px 17px;font-size:14px;margin:12px 0}
 .notice.warn{border-left:4px solid var(--warn);padding-left:13px}
 .hint{padding:0 17px}
@@ -1147,6 +1166,67 @@ function learnSelName(sel){
   if (sel.length > 2) return `${sel.length} ${plural(sel.length, "категория", "категории", "категорий")}`;
   return sel.map(catName).join(", ");
 }
+/* ---------- Значки категорий ---------- */
+// Рисунки — Tabler Icons (tabler.io/icons), лицензия MIT, © Paweł Kuna. Ключ: [подпись, обычный цвет 0–7, линии через |]
+const CAT_ICONS = {
+  "book":["Книга",0,"M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0|M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0|M3 6l0 13|M12 6l0 13|M21 6l0 13"],
+  "books":["Книги",4,"M5 4m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z|M9 4m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z|M5 8h4|M9 16h4|M13.803 4.56l2.184 -.53c.562 -.135 1.133 .19 1.282 .732l3.695 13.418a1.02 1.02 0 0 1 -.634 1.219l-.133 .041l-2.184 .53c-.562 .135 -1.133 -.19 -1.282 -.732l-3.695 -13.418a1.02 1.02 0 0 1 .634 -1.219l.133 -.041z|M14 9l4 -1|M16 16l3.923 -.98"],
+  "school":["Учёба",2,"M22 9l-10 -4l-10 4l10 4l10 -4v6|M6 10.6v5.4a6 3 0 0 0 12 0v-5.4"],
+  "message":["Разговор",0,"M8 9h8|M8 13h6|M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z"],
+  "movie":["Фильмы",4,"M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z|M8 4l0 16|M16 4l0 16|M4 8l4 0|M4 16l4 0|M4 12l16 0|M16 8l4 0|M16 16l4 0"],
+  "music":["Музыка",3,"M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0|M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0|M9 17v-13h10v13|M9 8h10"],
+  "plane":["Самолёт",1,"M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3z"],
+  "map-pin":["Место",3,"M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0|M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"],
+  "compass":["Компас",0,"M8 16l2 -6l6 -2l-2 6l-6 2|M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0|M12 3l0 2|M12 19l0 2|M3 12l2 0|M19 12l2 0"],
+  "home":["Дом",1,"M5 12l-2 0l9 -9l9 9l-2 0|M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7|M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"],
+  "building":["Город",4,"M3 21l18 0|M9 8l1 0|M9 12l1 0|M9 16l1 0|M14 8l1 0|M14 12l1 0|M14 16l1 0|M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16"],
+  "car":["Машина",3,"M7 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0|M17 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0|M5 17h-2v-6l2 -5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0h-6m-6 -6h15m-6 0v-5"],
+  "tools-kitchen-2":["Еда",3,"M19 3v12h-5c-.023 -3.681 .184 -7.406 5 -12zm0 12v6h-1v-3m-10 -14v17m-3 -17v3a3 3 0 1 0 6 0v-3"],
+  "apple":["Яблоко",2,"M4 11.319c0 3.102 .444 5.319 2.222 7.978c1.351 1.797 3.156 2.247 5.08 .988c.426 -.268 .97 -.268 1.397 0c1.923 1.26 3.728 .809 5.079 -.988c1.778 -2.66 2.222 -4.876 2.222 -7.977c0 -2.661 -1.99 -5.32 -4.444 -5.32c-1.267 0 -2.41 .693 -3.22 1.44a.5 .5 0 0 1 -.672 0c-.809 -.746 -1.953 -1.44 -3.22 -1.44c-2.454 0 -4.444 2.66 -4.444 5.319|M7 12c0 -1.47 .454 -2.34 1.5 -3|M12 7c0 -1.2 .867 -4 3 -4"],
+  "coffee":["Кофе",1,"M3 14c.83 .642 2.077 1.017 3.5 1c1.423 .017 2.67 -.358 3.5 -1c.83 -.642 2.077 -1.017 3.5 -1c1.423 -.017 2.67 .358 3.5 1|M8 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2|M12 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2|M3 10h14v5a6 6 0 0 1 -6 6h-2a6 6 0 0 1 -6 -6v-5z|M16.746 16.726a3 3 0 1 0 .252 -5.555"],
+  "shopping-cart":["Покупки",0,"M6 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0|M17 19m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0|M17 17h-11v-14h-2|M6 5l14 1l-1 7h-13"],
+  "shirt":["Одежда",4,"M15 4l6 2v5h-3v8a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1v-8h-3v-5l6 -2a3 3 0 0 0 6 0"],
+  "gift":["Подарок",3,"M3 8m0 1a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1z|M12 8l0 13|M19 12v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-7|M7.5 8a2.5 2.5 0 0 1 0 -5a4.8 8 0 0 1 4.5 5a4.8 8 0 0 1 4.5 -5a2.5 2.5 0 0 1 0 5"],
+  "briefcase":["Работа",5,"M3 7m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z|M8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2|M12 12l0 .01|M3 13a20 20 0 0 0 18 0"],
+  "cash":["Деньги",2,"M7 15h-3a1 1 0 0 1 -1 -1v-8a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v3|M7 9m0 1a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1z|M12 14a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"],
+  "device-laptop":["Компьютер",0,"M3 19l18 0|M5 6m0 1a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1z"],
+  "ball-football":["Спорт",2,"M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0|M12 7l4.76 3.45l-1.76 5.55h-6l-1.76 -5.55z|M12 7v-4m3 13l2.5 3m-.74 -8.55l3.74 -1.45m-11.44 7.05l-2.56 2.95m.74 -8.55l-3.74 -1.45"],
+  "heart":["Сердце",3,"M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"],
+  "pill":["Здоровье",1,"M4.5 12.5l8 -8a4.94 4.94 0 0 1 7 7l-8 8a4.94 4.94 0 0 1 -7 -7|M8.5 8.5l7 7"],
+  "users":["Люди",5,"M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0|M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2|M16 3.13a4 4 0 0 1 0 7.75|M21 21v-2a4 4 0 0 0 -3 -3.85"],
+  "brain":["Мозг",3,"M15.5 13a3.5 3.5 0 0 0 -3.5 3.5v1a3.5 3.5 0 0 0 7 0v-1.8|M8.5 13a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1 -7 0v-1.8|M17.5 16a3.5 3.5 0 0 0 0 -7h-.5|M19 9.3v-2.8a3.5 3.5 0 0 0 -7 0|M6.5 16a3.5 3.5 0 0 1 0 -7h.5|M5 9.3v-2.8a3.5 3.5 0 0 1 7 0v10"],
+  "paw":["Животные",1,"M14.7 13.5c-1.1 -2 -1.441 -2.5 -2.7 -2.5c-1.259 0 -1.736 .755 -2.836 2.747c-.942 1.703 -2.846 1.845 -3.321 3.291c-.097 .265 -.145 .677 -.143 .962c0 1.176 .787 2 1.8 2c1.259 0 3 -1 4.5 -1s3.241 1 4.5 1c1.013 0 1.8 -.823 1.8 -2c0 -.285 -.049 -.697 -.146 -.962c-.475 -1.451 -2.512 -1.835 -3.454 -3.538z|M20.188 8.082a1.039 1.039 0 0 0 -.406 -.082h-.015c-.735 .012 -1.56 .75 -1.993 1.866c-.519 1.335 -.28 2.7 .538 3.052c.129 .055 .267 .082 .406 .082c.739 0 1.575 -.742 2.011 -1.866c.516 -1.335 .273 -2.7 -.54 -3.052z|M9.474 9c.055 0 .109 0 .163 -.011c.944 -.128 1.533 -1.346 1.32 -2.722c-.203 -1.297 -1.047 -2.267 -1.932 -2.267c-.055 0 -.109 0 -.163 .011c-.944 .128 -1.533 1.346 -1.32 2.722c.204 1.293 1.048 2.267 1.933 2.267z|M16.456 6.733c.214 -1.376 -.375 -2.594 -1.32 -2.722a1.164 1.164 0 0 0 -.162 -.011c-.885 0 -1.728 .97 -1.93 2.267c-.214 1.376 .375 2.594 1.32 2.722c.054 .007 .108 .011 .162 .011c.885 0 1.73 -.974 1.93 -2.267z|M5.69 12.918c.816 -.352 1.054 -1.719 .536 -3.052c-.436 -1.124 -1.271 -1.866 -2.009 -1.866c-.14 0 -.277 .027 -.407 .082c-.816 .352 -1.054 1.719 -.536 3.052c.436 1.124 1.271 1.866 2.009 1.866c.14 0 .277 -.027 .407 -.082z"],
+  "leaf":["Природа",2,"M5 21c.5 -4.5 2.5 -8 7 -10|M9 18c6.218 0 10.5 -3.288 11 -12v-2h-4.014c-9 0 -11.986 4 -12 9c0 1 0 3 2 5h3z"],
+  "sun":["Погода",5,"M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0|M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"],
+  "palette":["Искусство",4,"M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25|M8.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0|M12.5 7.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0|M16.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"],
+  "camera":["Камера",0,"M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2|M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"],
+  "flask":["Наука",2,"M9 3l6 0|M10 9l4 0|M10 3v6l-4 11a.7 .7 0 0 0 .5 1h11a.7 .7 0 0 0 .5 -1l-4 -11v-6"],
+  "planet":["Космос",4,"M18.816 13.58c2.292 2.138 3.546 4 3.092 4.9c-.745 1.46 -5.783 -.259 -11.255 -3.838c-5.47 -3.579 -9.304 -7.664 -8.56 -9.123c.464 -.91 2.926 -.444 5.803 .805|M12 12m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"],
+  "clock":["Время",5,"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0|M12 7v5l3 3"],
+  "star":["Звезда",1,"M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z"]
+};
+const FOLDER = "M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2", CAT_COLORS = 8;
+const iconOf = c => Object.hasOwn(CAT_ICONS, c?.icon||"") ? CAT_ICONS[c.icon] : null; // нет значка или он незнакомый — серая папка
+function catIcon(c, cls=""){
+  const ic = iconOf(c), k = ic && (Number.isInteger(c.color) && c.color >= 0 && c.color < CAT_COLORS ? c.color : ic[1]);
+  return `<span class="cico ${cls}" style="color:var(${ic ? "--k"+k : "--muted"})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${(ic ? ic[2] : FOLDER).split("|").map(d=>`<path d="${d}"/>`).join("")}</svg></span>`;
+}
+// Цвет значка: обычный, а если такой значок уже есть у другой категории — следующий свободный, чтобы их не путать
+function iconColor(icon, catId){
+  const own = L().cats.find(c=>c.id===catId); if (own?.icon===icon && Number.isInteger(own.color)) return own.color;
+  const used = Array(CAT_COLORS).fill(0); L().cats.forEach(c=>{ if (c.id!==catId && c.icon===icon) used[c.color ?? CAT_ICONS[icon][1]]++; });
+  const order = used.map((_,i)=>(CAT_ICONS[icon][1]+i) % CAT_COLORS), least = Math.min(...used);
+  return order.find(i=>used[i]===least);
+}
+// Название и значок: новая категория или «Изменить». V.catForm = {id, name, icon, color}
+function catForm(inputId, cancel, save, saveText){
+  const f = V.catForm;
+  return `<div class="card"><div class="catname">${catIcon(f)}<input class="full" id="${inputId}" value="${esc(f.name)}" placeholder="Название категории" maxlength="60"></div>
+    <div class="set small" style="margin:14px 0 8px">Значок</div>
+    <div class="cicos">${["", ...Object.keys(CAT_ICONS)].map(k=>{ const label = k ? CAT_ICONS[k][0] : "Без значка"; return `<button data-cico="${k}" class="${k===(f.icon||"")?"on":""}" aria-label="${label}" title="${label}" aria-pressed="${k===(f.icon||"")}">${catIcon(k ? {icon:k, color:iconColor(k, f.id)} : null)}</button>`; }).join("")}</div>
+    <div class="row rate" style="margin-top:14px"><button class="btn sec" data-act="${cancel}">Отмена</button><button class="btn" data-act="${save}">${saveText}</button></div></div>`;
+}
+function setIcon(c){ const f = V.catForm; if (f.icon){ c.icon = f.icon; c.color = f.color; } else { delete c.icon; delete c.color; } }
 function catName(id){ const c = L().cats.find(c=>c.id===id); return c ? c.name : "—"; }
 function isKnown(w){ return w.status==="skipped" || (w.status==="learning" && w.stage>=KNOWN_STAGE); }
 function statusChip(w){
@@ -1164,6 +1244,8 @@ function reviewPool(catId){
 }
 function newWords(catId){ return words().filter(w=>inCat(w,catId) && w.status==="new").sort((a,b)=>a.added-b.added); }
 function newLeft(){ return Math.max(0, S.settings.newPerDay - startedToday()); }
+// «Добавить ещё новых слов» сверх нормы: шаги кнопок − / + и последний шаг — все оставшиеся слова
+function moreSteps(){ const n = newWords(learnSel()).length; return [...NEW_STEPS.filter(x=>x<n), Math.min(n, NEW_STEPS.at(-1))]; }
 function streak(){
   let n=0, t=dayStart();
   const active = k => { const d=LOG()[k]; return d && (d.reviews>0 || d.started>0 || d.trained>0); };
@@ -1284,7 +1366,7 @@ function plural(n,a,b,c){ const m10=n%10, m100=n%100; return m10===1&&m100!==11?
 function viewLearn(){
   const sel = learnSel();
   const nw = newWords(sel), rp = reviewPool(sel);
-  const canNew = Math.min(nw.length, newLeft());
+  const canNew = Math.min(nw.length, newLeft()), over = nw.length && !newLeft(); // over — норма выполнена, а слова ещё есть
   let h = header("",{flag:true, left:`<span class="cat-title">Категория</span>`});
   const dn = drafts().length;
   if (dn) h += `<div class="notice draftbar"><span>Черновики: <b>${draftWord(dn)}</b></span><button class="reveal" data-act="draftsgo">Создать карточки</button></div>`;
@@ -1292,13 +1374,13 @@ function viewLearn(){
   h += `<button class="full catsel catpick" data-act="catpick"><span>${esc(learnSelName(sel))}</span><span class="muted">▾</span></button>`
     + (pick ? `<div class="card catpicker">
       <label class="mean"><input type="checkbox" data-cpick="all" ${pick.size?"":"checked"}><span><b>Все слова</b></span></label>
-      ${L().cats.map(c=>`<label class="mean"><input type="checkbox" data-cpick="${c.id}" ${pick.has(c.id)?"checked":""}><span>${esc(c.name)} <span class="muted small">${words().filter(w=>w.cats.includes(c.id)).length}</span></span></label>`).join("")}
+      ${L().cats.map(c=>`<label class="mean"><input type="checkbox" data-cpick="${c.id}" ${pick.has(c.id)?"checked":""}>${catIcon(c, "sm")}<span>${esc(c.name)} <span class="muted small">${words().filter(w=>w.cats.includes(c.id)).length}</span></span></label>`).join("")}
       <div class="row rate" style="margin-top:10px"><button class="btn sec" data-act="catpickcancel">Отмена</button><button class="btn" data-act="catpickok">Готово</button></div></div>` : "")
     + `<div style="margin-top:16px">
-      <button class="btn" data-act="startnew" ${canNew?"":"disabled"}>Учить новые слова${canNew?` (${canNew})`:""}</button>
+      <button class="btn" data-act="startnew" ${canNew||over?"":"disabled"}>Учить новые слова${canNew?` (${canNew})`:""}</button>
       <button class="btn sec" data-act="startreview" ${rp.length?"":"disabled"}>Повторить слова${rp.length?` (${rp.length})`:""}</button>
     </div>`;
-  if (!canNew && nw.length && !newLeft()) h += `<p class="small muted hint">Дневная норма новых слов (${S.settings.newPerDay}) выполнена. Изменить можно в «Меню».</p>`;
+  if (over) h += `<p class="small muted hint">Дневная норма новых слов (${S.settings.newPerDay}) выполнена.</p>`;
   if (!nw.length && !rp.length) h += `<p class="small muted hint">${words().filter(w=>inCat(w,sel)).length ? "На сегодня всё. Новых слов нет, повторять пока нечего." : "Здесь пока нет слов. Добавьте их в «Словаре»."}</p>`;
 
   return h + viewProgress(sel);
@@ -1316,9 +1398,9 @@ function viewDict(){
     }
   }
   h += `<div class="list">${L().cats.map(c=>{ const n=words().filter(w=>w.cats.includes(c.id)).length; const k = words().filter(w=>w.cats.includes(c.id) && isKnown(w)).length, p = n ? Math.round(k*100/n) : 0;
-      return `<button class="item" data-cat="${c.id}"><span>${esc(c.name)}</span><span class="catr"><span class="catp">${p}%</span><span class="muted small catn">${n} ›</span></span></button>`; }).join("") || `<div class="item muted">Категорий пока нет</div>`}</div>`;
+      return `<button class="item" data-cat="${c.id}"><span class="cname">${catIcon(c)}<span>${esc(c.name)}</span></span><span class="catr"><span class="catp">${p}%</span><span class="muted small catn">${n} ›</span></span></button>`; }).join("") || `<div class="item muted">Категорий пока нет</div>`}</div>`;
   h += V.addCat
-    ? `<div class="card"><input class="full" id="newcat" placeholder="Название категории, например книга" maxlength="60"><div class="row" style="margin-top:10px"><button class="btn sec" data-act="cancelcat">Отмена</button><button class="btn" data-act="savecat">Создать</button></div></div>`
+    ? catForm("newcat", "cancelcat", "savecat", "Создать")
     : `<button class="addbtn" data-act="addcat">+ Добавить категорию</button>`;
   return h;
 }
@@ -1337,8 +1419,8 @@ function addFormInner(){
   const a = V.adding;
   if (!L().cats.length) return `<div class="card"><div class="notice" style="margin-top:0">Сначала создайте категорию: «+ Добавить категорию».</div><button class="btn sec" data-act="canceladd">Закрыть</button></div>`;
   const catSel = `<div class="set small" style="margin:12px 0 4px">В категорию</div>
-    <button class="catdd ${a.catOpen?"open":""}" data-act="addcatdd"><span>${esc(L().cats.find(c=>c.id===a.cat)?.name || "Выберите категорию")}</span><span class="chev">▾</span></button>
-    ${a.catOpen ? `<div class="catlist">${L().cats.map(c=>`<button data-addcat="${c.id}" class="${c.id===a.cat?"on":""}"><span>${esc(c.name)}</span>${c.id===a.cat?"<span>✓</span>":""}</button>`).join("")}</div>` : ""}`;
+    <button class="catdd ${a.catOpen?"open":""}" data-act="addcatdd"><span class="cname sm">${L().cats.some(c=>c.id===a.cat) ? catIcon(L().cats.find(c=>c.id===a.cat), "sm") : ""}<span>${esc(L().cats.find(c=>c.id===a.cat)?.name || "Выберите категорию")}</span></span><span class="chev">▾</span></button>
+    ${a.catOpen ? `<div class="catlist">${L().cats.map(c=>`<button data-addcat="${c.id}" class="${c.id===a.cat?"on":""}"><span class="cname sm">${catIcon(c, "sm")}<span>${esc(c.name)}</span></span>${c.id===a.cat?"<span>✓</span>":""}</button>`).join("")}</div>` : ""}`;
   if (a.busy) return `<div class="card"><div class="busy"><span class="spin"></span>${esc(a.busy)}</div><button class="btn sec" data-act="canceladd" style="margin-top:12px">Отмена</button></div>`;
   if (a.res || a.find){
     const moreBtn = `<span class="headbtns">${a.more==="more" ? `<span class="spin exspin" title="ИИ ищет другие варианты"></span>` : `<button class="iconbtn editbtn" data-act="more" aria-label="Найти другие варианты" title="Найти другие варианты" ${a.more?"disabled":""}>${REFRESH}</button>`}</span>`;
@@ -1362,23 +1444,20 @@ function addFormInner(){
         ${easyN ? `<button class="mean simplerow" data-act="simpletoggle"><span>Простые слова (${easyN})</span><span>${a.simpleOpen?"▴":"▾"}</span></button>${a.simpleOpen ? r.items.slice(r.main).map((it,i)=>row(it, i+r.main)).join("") : ""}` : ""}
         ${a.msg||""}${catSel}<div class="row rate" style="margin-top:12px"><button class="btn sec" data-act="canceladd">Отмена</button><button class="btn" data-act="makecards" ${a.picked.size && !a.more ? "" : "disabled"}>Создать${a.picked.size>1?` (${a.picked.size})`:""}</button></div></div>`;
     }
-    const r = a.res, ex = existingFor(r.headword), multi = (r.senses||[]).length > 1 || a.extra;
-    const block = a.extra ? null : wholeCard(r), here = block && block.cats.includes(a.cat);
+    const r = a.res, ex = existingFor(r.headword), multi = askSense(a);
+    const block = ex.find(w=>!w.card.sense), here = block && block.cats.includes(a.cat);
     let h = `<div class="card"><div class="w-top"><div class="w-head"><span class="w-word" style="font-size:24px">${esc(r.headword)}</span> ${spk(r.headword)}</div>${moreBtn}</div>`;
     if (r.correction) h += `<p class="small muted" style="margin:6px 0 0">Вы ввели: <b>${esc(a.text)}</b> → ${esc(r.correction)}</p>`;
     if ((r.alternatives||[]).length) h += `<div class="notice">Может, вы имели в виду: ${r.alternatives.map((x,i)=>`<button class="reveal" data-alt="${i}">${esc(x.headword)}</button> — ${esc(x.note)}`).join("; ")}</div>`;
-    if (block){
-      h += `<div class="notice warn">${here ? "Это слово уже есть в этой категории." : `Это слово уже есть в категории «${esc(block.cats.map(catName).join("», «"))}».`}</div>`;
-      return h + own + (a.msg||"") + catSel + `<div class="row" style="margin-top:12px"><button class="btn sec" data-act="canceladd">Отмена</button>${here ? "" : `<button class="btn" data-addhere="${block.id}">Добавить и сюда</button>`}</div></div>`;
-    }
+    if (block) h += `<div class="notice warn">${here ? "Это слово уже есть в этой категории." : `Это слово уже есть в категории «${esc(block.cats.map(catName).join("», «"))}». <button class="reveal" data-addhere="${block.id}">Добавить и сюда</button>`}${multi ? `<br>Можно сделать отдельную карточку для нужного значения.` : ""}</div>`;
     if (multi){
       const has = s => senseCard(s, ex);
-      h += `<div class="small" style="margin:12px 0 2px;font-weight:600">В каком значении? <span class="muted" style="font-weight:400">Можно отметить несколько</span></div>` + r.senses.map((s,i)=>{ const w = has(s);
+      h += `<div class="small" style="margin:12px 0 2px;font-weight:600">В каком значении?${r.senses.length > 1 ? ` <span class="muted" style="font-weight:400">Можно отметить несколько</span>` : ""}</div>` + r.senses.map((s,i)=>{ const w = has(s);
         return `<label class="mean ${w?"dis":""}"><input type="checkbox" data-pick="${i}" ${a.pick?.has(i)?"checked":""} ${w?"disabled":""}><span><b>${esc(s.ru)}</b> <span class="muted small">${esc(s.level)}${w?" · уже есть":""}</span>${w && !w.cats.includes(a.cat) ? ` <button class="reveal" data-addhere="${w.id}">добавить и сюда</button>` : ""}</span></label>`; }).join("") + own + (a.msg||"")
         + (a.pick?.size > 1 ? `<div style="margin-top:12px">${seg("merge", [["sep","Отдельные карточки"],["one","Одна карточка"]], a.merge ? "one" : "sep")}</div>` : "");
     }
     else h += own + (a.msg||"");
-    const nCards = !multi ? 1 : a.merge ? Math.min(1, a.pick?.size||0) : a.pick?.size||0;
+    const nCards = !multi ? (ex.length ? 0 : 1) : a.merge ? Math.min(1, a.pick?.size||0) : a.pick?.size||0;
     h += catSel + `<div class="row" style="margin-top:12px"><button class="btn sec" data-act="canceladd">Отмена</button><button class="btn" data-act="makecards" ${nCards && !a.more ? "" : "disabled"}>${nCards>1 ? `Создать (${nCards})` : "Создать карточку"}</button></div></div>`;
 
     return h;
@@ -1407,6 +1486,8 @@ function senseCard(s, ex){
   if (s.has && L().words[s.has]) return L().words[s.has];
   return ex.find(w=>sensesOf(w.card).some(x=>x.toLowerCase()===s.ru.toLowerCase()));
 }
+// Показывать ли список значений: их несколько, слово уже есть в словаре или идёт список слов (там спрашиваем о каждом)
+function askSense(a){ const n = (a.res.senses||[]).length; return n > 1 || !!a.extra || (n > 0 && (!!a.queue || existingFor(a.res.headword).length > 0)); }
 const SCH_MATCH = OBJ({matches:ARR({type:"INTEGER"})});
 async function matchSenses(head, senses, cards){
   const known = cards.flatMap(w=>sensesOf(w.card).map(ru=>({id:w.id, ru})));
@@ -1462,8 +1543,8 @@ function defaultAddCat(){
 function viewCategory(catId){
   const list = words().filter(w=>w.cats.includes(catId)).sort((a,b)=>a.card.word.localeCompare(b.card.word));
   let h = header("",{back:true}) + (V.catRename===catId
-    ? `<div class="card"><input class="full" id="catname" value="${esc(catName(catId))}" maxlength="60"><div class="row rate" style="margin-top:10px"><button class="btn sec" data-act="catrencancel">Отмена</button><button class="btn" data-act="catrensave">Сохранить</button></div></div>`
-    : `<div class="title-row"><h1 class="page-title">${esc(catName(catId))}</h1><button class="linkbtn" data-act="catren">Переименовать</button></div>`);
+    ? catForm("catname", "catrencancel", "catrensave", "Сохранить")
+    : `<div class="title-row"><h1 class="page-title cname">${catIcon(L().cats.find(c=>c.id===catId))}<span>${esc(catName(catId))}</span></h1><button class="linkbtn" data-act="catren">Изменить</button></div>`);
   const dr = drafts().filter(d => d.cat===catId);
   const draftRow = d => `<button class="item" data-draft="${d.id}"><span><b>${esc(d.text)}</b> <span class="muted small">— ждёт интернета</span></span><span class="chip draft">черновик</span></button>`
     + (V.draftOpen!==d.id ? "" : V.draftEdit===d.id
@@ -1497,7 +1578,7 @@ function editForm(w){
     ${f("e-syn","Синонимы (через запятую)",(c.syn||[]).join(", "))}
     ${f("e-ant","Антонимы (через запятую)",(c.ant||[]).join(", "))}
     ${f("e-fam","Семья слов",pairLines(c.fam),3)}
-    <label class="set small">Категории</label>${L().cats.map(ct=>`<label class="mean"><input type="checkbox" data-wcat="${ct.id}" ${w.cats.includes(ct.id)?"checked":""}><span>${esc(ct.name)}</span></label>`).join("")}
+    <label class="set small">Категории</label>${L().cats.map(ct=>`<label class="mean"><input type="checkbox" data-wcat="${ct.id}" ${w.cats.includes(ct.id)?"checked":""}>${catIcon(ct, "sm")}<span>${esc(ct.name)}</span></label>`).join("")}
     <div class="row rate" style="margin-top:14px"><button class="btn sec" data-act="editcancel">Отмена</button><button class="btn" data-act="editsave">Сохранить</button></div></div>`;
 }
 function saveEdit(id){
@@ -1584,9 +1665,23 @@ function viewSession(){
   return h;
 }
 
+const TARGET = '<svg class="target" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="30" cy="34" r="25"/><circle cx="30" cy="34" r="13"/><path d="M30 34 54 10"/><path d="M47 17V8l8-6v7h7l-6 8Z" fill="currentColor" stroke-width="2"/></svg>';
 function viewDone(){
   const s = V.screen;
-  return header("",{back:true}) + `<div class="card front"><div style="font-size:22px;font-weight:700">Готово</div><p class="muted">${s.kind==="new" ? `Новых слов взято в изучение: ${s.count}. Первое повторение — завтра.` : `Повторено карточек: ${s.count}.`}</p></div><button class="btn" data-act="back">К экрану «Учить»</button>`;
+  if (s.kind!=="new") return header("",{back:true}) + `<div class="card front"><div style="font-size:22px;font-weight:700">Готово</div><p class="muted">Повторено карточек: ${s.count}.</p></div><button class="btn" data-act="back">К экрану «Учить»</button>`;
+  // новые слова: итог дня; норма выполнена — можно добавить ещё, сама норма в «Меню» не меняется
+  const n = startedToday(), left = newLeft(), nw = newWords(learnSel()).length, rp = reviewPool(learnSel()).length;
+  let h = header("",{back:true}) + `<div class="card front goal">${left ? "" : TARGET}<div class="goal-t">${left ? "Готово" : "Отличная работа!"}</div>
+    ${n ? `<p>Сегодня вы выучили</p><b>${n} ${plural(n, "новое слово", "новых слова", "новых слов")}</b>` : ""}
+    ${s.count ? `<p class="small muted">Первое повторение — через 30 минут</p>` : ""}</div>`;
+  if (nw) h += left ? `<button class="btn" data-act="startnew">Учить новые слова (${Math.min(nw, left)})</button>` : `<button class="btn" data-act="moreopen">Добавить ещё новых слов</button>`;
+  if (rp) h += `<button class="btn sec" data-act="startreview">Повторить слова (${rp})</button>`;
+  if (!nw && !rp) h += `<button class="btn" data-act="back">К экрану «Учить»</button>`;
+  if (s.more){ const st = moreSteps(), i = st.indexOf(s.more);
+    h += `<div class="backdrop" data-act="moreclose"></div><div class="sheet"><div class="card"><div class="set small" style="margin:0 0 8px">Добавить ещё новых слов</div>
+      <div class="step"><button data-act="moredec" aria-label="Меньше" ${i<=0?"disabled":""}>−</button><b>${s.more}</b><button data-act="moreinc" aria-label="Больше" ${i>=st.length-1?"disabled":""}>+</button></div>
+      <div class="row" style="margin-top:12px"><button class="btn sec" data-act="moreclose">Отмена</button><button class="btn" data-act="morego">Продолжить</button></div></div></div>`; }
+  return h;
 }
 
 /* ---------- Напоминания (уведомления на телефон) ---------- */
@@ -1785,10 +1880,10 @@ function nextBulk(){
   setTimeout(()=>{ if (V.adding===a) analyze(a.text, false); }, a.qi ? 2500 : 0); // пауза между словами — чтобы не упираться в лимит бесплатных запросов
 }
 // Лимит бесплатных запросов: ждём и повторяем то же слово
-async function bulkWait(text){
+async function bulkWait(text, again = () => analyze(text, false)){
   const a = V.adding;
   for (let s=40; s>0; s--){ if (V.adding!==a) return; a.busy = `Лимит бесплатных запросов ИИ — жду ${s} с и продолжу со слова «${text}»…`; render(); await new Promise(r=>setTimeout(r,1000)); }
-  if (V.adding===a) analyze(text, false);
+  if (V.adding===a) again();
 }
 // В режиме списка: записать результат по текущему слову и перейти к следующему
 function bulkStep(kind, what){ const a = V.adding; if (!a?.queue) return false; a.retries = 0; a[kind].push(...[].concat(what));
@@ -1931,7 +2026,7 @@ function render(){
   else h = V.tab==="learn" ? viewLearn() : V.tab==="dict" ? viewDict() : viewSettings();
   if (V.tab==="dict" && (!sc || sc.type==="cat")) h += V.adding
     ? `<div class="backdrop" data-act="canceladd"></div><div class="sheet">${addForm()}</div>`
-    : `<button class="fab" data-act="addword">+ Слово</button>`;
+    : V.addCat || V.catRename ? "" : `<button class="fab" data-act="addword">+ Слово</button>`; // не закрывает кнопки формы категории
   // значок «нет сети» — в шапке рядом с флажком языка (см. flagHtml)
   if (saveFailed) h = `<div class="notice warn" role="alert" style="margin-top:calc(12px + env(safe-area-inset-top))"><b>Не удалось сохранить на этом устройстве.</b> Не закрывайте HEYDI: скачайте копию и освободите место.<button class="btn sec" style="margin-top:10px" data-act="export">Скачать копию</button></div>` + h;
   if (V.toast) h += `<div class="toast">${esc(V.toast)}</div>`;
@@ -1942,7 +2037,7 @@ function render(){
 }
 
 /* ---------- Действия ---------- */
-function go(screen){ V.screen = screen; V.delAsk = null; V.catDelAsk = null; V.editCard = null; V.editCats = null; V.catRename = null; V.menu=false; window.scrollTo(0,0); render(); }
+function go(screen){ V.screen = screen; V.addCat = false; V.delAsk = null; V.catDelAsk = null; V.editCard = null; V.editCats = null; V.catRename = null; V.menu=false; window.scrollTo(0,0); render(); }
 function back(){
   const sc = V.screen;
   if (sc?.type==="word" && sc.from) return go(sc.from);
@@ -1961,10 +2056,10 @@ function spreadSameWord(ids){
   }
   return out;
 }
-function startSession(kind){
+function startSession(kind, more){ // more — сколько новых слов добавить сверх нормы
   const sel = learnSel(); V.catPick = null;
   let ids;
-  if (kind==="new") ids = newWords(sel).slice(0, newLeft()).map(w=>w.id);
+  if (kind==="new") ids = newWords(sel).slice(0, more || newLeft()).map(w=>w.id);
   else ids = shuffle(reviewPool(sel).map(w=>w.id));
   if (!ids.length) return;
   ids = spreadSameWord(ids);
@@ -2042,14 +2137,15 @@ async function analyze(text, exact){
     const ex = existingFor(r.headword);
     // У слова уже есть карточки на отдельные значения — ИИ сверяет, какие из новых значений совпадают с ними
     // (одно и то же значение ИИ может каждый раз назвать чуть по-разному)
-    if (r.senses.length > 1 && ex.some(w=>w.card.sense)){
+    if (r.senses.length && ex.some(w=>w.card.sense)){
       a.busy = "Сверяю с вашими карточками…"; render();
       await matchSenses(r.headword, r.senses, ex.filter(w=>w.card.sense));
       if (V.adding!==a) return;
       a.busy = null;
     }
-    if (r.senses.length > 1){ const i = r.senses.findIndex(s=>!senseCard(s, ex)); a.pick = i>=0 ? new Set([i]) : null; } // отмечено первое новое значение; можно добавить ещё
-    if (r.senses.length <= 1 && !(r.alternatives||[]).length && !ex.length) return makeCards(); // спрашивать нечего — сразу создаём
+    // отмечено первое новое значение; если слово уже есть общей карточкой — ничего, выбираете сами
+    const first = ex.some(w=>!w.card.sense) ? -1 : r.senses.findIndex(s=>!senseCard(s, ex)); a.pick = new Set(first >= 0 ? [first] : []);
+    if (!a.queue && r.senses.length <= 1 && !(r.alternatives||[]).length && !ex.length) return makeCards(); // спрашивать нечего — сразу создаём
     render();
   } catch(e){ if (V.adding!==a) return; if (isNetErr(e)) return netFallback(a); a.busy = null; if (a.queue){ if (e.limit && (a.retries = (a.retries||0) + 1) <= 3){ return bulkWait(text); } a.retries = 0; return bulkStep("failed", text); } a.msg = `<div class="notice warn">${esc(e.message)}</div>`; render(); }
 }
@@ -2081,14 +2177,8 @@ The learner did not find the meaning they need. List OTHER real meanings of this
   } catch(e){ if (V.adding!==a) return; a.msg = `<div class="notice warn">${isNetErr(e) ? "Нет связи с ИИ. Попробуйте ещё раз." : esc(e.message)}</div>`; }
   a.more = null; render();
 }
-// Слово, у которого карточка уже есть целиком: прежние значения помечаются «уже есть», новые можно добавить (a.extra)
-function addSenses(a, list){
-  const r = a.res;
-  if (!a.extra){ const b = wholeCard(r); if (b){ r.senses.forEach(x=>{ x.has ||= b.id; }); a.pick = new Set(); } else a.pick ||= new Set(r.senses.length ? [0] : []); a.extra = true; }
-  a.pick ||= new Set(); r.senses.push(...list);
-}
-// Карточка, которая закрывает слово целиком
-function wholeCard(r){ const ex = existingFor(r.headword); return ex.find(w=>!w.card.sense) || ((r.senses||[]).length <= 1 && ex[0]) || null; }
+// Значения, добавленные к разбору через ↻ или «+ Своё значение» (a.extra)
+function addSenses(a, list){ a.extra = true; a.pick ||= new Set(); a.res.senses.push(...list); }
 // a.find — окно с вариантами, когда слово ещё не выбрано: {mode:"similar"} — такого слова нет, вот похожие;
 // {mode:"ru"} — написано по-русски, вот как это сказать. Нажатие на вариант запускает обычный разбор
 const isRussian = t => /[а-яё]/i.test(t) && !/[a-zçğıöşü]/i.test(t);
@@ -2144,7 +2234,7 @@ ${r.senses.map((x,i)=>`${i+1}. ${x.ru}`).join("\n")}
     if (V.adding!==a || a.res!==r) return;
     const old = f.same >= 1 ? r.senses[f.same-1] : null;
     if (old){
-      if (senseCard(old, existingFor(r.headword)) || (!a.extra && wholeCard(r))) a.msg = `<div class="notice">Карточка с этим значением уже есть: «${esc(old.ru)}».</div>`;
+      if (senseCard(old, existingFor(r.headword))) a.msg = `<div class="notice">Карточка с этим значением уже есть: «${esc(old.ru)}».</div>`;
       else { if (!a.touched) a.pick = new Set(); (a.pick ||= new Set()).add(f.same-1); a.touched = true; a.msg = `<div class="notice">Это значение уже в списке, отмечено: «${esc(old.ru)}».</div>`; }
       a.ownOpen = false; a.ownText = "";
     } else if (!f.real) a.msg = `<div class="notice warn">ИИ не знает у «${esc(r.headword)}» значения «${esc(text)}». Проверьте, нет ли ошибки. <button class="reveal" data-act="ownforce">Всё равно добавить</button></div>`;
@@ -2187,9 +2277,9 @@ async function makeCards(){
   const a = V.adding, r = a?.res; if (!r || a.busy || a.more) return;
   if (a.sentence) return makeSentenceCards();
   // несколько отмеченных значений → по карточке на каждое или одна на все отмеченные (a.merge); отмечены все сразу или у слова одно значение → карточка на слово целиком
-  const multi = (r.senses||[]).length > 1 || a.extra;
+  const multi = askSense(a), full = !a.extra && !existingFor(r.headword).length; // full — отмеченное может закрыть слово целиком
   const chosen = [...(a.pick||[])].sort((x,y)=>x-y).map(i=>r.senses[i]).filter(Boolean);
-  const senses = !multi ? [null] : a.merge && chosen.length > 1 ? [chosen.length===r.senses.length && !a.extra ? null : joinSenses(chosen)] : chosen;
+  const senses = !multi || (full && r.senses.length===1 && chosen.length) ? [null] : a.merge && chosen.length > 1 ? [chosen.length===r.senses.length && full ? null : joinSenses(chosen)] : chosen;
   if (!senses.length) return;
   a.busy = senses.length > 1 ? `ИИ создаёт карточки (${senses.length})…` : "ИИ создаёт карточку…"; a.msg = ""; render();
   // карточки одного слова знают об остальных его значениях и не повторяют сочетания уже готовых карточек
@@ -2206,7 +2296,8 @@ async function makeCards(){
   }
   if (V.adding!==a) return;
   const cards = results.filter(x=>x.status==="fulfilled").map(x=>x.value), errs = results.filter(x=>x.status==="rejected").map(x=>x.reason);
-  if (!cards.length){ const e = errs[0]; a.busy = null; if (isNetErr(e)) return netFallback(a); if (a.queue){ if (e.limit && (a.retries = (a.retries||0) + 1) <= 3) return bulkWait(a.text); return bulkStep("failed", a.text); } a.msg = `<div class="notice warn">${esc(e.message)}</div>`; return render(); }
+  if (!cards.length){ const e = errs[0]; a.busy = null; if (isNetErr(e)) return netFallback(a); if (a.queue){ if (e.limit && (a.retries = (a.retries||0) + 1) <= 3) return bulkWait(a.text, () => { a.busy = null; makeCards(); }); // значение уже выбрано — не спрашиваем снова
+    return bulkStep("failed", a.text); } a.msg = `<div class="notice warn">${esc(e.message)}</div>`; return render(); }
   const ids = cards.map((card, n) => { const id = uid();
     L().words[id] = { id, key:null, card, cats:[a.cat], status:"new", stage:0, due:0, note:"", added:Date.now()+n, started:0,
       seenAs: seenForm(a.text, r) }; return id; });
@@ -2281,7 +2372,7 @@ async function checkKey(){
 }
 
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-say],[data-act],[data-tab],[data-lang],[data-cat],[data-word],[data-rate],[data-reveal],[data-addhere],[data-alt],[data-exm],[data-bdel],[data-draft],[data-seg],[data-addcat],[data-ddval],[data-find]");
+  const t = e.target.closest("[data-say],[data-act],[data-tab],[data-lang],[data-cat],[data-word],[data-rate],[data-reveal],[data-addhere],[data-alt],[data-exm],[data-bdel],[data-draft],[data-seg],[data-addcat],[data-ddval],[data-find],[data-cico]");
   if (V.dd && t?.dataset.act!=="ddtoggle" && t?.dataset.ddval===undefined){ V.dd=null; if (!t) return render(); }
   if (V.adding?.catOpen && t?.dataset.act!=="addcatdd" && !t?.dataset.addcat){ V.adding.catOpen=false; if (!t) return render(); }
   if (!t){ if (V.menu){ V.menu=false; render(); } return; }
@@ -2307,6 +2398,10 @@ document.addEventListener("click", e => {
     save(); return render(); }
   if (t.dataset.draft){ V.draftOpen = V.draftOpen===t.dataset.draft ? null : t.dataset.draft; V.draftEdit = null; return render(); }
   if (t.dataset.addhere){ const w=L().words[t.dataset.addhere]; const c=V.adding.cat; if(!w.cats.includes(c)) w.cats.push(c); S.lastCat[S.lang]=c; save(); if (bulkStep("made", w.card.word + " (добавлено и сюда)")) return; removeDraft(V.adding.draftId); V.adding=null; return go({type:"word", id:w.id, from:V.screen}); }
+  if (t.dataset.cico !== undefined && V.catForm){ // меняем только окно значков, чтобы не открывалась клавиатура
+    const f = V.catForm, k = t.dataset.cico; f.icon = k; f.color = k ? iconColor(k, f.id) : undefined;
+    document.querySelector(".catname .cico").outerHTML = catIcon(f);
+    document.querySelectorAll("[data-cico]").forEach(b=>{ b.classList.toggle("on", b===t); b.setAttribute("aria-pressed", b===t); }); return; }
   if (t.dataset.find !== undefined) return pickFound(V.adding?.find?.list[+t.dataset.find]);
   if (t.dataset.alt !== undefined && V.adding?.res){ const x = V.adding.res.alternatives[+t.dataset.alt]; if (x) analyze(x.headword, true); return; }
   if (t.dataset.exm) return rewriteExample(t.dataset.exw, +t.dataset.exi, t.dataset.exm);
@@ -2327,7 +2422,11 @@ document.addEventListener("click", e => {
   if (a==="catpick"){ const s = learnSel(); V.catPick = V.catPick ? null : new Set(s==="all" ? [] : s); return render(); }
   if (a==="catpickcancel"){ V.catPick = null; return render(); }
   if (a==="catpickok"){ S.sel[S.lang] = V.catPick.size ? [...V.catPick] : "all"; V.catPick = null; save(); return render(); }
-  if (a==="startnew") return startSession("new");
+  if (a==="startnew") return newLeft() ? startSession("new") : go({type:"done", kind:"new", count:0}); // норма выполнена — итог дня и «Добавить ещё»
+  if (a==="moreopen"){ const st = moreSteps(); V.screen.more = st.includes(5) ? 5 : st.at(-1); return render(); }
+  if (a==="moreclose"){ V.screen.more = null; return render(); }
+  if (a==="moredec" || a==="moreinc"){ const st = moreSteps(), i = st.indexOf(V.screen.more) + (a==="moreinc" ? 1 : -1); V.screen.more = st[Math.max(0, Math.min(st.length-1, i))]; return render(); }
+  if (a==="morego") return startSession("new", V.screen.more);
   if (a==="startreview") return startSession("review");
   if (a==="practice") return startPractice(t.dataset.wid, V.screen);
   if (a==="phint"){ const p = V.screen; p.text = document.getElementById("tin")?.value || p.text; p.hint++; render(); document.getElementById("tin")?.focus(); return; }
@@ -2350,9 +2449,9 @@ document.addEventListener("click", e => {
     return render(); }
   if (a==="theme"){ S.settings.theme = isDark() ? "light" : "dark"; save(); applyTheme(); render(); return; }
   if (a==="searchclear"){ V.search = ""; render(); document.getElementById("searchq")?.focus(); return; }
-  if (a==="catren"){ V.catRename = V.screen.id; render(); document.getElementById("catname")?.focus(); return; }
+  if (a==="catren"){ const c = L().cats.find(c=>c.id===V.screen.id); if (!c) return; V.catRename = c.id; V.catForm = {id:c.id, name:c.name, icon:iconOf(c) ? c.icon : "", color:c.color}; return render(); }
   if (a==="catrencancel"){ V.catRename = null; return render(); }
-  if (a==="catrensave"){ const nm = document.getElementById("catname").value.trim(); if (!nm) return; const c = L().cats.find(c=>c.id===V.screen.id); if (c){ c.name = nm; save(); } V.catRename = null; return render(); }
+  if (a==="catrensave"){ const nm = document.getElementById("catname").value.trim(); if (!nm) return; const c = L().cats.find(c=>c.id===V.screen.id); if (c){ c.name = nm; setIcon(c); save(); } V.catRename = null; return render(); }
   if (a==="cardrefresh") return refreshCard(V.screen.id);
   if (a==="cardundo"){ const w = L().words[V.screen.id]; if (w && V.ref?.old){ w.card = V.ref.old; save(); } V.ref = null; return render(); }
   if (a==="editcard"){ if (V.ref?.busy) return; V.editCard = V.screen.id; V.editCats = null; render(); window.scrollTo(0,0); return; }
@@ -2363,9 +2462,9 @@ document.addEventListener("click", e => {
   if (a==="bulkoff"){ V.adding.bulk = false; V.adding.msg = ""; return render(); }
   if (a==="bulkgo") return bulkCreate();
   if (a==="bskip"){ const ad = V.adding; return bulkStep("skipped", ad.text); }
-  if (a==="addcat"){ V.addCat=true; return render(); }
+  if (a==="addcat"){ V.addCat=true; V.catForm={name:"", icon:""}; return render(); }
   if (a==="cancelcat"){ V.addCat=false; return render(); }
-  if (a==="savecat"){ const n=document.getElementById("newcat").value.trim(); if(!n) return; const c={id:uid(),name:n}; L().cats.push(c); S.lastCat[S.lang]=c.id; save(); V.addCat=false; return render(); }
+  if (a==="savecat"){ const n=document.getElementById("newcat").value.trim(); if(!n) return; const c={id:uid(),name:n}; setIcon(c); L().cats.push(c); S.lastCat[S.lang]=c.id; save(); V.addCat=false; return render(); }
   if (a==="addword"){ V.adding={text:"", cat:defaultAddCat()}; return render(); }
   if (a==="ddtoggle"){ V.dd = V.dd===t.dataset.dd ? null : t.dataset.dd; render(); const o=document.querySelector(".catlist .on"); if (o) o.parentElement.scrollTop = o.offsetTop - (o.parentElement.clientHeight - o.offsetHeight)/2; return; }
   if (a==="addcatdd" && V.adding){ V.adding.catOpen=!V.adding.catOpen; render(); const o=document.querySelector(".catlist .on"); if (o) o.parentElement.scrollTop = o.offsetTop - (o.parentElement.clientHeight - o.offsetHeight)/2; return; }
@@ -2431,6 +2530,7 @@ document.addEventListener("keydown", e => {
 document.addEventListener("input", e => {
   const t = e.target;
   if (t.dataset.note){ L().words[t.dataset.note].note = t.value; save(); }
+  if ((t.id==="newcat" || t.id==="catname") && V.catForm) V.catForm.name = t.value;
   if (t.id==="newword" && V.adding){ V.adding.text = t.value; }
   if (t.id==="ownsense" && V.adding){ V.adding.ownText = t.value; }
   if (t.dataset.brow !== undefined && V.adding?.bulkRows){
