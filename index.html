@@ -291,8 +291,8 @@ header.top.static{position:static}
     if (!confirm("Удалить данные HEYDI с этого устройства? Слова в облаке останутся.")) return;
     try { localStorage.removeItem("word-cards-v2"); } catch(e){}
     var p = [];
-    if (navigator.serviceWorker) p.push(navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); }));
-    if (window.caches) p.push(caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }));
+    if (navigator.serviceWorker) p.push(navigator.serviceWorker.getRegistration().then(function(r){ return r && r.unregister(); }));
+    if (window.caches) p.push(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k.indexOf("heydi-")===0; }).map(function(k){ return caches.delete(k); })); }));
     Promise.all(p).catch(function(){}).then(function(){ location.reload(); });
   };
   window.addEventListener("error", function(e){ errs.push((e.message || "Ошибка") + (e.lineno ? " (строка " + e.lineno + ":" + e.colno + ")" : "") + (e.error && e.error.stack ? "\n" + e.error.stack : "")); setTimeout(show, 0); });
@@ -431,7 +431,8 @@ const hasAiKey = st => !!(st?.aiKey || st?.claudeKey || st?.openaiKey);
 let sb = null, sbUser = null, pushTimer = null, applying = false;
 const SY = { status:"", busy:false, err:"" };
 
-function persist(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+let saveFailed = false; // не удалось записать на устройство — предупреждение вверху каждого экрана, пока запись не пройдёт
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(S)); saveFailed = false; } catch(e){ saveFailed = true; } }
 function save(){
   if (!applying){ S.modifiedAt = Date.now(); (S.sync ||= {}).dirty = true; schedulePush(); }
   persist();
@@ -1106,9 +1107,9 @@ function viewDict(){
   let h = `<header class="top"><h1>Словарь</h1>${flagHtml()}</header>
     <div class="searchbar dictsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="searchq" type="search" enterkeyhint="search" placeholder="Искать слова…" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(V.search||"")}">${V.search ? `<button class="sclear" data-act="searchclear" aria-label="Очистить">×</button>` : ""}</div>`;
   if (V.search){
-    const q = V.search.trim().toLowerCase();
+    const q = lowFind(V.search.trim());
     if (q){
-      const found = words().filter(w=>w.card.word.toLowerCase().includes(q) || (w.card.meaning||"").toLowerCase().includes(q)).sort((a,b)=>a.card.word.localeCompare(b.card.word));
+      const found = words().filter(w=>lowFind(w.card.word).includes(q) || lowFind(w.card.meaning).includes(q)).sort((a,b)=>a.card.word.localeCompare(b.card.word));
       return h + `<div class="list">${found.map(w=>`<button class="item" data-word="${w.id}"><span><b>${esc(w.card.word)}</b> <span class="muted small">— ${esc(w.card.meaning.split(";")[0])}</span></span>${statusChip(w)}</button>`).join("") || `<div class="item muted">Ничего не найдено</div>`}</div>`;
     }
   }
@@ -1191,7 +1192,11 @@ function addFormInner(){
     <div class="row" style="margin-top:12px"><button class="btn sec" data-act="canceladd">Отмена</button><button class="btn" data-act="createword">Создать карточку</button></div>
     <button class="linkbtn" data-act="bulkon" style="margin-top:12px">Добавить сразу несколько слов</button>${a.msg||""}</div>`;
 }
-function existingFor(head){ const k = head.toLowerCase(); return words().filter(w=>w.card.word.toLowerCase()===k); }
+// Строчные буквы по правилам изучаемого языка: в турецком I → ı, İ → i
+const low = s => String(s||"").toLocaleLowerCase(S.lang);
+// Для поиска ı и i — одно и то же: слово найдётся и без турецкой клавиатуры
+const lowFind = s => S.lang==="tr" ? low(s).replace(/ı/g, "i") : low(s);
+function existingFor(head){ const k = low(head); return words().filter(w=>low(w.card.word)===k); }
 // Карточка, которая уже есть на это значение: сначала по сверке ИИ (s.has), иначе по точному тексту
 // parts — значения, объединённые в одной карточке; sense — они же одной строкой
 const sensesOf = c => c.parts || (c.sense ? [c.sense] : []);
@@ -1219,7 +1224,7 @@ For each new meaning, in order, give the number of the existing meaning that is 
 const drafts = () => (L().drafts ||= []);
 function addDraft(text, cat){
   const t = String(text||"").trim(); if (!t) return false;
-  if (drafts().some(d => d.text.toLowerCase()===t.toLowerCase() && d.cat===cat)) return false;
+  if (drafts().some(d => low(d.text)===low(t) && d.cat===cat)) return false;
   drafts().push({id:uid(), text:t, cat, added:Date.now()}); save(); return true;
 }
 function removeDraft(id){ if (!id) return; L().drafts = drafts().filter(d => d.id!==id); save(); }
@@ -1366,7 +1371,7 @@ function viewSession(){
   }
   if (!s.shown){
     // у слова несколько карточек на разные значения — английский пример подсказывает, какое вспоминать (без перевода)
-    const twin = w.card.sense && words().some(x=>x.id!==w.id && x.card.sense && x.card.word.toLowerCase()===w.card.word.toLowerCase());
+    const twin = w.card.sense && words().some(x=>x.id!==w.id && x.card.sense && low(x.card.word)===low(w.card.word));
     const front = S.settings.front==="en"
       ? `<div class="w-word">${esc(w.card.word)}</div>${(w.card.pat||[]).length ? `<div class="muted" style="margin-top:6px">${w.card.pat.map(p=>esc(p[0])).join(" · ")}</div>` : ""}${twin && w.card.ex?.[0]?.[0] ? `<div class="muted small" style="margin-top:10px;font-style:italic">${esc(w.card.ex[0][0])}</div>` : ""}<div style="margin-top:12px">${spk(w.card.word)}</div>`
       : `<div style="font-size:22px;font-weight:600">${esc(w.card.meaning)}</div><div class="muted small" style="margin-top:8px">${esc(w.card.pos)}</div>`;
@@ -1442,27 +1447,113 @@ function exportBackup(){
   const n = Object.values(S.langs).reduce((s,l)=>s+Object.keys(l.words).length, 0);
   V.bkMsg = {ok:true, text:`Копия сохранена: ${n} слов. Файл — в папке «Загрузки».`}; render();
 }
+
+function backupData(){
+  const data = structuredClone(S);
+  for (const k of ["aiKey","claudeKey","openaiKey","aiBusy"]) delete data.settings[k];
+  delete data.sync;
+  return data;
+}
+function validBackup(b){
+  const obj = x => x && typeof x==="object" && !Array.isArray(x);
+  const str = x => typeof x==="string";
+  const id = x => str(x) && /^[a-zA-Z0-9_-]+$/.test(x) && !(x in Object.prototype);
+  const strings = a => Array.isArray(a) && a.every(str);
+  const pairs = a => Array.isArray(a) && a.every(p=>Array.isArray(p) && str(p[0]));
+  const d = b?.data;
+  if (b?.app!=="word-cards" || b.version!==2 || !str(b.exported) || !Number.isFinite(Date.parse(b.exported))) return false;
+  if (!obj(d) || !obj(d.langs) || !obj(d.langs.en) || !str(d.lang) || !Object.hasOwn(LANGS,d.lang) || !Object.hasOwn(d.langs,d.lang) ||
+      !obj(d.settings) || !Number.isFinite(d.settings.newPerDay) || !Number.isFinite(d.settings.rate) ||
+      !obj(d.log) || !obj(d.sel) || !obj(d.lastCat)) return false;
+  for (const [lang,l] of Object.entries(d.langs)){
+    if (!Object.hasOwn(LANGS,lang) || !obj(l) || !Array.isArray(l.cats) || !obj(l.words)) return false;
+    const cats = new Set();
+    for (const c of l.cats){
+      if (!id(c?.id) || cats.has(c.id) || !str(c.name)) return false;
+      cats.add(c.id);
+    }
+    if (l.drafts!==undefined && (!Array.isArray(l.drafts) || !l.drafts.every(x=>id(x?.id) && str(x.text) && cats.has(x.cat)))) return false;
+    for (const [key,w] of Object.entries(l.words)){
+      if (!id(key) || w?.id!==key || !Array.isArray(w.cats) || !w.cats.length || !w.cats.every(k=>cats.has(k)) ||
+          !["new","learning","skipped"].includes(w.status) || !Number.isInteger(w.stage) || w.stage<0 || !Number.isFinite(w.due)) return false;
+      const c = w.card;
+      if (!str(c?.word) || !c.word.trim() || !str(c.meaning) || !Number.isFinite(c.freq) ||
+          !pairs(c.coll) || !pairs(c.ex) || !pairs(c.pat??[]) || !pairs(c.fam??[]) ||
+          !strings(c.syn) || !strings(c.ant) || !strings(c.parts??[]) || (c.irr && !str(c.irr.forms))) return false;
+    }
+  }
+  return Object.values(d.log).every(days=>obj(days) && Object.values(days).every(day=>obj(day) &&
+    ["reviews","started","trained"].every(k=>day[k]===undefined || (Number.isInteger(day[k]) && day[k]>=0))));
+}
+function undoKey(){ return KEY + "-before-import-" + (sbUser?.id || S.sync?.linked || "local"); }
+function hasUndo(){
+  try { return localStorage.getItem(undoKey())!==null; } catch { return false; }
+}
+function backupMessage(text, ok=false){ V.bkMsg = {text,ok}; render(); }
+function restoreBackup(raw, undo=false){
+  if (SY.busy || SY.ask || V.ref?.busy || V.exBusy || (sbUser && S.sync?.linked!==sbUser.id)) return backupMessage("Дождитесь завершения текущей операции и повторите попытку.");
+  let b;
+  try { b = JSON.parse(raw); } catch {}
+  if (!validBackup(b)) return backupMessage("Копия повреждена или имеет неподдерживаемый формат. Данные не изменены.");
+  const title = undo ? "Вернуть данные до восстановления?" : "Загрузить резервную копию?";
+  const summary = d => "карточек — " + wordCount(d) + ", категорий — " + Object.values(d.langs).reduce((n,l)=>n+l.cats.length,0);
+  const date = new Date(b.exported).toLocaleString("ru-RU");
+  const warning = "Слова, категории и прогресс будут заменены на этом устройстве, а после синхронизации — в облаке и на других устройствах.";
+  const note = undo ? "Текущие изменения после восстановления будут потеряны." :
+    "Перед заменой сохраним текущие данные на этом устройстве. Хранится одна страховочная копия.";
+  if (!confirm([title,"Дата копии — "+date,"Сейчас: "+summary(S),"В копии: "+summary(b.data),warning,note].join("\n\n"))) return;
+
+  const next = normalizeLangs(b.data);
+  // Не переносим привязку к чужому аккаунту, ключи или настройки устройства из файла.
+  for (const k of [...AI_KEYS,...LOCAL_ONLY,"voice_tr"]){
+    delete next.settings[k];
+    if (S.settings[k]!==undefined) next.settings[k]=S.settings[k];
+  }
+  next.sync = {...S.sync,dirty:true};
+  next.modifiedAt = Date.now();
+  const key = undoKey();
+  let previous, staged = false;
+  try {
+    if (!undo){
+      const backup = {app:"word-cards",version:2,exported:new Date().toISOString(),data:backupData()};
+      if (!validBackup(backup)) return backupMessage("Не удалось проверить текущие данные. Восстановление отменено.");
+      previous = localStorage.getItem(key);
+      const snapshot = JSON.stringify(backup);
+      localStorage.setItem(key,snapshot);
+      staged = true;
+      if (localStorage.getItem(key)!==snapshot) throw new Error();
+    }
+    // setItem при нехватке места оставляет старую запись. Только после записи меняем S.
+    localStorage.setItem(KEY,JSON.stringify(next));
+  } catch {
+    if (staged){
+      try { if (previous===null) localStorage.removeItem(key); else localStorage.setItem(key,previous); } catch {}
+    }
+    return backupMessage("Не удалось сохранить данные на устройстве. Проверьте свободное место. Словарь не заменён.");
+  }
+  S = next;
+  if (undo){ try { localStorage.removeItem(key); } catch {} }
+  SY.status = ""; SY.err = "";
+  V = {tab:"settings",screen:null};
+  schedulePush();
+  backupMessage((undo ? "Прежние данные возвращены." : "Копия загружена. Вернуть прежние данные можно на этом устройстве.") + " Карточек — " + wordCount(S) + ".",true);
+}
+function undoBackup(){
+  let raw;
+  try { raw = localStorage.getItem(undoKey()); } catch {}
+  restoreBackup(raw,true);
+}
 function importBackup(file){
   const rd = new FileReader();
-  rd.onload = () => {
-    let d;
-    try { d = JSON.parse(rd.result); } catch(e){ V.bkMsg = {text:"Это не файл копии: не удалось прочитать."}; return render(); }
-    const data = d && d.app==="word-cards" ? d.data : null;
-    if (!data || !data.langs || !data.langs.en || !data.settings){ V.bkMsg = {text:"Это не файл копии «Карточек слов»."}; return render(); }
-    const n = Object.values(data.langs).reduce((s,l)=>s+Object.keys(l.words||{}).length, 0);
-    if (!confirm(`Загрузить копию от ${(d.exported||"").slice(0,10)} (${n} слов)? Текущие слова, категории и прогресс на этом устройстве будут заменены.`)) return;
-    const keep = Object.fromEntries(AI_KEYS.map(k=>[k, S.settings[k]]));
-    S = data; S.settings = {...S.settings, ...Object.fromEntries(Object.entries(keep).filter(([,v])=>v))};
-    save(); V.bkMsg = {ok:true, text:`Копия загружена: ${n} слов.`}; render();
-  };
+  rd.onload = () => restoreBackup(rd.result);
+  rd.onerror = () => backupMessage("Не удалось прочитать файл копии.");
   rd.readAsText(file);
 }
-
 /* ---------- Несколько слов сразу ---------- */
 function focusRow(i){ const f = document.querySelector(`[data-brow="${i}"]`); if (f){ f.focus(); f.setSelectionRange?.(f.value.length, f.value.length); } }
 async function bulkCreate(){
   const a = V.adding; if (!a || a.busy) return;
-  const seen = new Set(), list = (a.bulkRows||[]).map(s=>s.trim()).filter(s=>s && !seen.has(s.toLowerCase()) && seen.add(s.toLowerCase())).slice(0, 50);
+  const seen = new Set(), list = (a.bulkRows||[]).map(s=>s.trim()).filter(s=>s && !seen.has(low(s)) && seen.add(low(s))).slice(0, 50);
   if (!list.length) return;
   if (!navigator.onLine){ // без интернета — все слова в черновики
     let n = 0; for (const t of list) if (!existingFor(t).length && addDraft(t, a.cat)) n++;
@@ -1611,8 +1702,8 @@ function viewSettings(){
     <p class="small muted" style="margin:6px 0 10px">Файл со всеми словами, категориями и прогрессом (обоих языков). Ключ ИИ в файл не попадает.</p>
     <div class="row rate"><button class="btn sec" data-act="export">Скачать копию</button><button class="btn sec" data-act="import">Загрузить копию</button></div>
     <input type="file" id="importfile" accept=".json,application/json" hidden>
-    ${V.bkMsg ? `<div class="notice ${V.bkMsg.ok?"ok":"warn"}">${esc(V.bkMsg.text)}</div>` : ""}</div>
-  <button class="btn sec" data-act="reset" style="color:var(--bad)">Сбросить все данные</button>`;
+    ${hasUndo() ? `<button class="btn sec" style="margin-top:10px" data-act="undoimport">Вернуть данные до восстановления</button>` : ""}
+    ${V.bkMsg ? `<div class="notice ${V.bkMsg.ok?"ok":"warn"}">${esc(V.bkMsg.text)}</div>` : ""}</div>`;
 }
 
 function renderTabs(){
@@ -1638,6 +1729,7 @@ function render(){
     ? `<div class="backdrop" data-act="canceladd"></div><div class="sheet">${addForm()}</div>`
     : `<button class="fab" data-act="addword">+ Слово</button>`;
   // значок «нет сети» — в шапке рядом с флажком языка (см. flagHtml)
+  if (saveFailed) h = `<div class="notice warn" role="alert" style="margin-top:calc(12px + env(safe-area-inset-top))"><b>Не удалось сохранить на этом устройстве.</b> Не закрывайте HEYDI: скачайте копию и освободите место.<button class="btn sec" style="margin-top:10px" data-act="export">Скачать копию</button></div>` + h;
   if (V.toast) h += `<div class="toast">${esc(V.toast)}</div>`;
   document.getElementById("app").innerHTML = h;
   renderTabs();
@@ -1657,7 +1749,7 @@ function back(){
 
 // Карточки одного слова (разные значения) не ставим подряд — между ними другие слова, чтобы одна не подсказывала другую
 function spreadSameWord(ids){
-  const key = id => (L().words[id]?.card.word || "").toLowerCase(), pool = [...ids], out = [];
+  const key = id => low(L().words[id]?.card.word), pool = [...ids], out = [];
   while (pool.length){
     const last = out.length ? key(out[out.length-1]) : null;
     const i = pool.findIndex(id => key(id) !== last);
@@ -1683,7 +1775,8 @@ function nextInSession(){
 function rate(r){
   const s = V.screen, w = L().words[s.queue[s.i]];
   const now = dayStart();
-  if (r===2){ w.stage = Math.min(w.stage+1, REPS); w.due = w.stage >= REPS ? 8.64e15 : nextDue(w.stage); } // 6-е «Помню» — больше не повторяется
+  if (r===2 && s.again?.[w.id]){} // забыли в этом занятии: «Помню» в конце — только закрепление, повтор через 30 минут остаётся
+  else if (r===2){ w.stage = Math.min(w.stage+1, REPS); w.due = w.stage >= REPS ? 8.64e15 : nextDue(w.stage); } // 6-е «Помню» — больше не повторяется
   else {
     w.stage = 0; w.due = nextDue(0); // «Не помню» — с начала, через 30 минут
     if (!s.again) s.again = {};
@@ -1720,10 +1813,10 @@ async function analyze(text, exact){
       r.items = (r.items||[]).filter(x=>x && x.headword);
       // простые слова (A1–A2) прячем под строку «Простые слова»; если кроме них ничего нет — показываем их сразу
       const isSimple = x => /^A[12]$/i.test(x.level||""), all = [...r.items, ...(r.simple||[]).filter(x=>x && x.headword)];
-      const uniq = list => { const seen = new Set(); return list.filter(x=>{ const k = x.headword.toLowerCase(); return !seen.has(k) && seen.add(k); }); };
+      const uniq = list => { const seen = new Set(); return list.filter(x=>{ const k = low(x.headword); return !seen.has(k) && seen.add(k); }); };
       const hard = uniq(all.filter(x=>!isSimple(x))).slice(0,6);
-      const inHard = new Set(hard.flatMap(x=>x.headword.toLowerCase().split(/\s+/))); // «mistake» не повторяем, если выше есть «make a mistake»
-      const easy = uniq(all.filter(x=>isSimple(x) && !inHard.has(x.headword.toLowerCase()))).slice(0,10);
+      const inHard = new Set(hard.flatMap(x=>low(x.headword).split(/\s+/))); // «mistake» не повторяем, если выше есть «make a mistake»
+      const easy = uniq(all.filter(x=>isSimple(x) && !inHard.has(low(x.headword)))).slice(0,10);
       r.items = [...hard, ...easy];
       r.main = hard.length || r.items.length; // сколько слов видно сразу, остальные — под строкой
       a.simpleOpen = false;
@@ -1739,7 +1832,7 @@ async function analyze(text, exact){
     }
     if (!r.headword?.trim()) r.headword = text;
     r.headword = r.headword.trim();
-    if (exact) r.correction = a.text.toLowerCase()!==r.headword.toLowerCase() ? (r.correction || "") : "";
+    if (exact) r.correction = low(a.text)!==low(r.headword) ? (r.correction || "") : "";
     r.senses = (r.senses||[]).filter(s=>s && s.ru).slice(0,5);
     a.res = r; a.pick = null; a.merge = false;
     const ex = existingFor(r.headword);
@@ -1775,7 +1868,7 @@ The learner did not find the meaning they need. List OTHER real meanings of this
   try {
     const f = await gemini(prompt, SCH_MORE, true);
     if (V.adding!==a || a.res!==r) return;
-    const key = x => (sent ? x.headword : x.ru).toLowerCase().trim(), seen = new Set((sent ? r.items : r.senses).map(key));
+    const key = x => low(sent ? x.headword : x.ru).trim(), seen = new Set((sent ? r.items : r.senses).map(key));
     const fresh = (f.found||[]).filter(x=>x && x.headword && x.ru && !seen.has(key(x)) && seen.add(key(x)));
     if (!fresh.length) a.msg = `<div class="notice">${sent ? "Других слов" : "Других значений"} не нашлось.</div>`;
     else if (sent){ // новые — к видимым; номера отмеченных «простых слов» сдвигаются
@@ -1811,8 +1904,8 @@ Each: headword, ru (short Russian translation that shows how this option differs
   try {
     const f = await gemini(prompt, SCH_MORE, true);
     if (V.adding!==a) return;
-    const seen = new Set(list.map(x=>x.headword.toLowerCase()));
-    const fresh = (f.found||[]).filter(x=>x && x.headword && !seen.has(x.headword.toLowerCase()) && seen.add(x.headword.toLowerCase()));
+    const seen = new Set(list.map(x=>low(x.headword)));
+    const fresh = (f.found||[]).filter(x=>x && x.headword && !seen.has(low(x.headword)) && seen.add(low(x.headword)));
     if (more && !fresh.length) a.msg = `<div class="notice">Других вариантов не нашлось.</div>`;
     a.find = {mode, text, foreign:more && a.find.foreign, list:[...list, ...fresh]}; if (!more){ a.ownOpen = false; a.ownText = ""; }
   } catch(e){
@@ -1914,7 +2007,7 @@ async function makeCards(){
     L().words[id] = { id, key:null, card, cats:[a.cat], status:"new", stage:0, due:0, note:"", added:Date.now()+n, started:0,
       seenAs: seenForm(a.text, r) }; return id; });
   const failed = senses.filter((s,i)=>results[i].status==="rejected").map(s=>s?.ru).filter(Boolean);
-  if (a.queue){ a.busy = null; if (failed.length) a.failed.push(...failed.map(f=>`${r.headword} (${f})`)); return bulkStep("made", cards.map(c=>c.sense ? `${c.word} (${c.sense})` : c.word)); }
+  if (a.queue){ save(); a.busy = null; if (failed.length) a.failed.push(...failed.map(f=>`${r.headword} (${f})`)); return bulkStep("made", cards.map(c=>c.sense ? `${c.word} (${c.sense})` : c.word)); }
   removeDraft(a.draftId);
   S.lastCat[S.lang] = a.cat; save();
   const from = V.screen; V.adding = null;
@@ -2110,8 +2203,8 @@ document.addEventListener("click", e => {
   if (a==="takelocal"){ SY.ask = null; SY.err = ""; return push(); }
   if (a==="syncnow"){ SY.status=""; return pull(); }
   if (a==="export") return exportBackup();
+  if (a==="undoimport") return undoBackup();
   if (a==="import"){ document.getElementById("importfile").click(); return; }
-  if (a==="reset"){ if (confirm("Удалить все слова, категории и прогресс на этом устройстве?")){ const k=S.settings; S=freshState(); AI_KEYS.forEach(x=>{ if (k[x]!==undefined) S.settings[x]=k[x]; }); save(); V={tab:"learn",screen:null}; render(); } return; }
 });
 document.addEventListener("paste", e => {
   const t = e.target; if (t.dataset?.brow === undefined || !V.adding?.bulkRows) return;
