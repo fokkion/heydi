@@ -1003,9 +1003,10 @@ All Russian must be natural Russian. All Turkish must be natural, modern Turkish
 - examples: exactly 3 natural, short, clear sentences at about the word's level, each logically coherent and something a native speaker would really say. Example 1 must use collocation 1, example 2 collocation 2, example 3 collocation 3 (inflected as needed). If there are 2 patterns, the second pattern must also appear in an example: write example 3 so that it uses collocation 3 AND pattern 2, or, if that sounds unnatural, pattern 2 instead of collocation 3. Turkish in "en", natural Russian translation in "ru".
 - synonyms: 0–4 real synonyms of the chosen meaning (same part of speech) that could replace the headword in a typical sentence; never a word that is part of the headword phrase, never a merely related word; an empty array if there are none. After each, one pair of round brackets with FIRST its short Russian translation (1–3 words, of the synonym itself), then " · " and a very short Russian note (1–3 words) on its style or origin that helps choose between them, WITHOUT commas inside the brackets, e.g. for "cevap": "yanıt (ответ · чисто турецкое)"; for "dil": "lisan (язык · книжное)"; for "vazgeçmek": "bırakmak (бросить · разговорное)". If the headword itself has a common synonym pair of Arabic/Persian vs Turkish origin, always include the pair. antonyms: 0–3 direct opposites only, otherwise an empty array; each is the Turkish word followed by a short Russian translation in round brackets, e.g. "tecrübesizlik (неопытность)", "devam etmek (продолжать)".
 - family: 0–3 common words from the same root in other parts of speech (e.g. sevmek → sevgi, sevgili; bilmek → bilgi, bilgili). NOT inflected forms. For an idiom or compound verb, never list the words it consists of (for "gözden düşmek" not "göz", "düşmek"); usually an empty array, or its derived form if common ("gözden düşürmek"). Empty array rather than weak ones. Turkish in "en", Russian in "ru".`;
-function promptCard(head, sense, avoid, others){
+// met — где слово встретилось: {text: предложение, ru: значение, которое выбрал ученик}
+function promptCard(head, sense, avoid, others, met){
   return {sys:S.lang==="tr" ? CARD_RULES_TR : CARD_RULES, user:`Word: «${head}»
-${sense ? (sense.parts ? `SEVERAL chosen meanings: ${sense.parts.map(x=>`«${x}»`).join("; ")}` : `ONE meaning: «${sense.ru}»${sense.level ? ` (level about ${sense.level})` : ""}`) : "All meanings"}${others?.length ? `\nOther meanings: ${others.map(x=>`«${x}»`).join("; ")}` : ""}${avoid?.length ? `\nCollocations to avoid: ${avoid.join("; ")}` : ""}`};
+${sense ? (sense.parts ? `SEVERAL chosen meanings: ${sense.parts.map(x=>`«${x}»`).join("; ")}` : `ONE meaning: «${sense.ru}»${sense.level ? ` (level about ${sense.level})` : ""}`) : "All meanings"}${others?.length ? `\nOther meanings: ${others.map(x=>`«${x}»`).join("; ")}` : ""}${avoid?.length ? `\nCollocations to avoid: ${avoid.join("; ")}` : ""}${met?.text ? `\nThe learner met the word in this sentence: «${met.text}»${met.ru ? `, where it means «${met.ru}»` : ""}. ${sense ? "Use it only to understand the chosen meaning." : "The card MUST cover the meaning the word has in this sentence: put its translation first and use this meaning in collocation 1 and example 1. Its other common meanings come after it."} Do not copy the sentence into the card.` : ""}`};
 }
 function promptExample(c, i, mode){
   const cur = c.ex[i], lvl = cur[2] || c.level, li = Math.max(0, LEVELS.indexOf(lvl));
@@ -1036,8 +1037,8 @@ function overlapColl(card){
 const collKey = t => t.toLowerCase().replace(/[^\p{L}\s]/gu, " ").replace(/\b(the|a|an|my|your|his|her|its|our|their|someone|something)\b/g, " ").replace(/\s+/g, " ").trim();
 const sharedColl = (card, taken) => { const t = new Set(taken.map(collKey)); return card.coll.map(c=>c[0]).filter(x=>t.has(collKey(x))); };
 // others — остальные значения слова, taken — сочетания с других его карточек
-async function aiCard(head, sense, {others=[], taken=[]} = {}){
-  const make = async avoid => buildCard(head, await gemini(promptCard(head, sense, avoid, others), SCH_CARD), sense);
+async function aiCard(head, sense, {others=[], taken=[], met=null} = {}){
+  const make = async avoid => buildCard(head, await gemini(promptCard(head, sense, avoid, others, met), SCH_CARD), sense);
   const bad = c => [...new Set([...overlapColl(c), ...sharedColl(c, taken)])];
   let card = await make(taken);
   const dup = bad(card);
@@ -1461,7 +1462,7 @@ async function refreshCard(wid){
   const old = w.card; V.ref = {wid, busy:true}; V.exMsg = null; render();
   try {
     const twins = old.sense ? existingFor(old.word).filter(x=>x.id!==wid) : []; // другие карточки этого слова
-    const card = await aiCard(old.word, old.sense ? {ru:old.sense, level:old.level, parts:old.parts} : null, {others:twins.flatMap(x=>sensesOf(x.card)), taken:twins.flatMap(x=>(x.card.coll||[]).map(c=>c[0]))});
+    const card = await aiCard(old.word, old.sense ? {ru:old.sense, level:old.level, parts:old.parts} : null, {others:twins.flatMap(x=>sensesOf(x.card)), taken:twins.flatMap(x=>(x.card.coll||[]).map(c=>c[0])), met:w.seenIn ? {text:w.seenIn} : null});
     if (!card.coll.length || !card.ex.length || !card.meaning) throw new Error("ИИ вернул неполную карточку. Попробуйте ещё раз.");
     const now = S.langs[lang].words[wid]; // пока ИИ думал, слово могли удалить или данные могли прийти из облака
     if (!now){ V.ref = null; return render(); }
@@ -2089,7 +2090,7 @@ async function makeSentenceCards(){
     for (let n=0; n<todo.length; n++){
       const it = r.items[todo[n]];
       a.busy = todo.length>1 ? `ИИ создаёт карточку ${n+1} из ${todo.length}…` : "ИИ создаёт карточку…"; render();
-      const card = await aiCard(it.headword, null);
+      const card = await aiCard(it.headword, null, {met:{text:a.sentence, ru:it.ru}});
       if (V.adding!==a) return;
       if (!card.coll.length || !card.ex.length || !card.meaning) throw new Error("ИИ вернул неполную карточку. Попробуйте ещё раз.");
       const id = uid();
