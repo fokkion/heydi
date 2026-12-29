@@ -428,13 +428,13 @@ const SB_KEY = "sb_publishable_bPAvNlzFsogqzb4K4Nzh3w_wxj1yQXz"; // публич
 const LOCAL_ONLY = ["aiBusy", "voice", "remind", "remindTime", "theme"]; // настройки только этого устройства (ключ ИИ синхронизируется — хранится в защищённой записи пользователя)
 const AI_KEYS = ["aiKey", "aiModel", "aiFast", "aiModels", "aiProvider", "claudeKey", "claudeModel", "openaiKey", "openaiModel", "openaiFast", "openaiModels"];
 const hasAiKey = st => !!(st?.aiKey || st?.claudeKey || st?.openaiKey);
-let sb = null, sbUser = null, pushTimer = null, applying = false;
+let sb = null, sbUser = null, pushTimer = null, applying = false, editSeq = 0; // editSeq — счётчик правок: видно, меняли ли что-то во время отправки
 const SY = { status:"", busy:false, err:"" };
 
 let saveFailed = false; // не удалось записать на устройство — предупреждение вверху каждого экрана, пока запись не пройдёт
 function persist(){ try { localStorage.setItem(KEY, JSON.stringify(S)); saveFailed = false; } catch(e){ saveFailed = true; } }
 function save(){
-  if (!applying){ S.modifiedAt = Date.now(); (S.sync ||= {}).dirty = true; schedulePush(); }
+  if (!applying){ S.modifiedAt = Date.now(); (S.sync ||= {}).dirty = true; editSeq++; schedulePush(); }
   persist();
 }
 function cloudData(){ const d = JSON.parse(JSON.stringify(S)); LOCAL_ONLY.forEach(k=>delete d.settings[k]); delete d.sync; return d; }
@@ -443,43 +443,176 @@ function applyCloud(d){
   let keepAi = false;
   if (!hasAiKey(d.settings) && hasAiKey(S.settings)){ AI_KEYS.forEach(k=>{ if (S.settings[k]!==undefined) keep[k] = S.settings[k]; }); keepAi = true; } // в облаке ключа нет — оставляем ключ устройства
   const sync = S.sync || {};
-  applying = true; S = normalizeLangs(d); S.settings = {...S.settings, ...keep}; S.sync = sync; applying = false;
+  applying = true; S = normalizeLangs(d); delete S.marks; S.settings = {...S.settings, ...keep}; S.sync = sync; applying = false;
   persist();
   if (keepAi) schedulePush(); // и отправляем его в облако
 }
 const wordCount = d => Object.values(d.langs||{}).reduce((s,l)=>s+Object.keys(l.words||{}).length, 0);
-function schedulePush(){ if (!sbUser) return; clearTimeout(pushTimer); pushTimer = setTimeout(push, 1500); }
-async function push(){
-  if (!sb || !sbUser) return;
-  if (!navigator.onLine){ SY.status = "Нет интернета — изменения сохранятся в облако, когда сеть появится."; return; }
-  SY.busy = true; SY.err = "";
-  const {data, error} = await sb.from("user_data").upsert({user_id:sbUser.id, data:cloudData(), updated_at:new Date().toISOString()}).select("updated_at").single();
-  SY.busy = false;
-  if (error){ SY.err = "Не удалось сохранить в облако: " + error.message; }
-  else { S.sync = {...(S.sync||{}), lastRemote:data.updated_at, dirty:false, linked:sbUser.id}; SY.status = "Сохранено в облаке " + new Date().toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit"}); persist(); }
-  if (V.tab==="settings") render();
+
+/* Объединение по карточкам. S.sync.base — отпечаток того, что было и здесь, и в облаке после прошлой синхронизации.
+   Сравнив с ним обе стороны, видно, что изменилось здесь, а что — на другом устройстве, и что удалено. */
+const canon = v => v && typeof v==="object"
+  ? Array.isArray(v) ? "[" + v.map(canon).join(",") + "]"
+    : "{" + Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+canon(v[k])).join(",") + "}"
+  : JSON.stringify(v ?? null);
+function hashOf(v){
+  const s = canon(v); let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let i=0; i<s.length; i++){ const c = s.charCodeAt(i); a = Math.imul(a^c, 2654435761); b = Math.imul(b^c, 1597334677); }
+  a = Math.imul(a^(a>>>16), 2246822507) ^ Math.imul(b^(b>>>13), 3266489909);
+  b = Math.imul(b^(b>>>16), 2246822507) ^ Math.imul(a^(a>>>13), 3266489909);
+  return (4294967296*(2097151&b) + (a>>>0)).toString(36);
 }
-async function pull(){
-  if (!sb || !sbUser || SY.busy) return;
-  if (!navigator.onLine){ SY.status = "Нет интернета — изменения сохранятся в облако, когда сеть появится."; return; }
-  SY.busy = true; SY.err = "";
-  const {data, error} = await sb.from("user_data").select("data,updated_at").maybeSingle();
-  SY.busy = false;
-  if (error){ SY.err = "Не удалось получить данные из облака: " + error.message; if (V.tab==="settings") render(); return; }
-  const sync = S.sync || {};
-  if (!data){ return push(); }                              // в облаке пусто — отправляем своё
-  if (sync.linked !== sbUser.id){                           // первый вход на этом устройстве
-    SY.ask = {remote:data, n:wordCount(data.data), m:wordCount(S)}; SY.status = ""; V.tab = "settings"; V.screen = null; return render();
-  }
-  if (data.updated_at !== sync.lastRemote){                 // в облаке есть изменения с другого устройства
-    if (!sync.dirty || (data.data.modifiedAt||0) >= (S.modifiedAt||0)){
-      applyCloud(data.data); S.sync = {...sync, lastRemote:data.updated_at, dirty:false}; persist();
-      SY.status = "Обновлено из облака"; if (!V.screen || V.tab==="settings") render(); return;
+const mapObj = (o, f) => Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[k, f(v)]));
+const byId = list => Object.fromEntries((list||[]).map(x=>[x.id, x]));
+// Прогресс, категории и сама карточка объединяются отдельно: повторение на одном устройстве не отменит правку на другом
+const PROGRESS = ["status","stage","due","started","knownAt","lastRev","revCount","backAt"];
+function wordParts(w){
+  const p = {}, card = {};
+  for (const k in w) if (k!=="cats") (PROGRESS.includes(k) ? p : card)[k] = w[k];
+  return [p, {cats:w.cats}, card];
+}
+const progressAt = w => Math.max(w.lastRev||0, w.started||0, w.knownAt||0, w.backAt||0);
+const sharedSettings = st => Object.fromEntries(Object.entries(st||{}).filter(([k])=>!LOCAL_ONLY.includes(k)));
+function digest(d){
+  return { langs: mapObj(d.langs, l=>({ words:mapObj(l.words, w=>wordParts(w).map(hashOf)), cats:mapObj(byId(l.cats), hashOf), drafts:mapObj(byId(l.drafts), hashOf) })),
+    log: structuredClone(d.log||{}), settings:mapObj(sharedSettings(d.settings), hashOf), sel:mapObj(d.sel, hashOf), lastCat:mapObj(d.lastCat, hashOf), lang:hashOf(d.lang) };
+}
+// l — здесь, r — в облаке, was — прежний отпечаток, known — есть ли он; newer — здешнее изменение позже
+function pickSide(l, r, was, known, newer, deleteWins){
+  const lh = l===undefined ? undefined : hashOf(l), rh = r===undefined ? undefined : hashOf(r);
+  if (lh===rh) return l;
+  if (!known) return l===undefined ? r : r===undefined ? l : newer ? l : r;
+  if (lh===was) return r;
+  if (rh===was) return l;
+  if (deleteWins && (l===undefined || r===undefined)) return undefined;
+  return newer ? l : r;
+}
+function mergeMaps(l={}, r={}, b, newer, deleteWins){
+  const out = {};
+  for (const k of new Set([...Object.keys(r), ...Object.keys(l)])){ const v = pickSide(l[k], r[k], b?.[k], !!b, newer, deleteWins); if (v!==undefined) out[k] = v; }
+  return out;
+}
+function mergeWord(l, r, was, known, newer){
+  if (!l || !r) return known && was ? undefined : l || r; // было на обеих сторонах, на одной удалили — удалено
+  const lt = progressAt(l), rt = progressAt(r), lp = wordParts(l), rp = wordParts(r);
+  return Object.assign({}, ...lp.map((p,i)=>pickSide(p, rp[i], was?.[i], !!was, i===0 && lt!==rt ? lt>rt : newer)));
+}
+function mergeLog(l={}, r={}, b){
+  const out = {};
+  for (const lang of new Set([...Object.keys(r), ...Object.keys(l)])){
+    out[lang] = {};
+    for (const day of new Set([...Object.keys(r[lang]||{}), ...Object.keys(l[lang]||{})])){
+      const x = l[lang]?.[day]||{}, y = r[lang]?.[day]||{}, z = b?.[lang]?.[day]||{}, o = out[lang][day] = {};
+      for (const k of new Set([...Object.keys(y), ...Object.keys(x)])) o[k] = b ? Math.max(0, (y[k]||0) + (x[k]||0) - (z[k]||0)) : Math.max(x[k]||0, y[k]||0); // занятия с обоих устройств складываются
     }
-    return push();                                          // здесь изменения новее
   }
-  if (sync.dirty || (hasAiKey(S.settings) && !hasAiKey(data.data.settings))) return push(); // своё изменение или ключ ИИ ещё не в облаке
-  SY.status = "Всё синхронизировано"; if (V.tab==="settings") render();
+  return out;
+}
+// Объединяет облако r со здешними данными прямо в S. Карточки меняются на месте: открытое занятие и работа ИИ их не теряют
+function mergeCloud(r, b){
+  const newer = (S.modifiedAt||0) > (r.modifiedAt||0), hadAi = hasAiKey(S.settings);
+  for (const lang of Object.keys(S.langs)){
+    const here = S.langs[lang], there = r.langs[lang] || {cats:[], words:{}}, was = b && (b.langs[lang] || {words:{}, cats:{}, drafts:{}});
+    const lc = byId(here.cats), rc = byId(there.cats), cats = mergeMaps(lc, rc, was?.cats, newer, true);
+    const drafts = mergeMaps(byId(here.drafts), byId(there.drafts), was?.drafts, newer, true);
+    for (const id of new Set([...Object.keys(there.words), ...Object.keys(here.words)])){
+      const w = mergeWord(here.words[id], there.words[id], was?.words[id], !!was, newer);
+      if (!w){ delete here.words[id]; continue; }
+      // категорию удалили на одном устройстве, а на другом в неё добавили слово — категория остаётся
+      const alive = w.cats.filter(c=>cats[c]);
+      if (alive.length) w.cats = alive; else for (const c of w.cats) cats[c] = lc[c] || rc[c] || {id:c, name:"Без названия"};
+      const old = here.words[id];
+      if (old){ for (const k in old) if (!(k in w)) delete old[k]; Object.assign(old, w); } else here.words[id] = w;
+    }
+    for (const d of Object.values(drafts)) cats[d.cat] ||= lc[d.cat] || rc[d.cat] || {id:d.cat, name:"Без названия"};
+    here.cats = Object.values(cats); here.drafts = Object.values(drafts);
+  }
+  S.log = mergeLog(S.log, r.log, b?.log);
+  const st = mergeMaps(sharedSettings(S.settings), sharedSettings(r.settings), b?.settings, newer);
+  const keepAi = hadAi && !hasAiKey(st); // в облаке ключа нет — оставляем ключ устройства
+  for (const k of Object.keys(S.settings)) if (!LOCAL_ONLY.includes(k) && !(k in st) && !(keepAi && AI_KEYS.includes(k))) delete S.settings[k];
+  Object.assign(S.settings, st);
+  S.sel = mergeMaps(S.sel, r.sel, b?.sel, newer); S.lastCat = mergeMaps(S.lastCat, r.lastCat, b?.lastCat, newer);
+  if (!V.screen && !V.adding) S.lang = pickSide(S.lang, r.lang, b?.lang, !!b, newer) || S.lang; // посреди занятия язык не переключаем
+  normalizeLangs(S);
+  for (const [lang,l] of Object.entries(S.langs)){
+    const has = id => l.cats.some(c=>c.id===id), sel = S.sel[lang];
+    if (Array.isArray(sel)){ const left = sel.filter(has); S.sel[lang] = left.length ? left : "all"; } else if (sel!=="all" && !has(sel)) S.sel[lang] = "all";
+    if (S.lastCat[lang] && !has(S.lastCat[lang])) S.lastCat[lang] = l.cats[0]?.id || null;
+  }
+  S.modifiedAt = Math.max(S.modifiedAt||0, r.modifiedAt||0);
+  return keepAi;
+}
+// После объединения открытое слово или категория могли исчезнуть (удалили на другом устройстве)
+function refreshAfterMerge(){
+  const sc = V.screen;
+  if (sc?.type==="session"){
+    const cur = sc.queue[sc.i], gone = !L().words[cur];
+    sc.queue = sc.queue.filter((id,i)=>i<sc.i || L().words[id]);
+    if (gone){ sc.shown = sc.expanded = false; if (sc.i>=sc.queue.length) V.screen = {type:"done", kind:sc.kind, count:sc.count}; return render(); }
+    return;
+  }
+  if ((sc?.type==="word" && !L().words[sc.id]) || (sc?.type==="practice" && !L().words[sc.wid]) || (sc?.type==="cat" && !L().cats.some(c=>c.id===sc.id))){ V.screen = null; return render(); }
+  if (sc?.from?.type==="cat" && !L().cats.some(c=>c.id===sc.from.id)) sc.from = null;
+  if (V.adding || document.activeElement?.matches?.("input,textarea")) return; // не стираем то, что сейчас набирают
+  if (!sc || V.tab==="settings") render();
+}
+function schedulePush(ms=1500){ if (!sbUser) return; clearTimeout(pushTimer); pushTimer = setTimeout(push, ms); }
+const push = () => syncCloud(false), pull = () => syncCloud(true);
+// look — сначала посмотреть, что в облаке; force — «Отправить это устройство в облако» (без объединения)
+async function syncCloud(look, force){
+  if (!sb || !sbUser || (SY.ask && !force)) return;
+  if (SY.busy){ if (S.sync?.dirty) schedulePush(); return; }
+  if (!navigator.onLine){ SY.status = "Нет интернета — изменения сохранятся в облако, когда сеть появится."; return; }
+  const user = sbUser.id; let merged = false, failed = "";
+  SY.busy = true; SY.err = "";
+  try {
+    for (let n=0; ; n++){
+      if (n===5){ failed = "Облако занято другим устройством. Повторим чуть позже."; break; }
+      let y = S.sync ||= {}, exists = true; y.device ||= uid();
+      if (look || force || n || !y.lastRemote || !y.base || y.linked!==user || y.pending?.length){
+        const {data, error} = await sb.from("user_data").select("data,updated_at").maybeSingle();
+        if (sbUser?.id!==user) return;
+        if (error){ failed = "Не удалось получить данные из облака: " + error.message; break; }
+        y = S.sync ||= {}; exists = !!data;
+        if (data && !force && y.linked!==user){ // первый вход на этом устройстве
+          SY.ask = {remote:data, n:wordCount(data.data), m:wordCount(S)}; SY.status = ""; V.tab = "settings"; V.screen = null; return;
+        }
+        if (data){
+          const r = normalizeLangs(data.data), mark = r.marks?.[y.device], mine = (y.pending||[]).find(p=>p.id===mark);
+          if (mine){ y.base = mine.base; y.pending = []; } // прошлая отправка дошла, хотя ответа мы не получили — второй раз её не считаем
+          let keepAi = !hasAiKey(r.settings) && hasAiKey(S.settings);
+          if (!force && data.updated_at!==y.lastRemote){
+            const before = hashOf(digest(S));
+            keepAi = mergeCloud(r, y.dirty ? y.base : digest(S));
+            if (hashOf(digest(S))!==before) merged = true;
+          }
+          Object.assign(y, {lastRemote:data.updated_at, base:digest(r), marks:r.marks||{}});
+          if (!y.dirty && !keepAi && !force){ y.linked = user; persist(); SY.status = merged ? "Обновлено из облака" : "Всё синхронизировано"; break; }
+        }
+      }
+      // отправляем; запись пройдёт, только если облако не изменилось с тех пор, как мы его видели
+      const seq = editSeq, id = uid(), doc = cloudData(), base = digest(doc), marks = {...y.marks, [y.device]:id};
+      doc.marks = marks; y.pending = [...(y.pending||[]), {id, base}].slice(-3); y.dirty = true; persist();
+      const row = {data:doc, updated_at:new Date().toISOString()}, t = sb.from("user_data");
+      const {data, error} = await (exists ? t.update(row).eq("user_id", user).eq("updated_at", y.lastRemote) : t.insert({user_id:user, ...row})).select("updated_at");
+      if (sbUser?.id!==user) return;
+      if (error && error.code!=="23505"){ failed = "Не удалось сохранить в облако: " + error.message; break; }
+      y = S.sync;
+      if (error || !data?.length){ y.pending = (y.pending||[]).filter(p=>p.id!==id); continue; } // другое устройство успело раньше — смотрим и объединяем
+      Object.assign(y, {lastRemote:data[0].updated_at, linked:user, base, marks, pending:[], dirty:editSeq!==seq}); persist(); // правки во время отправки уйдут следующей
+      SY.status = "Сохранено в облаке " + new Date().toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit"});
+      break;
+    }
+  } catch(e){ failed = "Не удалось связаться с облаком: " + (e?.message || e); }
+  finally {
+    SY.busy = false;
+    if (sbUser?.id===user){
+      if (failed) SY.err = failed;
+      if (S.sync?.dirty && !SY.ask) schedulePush(failed ? 30000 : 1500); // после сбоя повторяем сами
+    }
+    if (SY.ask) render(); else if (merged) refreshAfterMerge(); else if (V.tab==="settings" && !V.screen && !document.activeElement?.matches?.("input,textarea")) render();
+  }
 }
 async function initSync(){
   if (!window.supabase){ SY.err = "Облако недоступно: нет связи с интернетом."; return; }
@@ -1440,7 +1573,7 @@ function viewReminders(){
 /* ---------- Резервная копия ---------- */
 function exportBackup(){
   const data = JSON.parse(JSON.stringify(S));
-  delete data.settings.aiKey; delete data.settings.claudeKey; delete data.settings.openaiKey; delete data.settings.aiBusy;
+  delete data.settings.aiKey; delete data.settings.claudeKey; delete data.settings.openaiKey; delete data.settings.aiBusy; delete data.sync;
   const blob = new Blob([JSON.stringify({app:"word-cards", version:2, exported:new Date().toISOString(), data}, null, 1)], {type:"application/json"});
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `heydi-kopiya-${dkey()}.json`;
   document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -2140,6 +2273,7 @@ document.addEventListener("click", e => {
     save(); return nextInSession();
   }
   if (a==="unskip"){ const w = L().words[V.screen?.id]; if (!w) return;
+    w.backAt = Date.now(); // чтобы при синхронизации было видно, что это позже прошлых повторений
     if (w.status==="skipped"){ w.status="new"; w.stage=0; w.due=0; delete w.knownAt; save(); alertMsg("Слово снова среди новых — появится в «Учить новые слова»"); }
     else { w.status="learning"; w.stage=0; w.due=Date.now(); delete w.knownAt; save(); alertMsg("Слово снова на повторении — уже в «Повторить слова»"); } // полностью выученное — лестница заново
     return render(); }
@@ -2199,8 +2333,8 @@ document.addEventListener("click", e => {
   if (a==="pwsave") return savePassword();
   if (a==="signup") return doAuth("up");
   if (a==="signout"){ sb.auth.signOut().then(()=>{ sbUser = null; SY.status = "Вы вышли. Данные остались на этом устройстве."; render(); }); return; }
-  if (a==="takecloud"){ const d = SY.ask.remote; SY.ask = null; applyCloud(d.data); S.sync = {lastRemote:d.updated_at, dirty:false, linked:sbUser.id}; persist(); SY.status = "Данные загружены из облака"; SY.err = ""; return render(); }
-  if (a==="takelocal"){ SY.ask = null; SY.err = ""; return push(); }
+  if (a==="takecloud"){ const d = SY.ask.remote, marks = d.data.marks||{}; SY.ask = null; applyCloud(d.data); S.sync = {device:S.sync?.device||uid(), lastRemote:d.updated_at, base:digest(S), marks, dirty:false, linked:sbUser.id}; persist(); SY.status = "Данные загружены из облака"; SY.err = ""; return render(); }
+  if (a==="takelocal"){ SY.ask = null; SY.err = ""; return syncCloud(true, true); }
   if (a==="syncnow"){ SY.status=""; return pull(); }
   if (a==="export") return exportBackup();
   if (a==="undoimport") return undoBackup();
