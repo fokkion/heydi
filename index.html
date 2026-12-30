@@ -45,7 +45,7 @@ input,textarea{font:inherit;color:var(--text)}
 header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(16px + env(safe-area-inset-top)) 0 8px;position:sticky;top:0;background:var(--bg);z-index:5}
 header.top h1{font-size:22px;margin:0;font-weight:700;padding-left:17px}
 .flag{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:15px;display:flex;align-items:center;gap:6px;white-space:nowrap}
-.back{border:none;background:none;padding:6px 0 6px 17px;color:var(--accent);font-size:16px}
+.back{flex:none;white-space:nowrap;border:none;background:none;padding:6px 0 6px 17px;color:var(--accent);font-size:16px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 0}
 .card > :last-child{margin-bottom:0}
 .muted{color:var(--muted)}
@@ -173,6 +173,14 @@ label.set,div.set{display:block;margin:14px 0 6px;font-weight:600}
 .step button{width:48px;height:40px;border:none;border-radius:9px;background:var(--surface);font-size:22px;font-weight:600;color:var(--accent)}
 .step button:disabled{opacity:.35}
 .step b{font-size:18px}
+.btn.ic{display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn.ic svg{width:20px;height:20px;flex:none}
+@media (max-width:350px){.row > .btn.ic{font-size:14px;gap:5px;padding:14px 2px} .row > .btn.ic svg{width:18px;height:18px}}
+.browse{touch-action:pan-y pinch-zoom;min-height:55vh}
+.bpos{display:flex;min-width:0;padding-right:17px;font-size:14px;color:var(--muted);white-space:pre}
+.bpos span{overflow:hidden;text-overflow:ellipsis}
+.bbar{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:9;background:var(--bg)}
+.bbar .row{max-width:520px;margin:0 auto;padding:10px 16px 16px}
 .progress{font-size:14px;color:var(--muted);text-align:center;margin-top:8px}
 .cat-title{font-size:24px;font-weight:700;padding-left:17px}
 .netoff{display:inline-flex;margin-right:-4px;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--surface2);color:var(--bad);flex:none;margin-left:auto}
@@ -275,18 +283,13 @@ header.top.static{position:static}
 :root{--c-new:#c9c4b8;--c-learn:var(--accent);--c-known:var(--good);--c-fire:#f08a24}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c-new:#4a4a52;--chk:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%230f1220%27 stroke-width=%273.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27/%3E%3C/svg%3E")}}
 :root[data-theme="dark"]{--c-new:#4a4a52;--chk:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%230f1220%27 stroke-width=%273.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12.5l4.5 4.5L19 7.5%27/%3E%3C/svg%3E")}
-.rings{display:flex;justify-content:space-around}
-.ring{text-align:center}
-.rwrap{position:relative;width:104px;height:104px;margin:0 auto}
-.rwrap svg{width:104px;height:104px}
-.rt{fill:none;stroke:var(--surface2);stroke-width:8}
-.rv{fill:none;stroke-width:8;stroke-linecap:round;stroke-dasharray:var(--len) var(--c);animation:draw 1s ease-out}
-.rv.r-new{stroke:var(--accent)} .rv.r-rev{stroke:var(--good)}
-@keyframes draw{from{stroke-dasharray:0 var(--c)}}
-.rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.rc b{font-size:24px;line-height:1}
-.rc span{font-size:12px;color:var(--muted)}
-.rl{font-size:13px;color:var(--muted);margin-top:6px}
+.goalrow{display:flex;align-items:center;gap:12px}
+.goalrow + .goalrow{margin-top:16px}
+.goalrow > div{flex:1;min-width:0}
+.goalname{font-size:15px;line-height:1.3}
+.goalnum{font-size:13px;line-height:1.4;color:var(--muted);font-variant-numeric:tabular-nums}
+.goalbar{height:6px;margin-top:6px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.goalbar i{display:block;height:100%;border-radius:99px;transform-origin:left;animation:growx .8s ease-out}
 .st-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .st-n{font-size:32px;color:var(--c-fire)}
 .dots{display:flex;justify-content:space-between;margin-top:14px}
@@ -302,8 +305,6 @@ header.top.static{position:static}
 .barv i.today{opacity:1}
 .col span{font-size:12px;color:var(--muted)} .col span.on{color:var(--text);font-weight:600}
 @keyframes grow{from{transform:scaleY(0)}}
-.stack{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--surface2);margin-top:12px}
-.stack i{display:block;height:100%;transform-origin:left;animation:growx .8s ease-out}
 @keyframes growx{from{transform:scaleX(0)}}
 .stt{width:100%;border-collapse:collapse;table-layout:fixed}
 .stt th{font-size:14px;color:var(--text);font-weight:700;text-align:center;padding:0 0 6px;white-space:nowrap;width:50px}
@@ -676,6 +677,13 @@ function refreshAfterMerge(){
     sc.queue = sc.queue.filter((id,i)=>i<sc.i || L().words[id]);
     if (gone){ sc.shown = sc.expanded = false; if (sc.i>=sc.queue.length) V.screen = {type:"done", kind:sc.kind, count:sc.count}; return render(); }
     return;
+  }
+  if (sc?.type==="browse"){
+    const has = id => L().words[id], gone = !has(sc.queue[sc.i]), i = sc.queue.slice(0, sc.i).filter(has).length;
+    sc.queue = sc.queue.filter(has); sc.i = Math.min(i, sc.queue.length-1);
+    if (!sc.queue.length) V.screen = null;
+    if (gone) window.scrollTo(0,0);
+    return render();
   }
   if ((sc?.type==="word" && !L().words[sc.id]) || (sc?.type==="practice" && !L().words[sc.wid]) || (sc?.type==="cat" && !L().cats.some(c=>c.id===sc.id))){ V.screen = null; return render(); }
   if (sc?.from?.type==="cat" && !L().cats.some(c=>c.id===sc.from.id)) sc.from = null;
@@ -1256,9 +1264,13 @@ function catIcon(c, cls=""){
   const ic = iconOf(c), k = ic && (Number.isInteger(c.color) && c.color >= 0 && c.color < CAT_COLORS ? c.color : ic[1]);
   return tileIcon(ic ? ic[2] : FOLDER, ic ? "--k"+k : "--muted", cls);
 }
-function tileIcon(paths, color, cls=""){
-  return `<span class="cico ${cls}" style="color:var(${color})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths.split("|").map(d=>`<path d="${d}"/>`).join("")}</svg></span>`;
-}
+const REPEAT = "M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4|M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4";
+const EYE = "M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0|M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6";
+const lineIcon = (paths, color) => `<svg viewBox="0 0 24 24" fill="none" stroke="${color ? `var(${color})` : "currentColor"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths.split("|").map(d=>`<path d="${d}"/>`).join("")}</svg>`;
+function tileIcon(paths, color, cls=""){ return `<span class="cico ${cls}" style="color:var(${color})">${lineIcon(paths)}</span>`; }
+// Кнопки «Учить» и «Повторить» — одинаковые на экране «Учить» и в итоге дня
+const learnBtn = (n, off) => `<button class="btn ic" data-act="startnew" ${off?"disabled":""}>${lineIcon(CAT_ICONS.book[2])}<span>Учить${n?` (${n})`:""}</span></button>`;
+const reviewBtn = n => `<button class="btn sec ic" data-act="startreview" ${n?"":"disabled"}>${lineIcon(REPEAT, "--good")}<span>Повторить${n?` (${n})`:""}</span></button>`;
 // Цвет значка: обычный, а если такой значок уже есть у другой категории — следующий свободный, чтобы их не путать
 function iconColor(icon, catId){
   const own = L().cats.find(c=>c.id===catId); if (own?.icon===icon && Number.isInteger(own.color)) return own.color;
@@ -1347,7 +1359,7 @@ function flagHtml(){
     ${V.menu ? `<div class="menu">${Object.entries(LANGS).map(([k,l])=>`<button data-lang="${k}" class="${k===S.lang?"on":""} ${l.soon?"soon":""}"><span>${l.flag}</span><span>${langName(k)}</span>${k===S.lang?`<span class="ck">✓</span>`:l.soon?`<span class="ck small">в разработке</span>`:""}</button>`).join("")}</div>` : ""}</div>`;
 }
 function header(title, opts={}){
-  const left = opts.back ? `<button class="back" data-act="back">‹ Назад</button>` : (opts.left || `<h1>${esc(title)}</h1>`);
+  const left = opts.back ? `<button class="back" data-act="back">‹ ${opts.back===true ? "Назад" : opts.back}</button>` : (opts.left || `<h1>${esc(title)}</h1>`);
   return `<header class="top${opts.left ? " static" : ""}">${left}${opts.flag ? flagHtml() : ""}${opts.right || ""}</header>`;
 }
 
@@ -1369,11 +1381,10 @@ function themeBtn(){
 
 /* ---------- Прогресс ---------- */
 const WD = ["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
-function ring(val, max, cls, label){
-  const r = 34, C = 2*Math.PI*r, p = max ? Math.min(1, val/max) : 0;
-  return `<div class="ring"><div class="rwrap"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="${r}" class="rt"/>
-    ${p>0 ? `<circle cx="40" cy="40" r="${r}" class="rv ${cls}" style="--len:${(p*C).toFixed(1)};--c:${C.toFixed(1)}" transform="rotate(-90 40 40)"/>` : ""}</svg>
-    <div class="rc"><b>${val}</b><span>из ${max}</span></div></div><div class="rl">${label}</div></div>`;
+function goalRow(icon, color, label, val, max){
+  const p = max ? Math.min(100, Math.round(val*100/max)) : 0;
+  return `<div class="goalrow">${tileIcon(icon, color)}<div><div class="goalname">${label}${max && val>=max ? ` <span class="pok">✓</span>` : ""}</div><div class="goalnum">${val} из ${max}</div>
+    <div class="goalbar">${p ? `<i style="width:${p}%;background:var(${color})"></i>` : ""}</div></div></div>`;
 }
 function counts(list){
   const k = list.filter(isKnown).length, l = list.filter(w=>w.status==="learning" && !isKnown(w)).length;
@@ -1386,7 +1397,7 @@ function statsTable(sel){
   const reviewed = ws.filter(w=>(w.revCount||0) > 0), full = learned.filter(w=>w.stage >= KNOWN_STAGE);
   const rows = [
     [tileIcon(CAT_ICONS.book[2], "--accent", "sm"), "Выучено новых слов", learned.length, learned.filter(w=>recent(w.started)).length],
-    [tileIcon("M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4|M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4", "--good", "sm"), "Повторено", reviewed.length, reviewed.filter(w=>recent(w.lastRev)).length],
+    [tileIcon(REPEAT, "--good", "sm"), "Повторено", reviewed.length, reviewed.filter(w=>recent(w.lastRev)).length],
     [tileIcon(CAT_ICONS.school[2], "--warn", "sm"), "Полностью выучено", full.length, full.filter(w=>recent(w.knownAt)).length],
     [tileIcon("M5 12l5 5l10 -10", "--muted", "sm"), "Уже известные", skipped.length, skipped.filter(w=>recent(w.knownAt)).length]]; // отмечены «Уже знаю»
   return `<table class="stt"><thead><tr><th>Всего</th><th>7 дней</th><th></th></tr></thead><tbody>
@@ -1399,8 +1410,8 @@ function viewProgress(sel){
   const td = g[dkey()]||{}, reviewed = td.reviews||0, due = dueWords("all").length, st = streak();
   const [n,l,k] = counts(words());
   let h = `<h2>Мой прогресс</h2>
-  <div class="card"><div class="small muted" style="margin-bottom:10px">Цель на сегодня</div>
-    <div class="rings">${ring(td.started||0, S.settings.newPerDay, "r-new", "новые слова")}${ring(reviewed, reviewed+due, "r-rev", "повторение")}</div></div>
+  <div class="card"><div class="small muted" style="margin-bottom:14px">Цель на сегодня</div>
+    ${goalRow(CAT_ICONS.book[2], "--accent", "Новые слова", td.started||0, +S.settings.newPerDay)}${goalRow(REPEAT, "--good", "Повторение", reviewed, reviewed+due)}</div>
   <div class="card streak"><div class="st-top"><div><b class="st-n">${st}</b> <span>${plural(st,"день","дня","дней")} подряд</span></div>
     <span class="small muted">${st ? "Не прерывайте серию" : "Начните серию сегодня"}</span></div>
     <div class="dots">${days.map(d=>`<div class="dot ${d.n?"on":""} ${d.today?"today":""}"><i></i><span>${d.wd}</span></div>`).join("")}</div></div>
@@ -1425,8 +1436,8 @@ function viewLearn(){
       ${L().cats.map(c=>`<label class="mean"><input type="checkbox" data-cpick="${c.id}" ${pick.has(c.id)?"checked":""}>${catIcon(c, "sm")}<span>${esc(c.name)}</span>${catStats(words().filter(w=>w.cats.includes(c.id)))}</label>`).join("")}
       <div class="row rate" style="margin-top:10px"><button class="btn sec" data-act="catpickcancel">Отмена</button><button class="btn" data-act="catpickok">Готово</button></div></div>` : "")
     + `<div style="margin-top:16px">
-      <button class="btn" data-act="startnew" ${canNew||over?"":"disabled"}>Учить новые слова${canNew?` (${canNew})`:""}</button>
-      <button class="btn sec" data-act="startreview" ${rp.length?"":"disabled"}>Повторить слова${rp.length?` (${rp.length})`:""}</button>
+      ${learnBtn(canNew, !canNew && !over)}
+      <div class="row" style="margin-top:10px">${reviewBtn(rp.length)}<button class="btn sec ic" data-act="browse" ${words().some(w=>inCat(w,sel))?"":"disabled"}>${lineIcon(EYE, "--muted")}<span>Пролистать</span></button></div>
     </div>`;
   if (over) h += `<p class="small muted hint">Дневная норма новых слов (${S.settings.newPerDay}) выполнена.</p>`;
   if (!nw.length && !rp.length) h += `<p class="small muted hint">${words().filter(w=>inCat(w,sel)).length ? "На сегодня всё. Новых слов нет, повторять пока нечего." : "Здесь пока нет слов. Добавьте их в «Словаре»."}</p>`;
@@ -1928,6 +1939,25 @@ function viewSession(){
 }
 
 const TARGET = '<svg class="target" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="30" cy="34" r="25"/><circle cx="30" cy="34" r="13"/><path d="M30 34 54 10"/><path d="M47 17V8l8-6v7h7l-6 8Z" fill="currentColor" stroke-width="2"/></svg>';
+// «Пролистать»: карточки выбранных категорий подряд, по алфавиту. Прогресс и статистика не меняются
+const browseKey = () => S.lang + ":" + [].concat(learnSel()).join();
+function startBrowse(){
+  const sel = learnSel(), queue = words().filter(w=>inCat(w,sel)).sort((a,b)=>a.card.word.localeCompare(b.card.word)).map(w=>w.id);
+  V.catPick = null;
+  if (queue.length) go({type:"browse", queue, i:Math.max(0, queue.indexOf(V.browsed?.[browseKey()]))}); // с того места, где остановились
+}
+function browseStep(d){
+  const s = V.screen, i = s.i + d;
+  if (i<0 || i>=s.queue.length) return;
+  s.i = i; (V.browsed ||= {})[browseKey()] = s.queue[i];
+  window.scrollTo(0,0); render();
+}
+function viewBrowse(){
+  const s = V.screen;
+  return header("",{back:"Учить", right:`<span class="bpos"><span>${esc(learnSelName(learnSel()))}</span> · ${s.i+1} из ${s.queue.length}</span>`})
+    + `<div class="browse">${renderCard(L().words[s.queue[s.i]])}</div>
+    <div class="bbar"><div class="row"><button class="btn sec" data-act="bprev" ${s.i?"":"disabled"}>‹ Назад</button><button class="btn sec" data-act="bnext" ${s.i<s.queue.length-1?"":"disabled"}>Вперёд ›</button></div></div>`;
+}
 function viewDone(){
   const s = V.screen;
   if (s.kind!=="new") return header("",{back:true}) + `<div class="card front"><div style="font-size:22px;font-weight:700">Готово</div><p class="muted">Повторено карточек: ${s.count}.</p></div><button class="btn" data-act="back">К экрану «Учить»</button>`;
@@ -1936,8 +1966,8 @@ function viewDone(){
   let h = header("",{back:true}) + `<div class="card front goal">${left ? "" : TARGET}<div class="goal-t">${left ? "Готово" : "Отличная работа!"}</div>
     ${n ? `<p>Сегодня вы выучили</p><b>${n} ${plural(n, "новое слово", "новых слова", "новых слов")}</b>` : ""}
     ${s.count ? `<p class="small muted">Первое повторение — через 30 минут</p>` : ""}</div>`;
-  if (nw) h += left ? `<button class="btn" data-act="startnew">Учить новые слова (${Math.min(nw, left)})</button>` : `<button class="btn" data-act="moreopen">Добавить ещё новых слов</button>`;
-  if (rp) h += `<button class="btn sec" data-act="startreview">Повторить слова (${rp})</button>`;
+  if (nw) h += left ? learnBtn(Math.min(nw, left)) : `<button class="btn" data-act="moreopen">Добавить ещё новых слов</button>`;
+  if (rp) h += reviewBtn(rp);
   if (!nw && !rp) h += `<button class="btn" data-act="back">К экрану «Учить»</button>`;
   if (s.more){ const st = moreSteps(), i = st.indexOf(s.more);
     h += `<div class="backdrop" data-act="moreclose"></div><div class="sheet"><div class="card"><div class="set small" style="margin:0 0 8px">Добавить ещё новых слов</div>
@@ -2295,6 +2325,7 @@ function render(){
   const sc = V.screen;
   if (sc?.type==="session") h = viewSession();
   else if (sc?.type==="done") h = viewDone();
+  else if (sc?.type==="browse") h = viewBrowse();
   else if (sc?.type==="practice") h = viewPractice();
   else if (sc?.type==="word") h = viewWord(sc.id);
   else if (sc?.type==="cat") h = viewCategory(sc.id);
@@ -2703,6 +2734,8 @@ document.addEventListener("click", e => {
   if (a==="moredec" || a==="moreinc"){ const st = moreSteps(), i = st.indexOf(V.screen.more) + (a==="moreinc" ? 1 : -1); V.screen.more = st[Math.max(0, Math.min(st.length-1, i))]; return render(); }
   if (a==="morego") return startSession("new", V.screen.more);
   if (a==="startreview") return startSession("review");
+  if (a==="browse") return startBrowse();
+  if (a==="bprev" || a==="bnext") return browseStep(a==="bnext" ? 1 : -1);
   if (a==="practice") return startPractice(t.dataset.wid, V.screen);
   if (a==="phint"){ const p = V.screen; p.text = document.getElementById("tin")?.value || p.text; p.hint++; render(); document.getElementById("tin")?.focus(); return; }
   if (a==="pcheck") return practiceCheck();
@@ -2719,8 +2752,8 @@ document.addEventListener("click", e => {
   }
   if (a==="unskip"){ const w = L().words[V.screen?.id]; if (!w) return;
     w.backAt = Date.now(); // чтобы при синхронизации было видно, что это позже прошлых повторений
-    if (w.status==="skipped"){ w.status="new"; w.stage=0; w.due=0; delete w.knownAt; save(); alertMsg("Слово снова среди новых — появится в «Учить новые слова»", true); }
-    else { w.status="learning"; w.stage=0; w.due=Date.now(); delete w.knownAt; save(); alertMsg("Слово снова на повторении — уже в «Повторить слова»", true); } // полностью выученное — лестница заново
+    if (w.status==="skipped"){ w.status="new"; w.stage=0; w.due=0; delete w.knownAt; save(); alertMsg("Слово снова среди новых — появится в «Учить»", true); }
+    else { w.status="learning"; w.stage=0; w.due=Date.now(); delete w.knownAt; save(); alertMsg("Слово снова на повторении — уже в «Повторить»", true); } // полностью выученное — лестница заново
     return render(); }
   if (a==="theme"){ S.settings.theme = isDark() ? "light" : "dark"; save(); applyTheme(); render(); return; }
   if (a==="searchclear"){ V.search = ""; render(); document.getElementById("searchq")?.focus(); return; }
@@ -2791,6 +2824,24 @@ document.addEventListener("paste", e => {
   if (lines.length < 2) return;
   e.preventDefault(); const i = +t.dataset.brow; // вставили список — каждая строка в своё поле
   V.adding.bulkRows.splice(i, 1, ...(t.value.trim() ? [t.value, ...lines] : lines)); render(); focusRow(i + lines.length - (t.value.trim()?0:1));
+});
+// «Пролистать»: стрелки на клавиатуре и движение пальцем влево-вправо
+document.addEventListener("keydown", e => {
+  const d = {ArrowLeft:-1, ArrowRight:1}[e.key];
+  if (!d || V.screen?.type!=="browse" || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.target.matches?.("input,textarea")) return;
+  e.preventDefault(); browseStep(d);
+});
+let swipe = null;
+document.addEventListener("touchstart", e => {
+  const t = e.touches[0];
+  swipe = V.screen?.type==="browse" && e.touches.length===1 && e.target.closest?.(".browse") && t.clientX>24 && t.clientX<innerWidth-24 ? {x:t.clientX, y:t.clientY} : null; // у края — жест самого телефона
+}, {passive:true});
+document.addEventListener("touchcancel", () => { swipe = null; });
+document.addEventListener("touchend", e => {
+  const s = swipe, t = e.changedTouches[0]; swipe = null;
+  if (!s || V.screen?.type!=="browse" || String(getSelection())) return;
+  const dx = t.clientX-s.x, dy = t.clientY-s.y;
+  if (Math.abs(dx)>50 && Math.abs(dx)>2*Math.abs(dy)) browseStep(dx<0 ? 1 : -1);
 });
 document.addEventListener("keydown", e => {
   if (e.key!=="Enter" || e.isComposing) return;
