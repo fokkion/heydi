@@ -94,7 +94,7 @@ input.full,textarea.full{width:100%;padding:12px 16px;border:1px solid var(--lin
 .chatsub{display:block;margin-top:2px;font-size:14px;color:var(--muted)}
 .sheet .chatprev .card{border:none;border-top:1px solid var(--line);border-radius:0 0 12px 12px;box-shadow:none;max-height:none;padding:12px}
 .chatrow{flex:1;min-width:0;display:flex;justify-content:space-between;gap:10px;border:none;background:none;padding:0;text-align:left;overflow-wrap:anywhere}
-.chatprev .exref{display:none}
+.chatprev .exref:not(.extr){display:none}
 .moreword{display:flex;align-items:center;justify-content:center;width:72px;height:40px;margin:10px auto 0;padding:0;border:1px dashed var(--line);border-radius:12px;background:none;color:var(--accent)}
 .moreword svg{width:20px;height:20px}
 .ways .moreword{margin-top:0;border-style:solid}
@@ -153,6 +153,29 @@ nav.tabs svg{width:24px;height:24px}
 .menu button.soon>span:first-child{opacity:.5}
 .menu button .ck.small{font-size:12px;padding-left:12px}
 .menu button:hover{background:var(--surface2)}
+/* арабский: текст справа налево, крупнее — чтобы были видны огласовки */
+/* Arial: в системном шрифте (Geeza Pro) огласовка над ر налезает на соседнюю букву; жирный тоже слипается */
+.ar-ui [lang="ar"],.ar-ui .w-word,.ar-ui .task,.ar-ui [data-word] b,.ar-ui .findopt b,.ar-ui .chatrow b{font-family:Arial,"Geeza Pro",sans-serif;font-weight:400}
+.ar-ui .say[lang="ar"],.ar-ui bdi[lang="ar"]{display:inline-block;font-size:21px;line-height:1.7}
+.ar-ui p bdi[lang="ar"]{font-size:17px;line-height:1.5}
+.ar-ui .w-word{font-size:42px;line-height:1.6;letter-spacing:0}
+.extr{color:var(--accent)}
+.extr svg{transition:transform .15s}
+.extr[aria-expanded="true"] svg{transform:rotate(180deg)}
+.ar-ui [data-word] b,.ar-ui .findopt b,.ar-ui .chatrow b{font-size:21px;line-height:1.5}
+.ar-ui input,.ar-ui textarea{unicode-bidi:plaintext}
+.ar-ui textarea[id^="e-"],.ar-ui #e-syn,.ar-ui #e-ant{unicode-bidi:normal} /* арабский + перевод в одной строке: слева направо, как на карточке */
+.arhead{text-align:center}
+.ar-ui .arroot bdi{font-size:28px;line-height:1.6}
+.arsub{display:flex;align-items:center;justify-content:center;gap:10px}
+.arforms{display:grid;grid-auto-columns:1fr;grid-auto-flow:column;gap:4px;margin-top:12px;padding:8px 4px;background:var(--surface2);border-radius:10px;text-align:center}
+.arforms.four{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+.arforms .small{display:block}
+.arforms[dir] .small{direction:ltr;unicode-bidi:isolate}
+.card:has(>.arhead){position:relative}
+.ar-ui .headbtns{position:absolute;top:16px;right:16px}
+.headbtns+.arhead .w-word{padding:0 72px}
+.headbtns+.arhead.long .w-word{padding:36px 0 0}
 .lname-ar{font-size:1.1em;line-height:1;position:relative;top:-1px}
 .catdd{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:16px;text-align:left}
 .catdd .chev{color:var(--muted);transition:transform .15s}
@@ -447,7 +470,7 @@ for (const k in EX) LIB.en[k].ex = EX[k];
 const STARTER = ["advantage","go","child","information","decision","improve"];
 
 // soon:true — язык в разработке: виден в меню серым, выбрать пока нельзя
-const LANGS = { en:{flag:"🇬🇧",name:"English",tts:"en",ai:"English",adj:"английское",gen:"английский",test:"Speaking several languages gives her a clear advantage at work.",testWord:"advantage"}, tr:{flag:"🇹🇷",name:"Türkçe",tts:"tr",ai:"Turkish",adj:"турецкое",gen:"турецкий",test:"Birkaç dil bilmek ona işte büyük avantaj sağlıyor.",testWord:"avantaj"}, ar:{flag:"🇸🇦",name:"العربية",tts:"ar",soon:true} };
+const LANGS = { en:{flag:"🇬🇧",name:"English",tts:"en",ai:"English",adj:"английское",gen:"английский",test:"Speaking several languages gives her a clear advantage at work.",testWord:"advantage"}, tr:{flag:"🇹🇷",name:"Türkçe",tts:"tr",ai:"Turkish",adj:"турецкое",gen:"турецкий",test:"Birkaç dil bilmek ona işte büyük avantaj sağlıyor.",testWord:"avantaj"}, ar:{flag:"🇸🇦",name:"العربية",tts:"ar",ai:"Modern Standard Arabic",adj:"арабское",gen:"арабский",test:"هَذِهِ مَدِينَةٌ كَبِيرَةٌ وَجَمِيلَةٌ.",testWord:"مَدِينَة"} };
 function langName(k){ return k==="ar" ? `<span class="lname-ar" lang="ar">${LANGS[k].name}</span>` : LANGS[k].name; }
 // Место для слов каждого языка (старые данные и данные из облака могут быть без арабского); выбран язык «в разработке» — на английский
 function normalizeLangs(s){
@@ -861,7 +884,7 @@ function speak(text, rate){
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    const v = pickVoice(S.lang); if (v){ u.voice = v; u.lang = v.lang; } else u.lang = S.lang==="en" ? "en-US" : "tr-TR";
+    const v = pickVoice(S.lang); if (v){ u.voice = v; u.lang = v.lang; } else u.lang = {en:"en-US", tr:"tr-TR", ar:"ar-SA"}[S.lang];
     u.rate = rate || S.settings.rate;
     speechSynthesis.speak(u);
   } catch(e){}
@@ -1090,7 +1113,7 @@ Otherwise: fix spelling mistakes and convert it to the dictionary (base) form: v
 8. simple: ONLY if kind = "sentence": ALL the simple everyday content words of level A1 or A2 (nouns, verbs, adjectives, adverbs) from this sentence that you left out of items (e.g. friend, make, again, mistake, weather), in dictionary form, in the order of the sentence. Never include function words (pronouns, articles, prepositions, postpositions, conjunctions, particles, question words, be / have / do / will and other auxiliary or modal verbs, intensifiers such as very / too / so; for Turkish also bu, şu, o, ve, ama, bir, için, ile, çok, değil, var, yok), names or numbers, and never repeat a word that is already in items, alone or inside a phrase. Each: headword, ru, level. At most 10. Empty array if there are none or if kind is not "sentence".
 9. exists: decide this FIRST and honestly. true if the headword is an established English word, expression, common abbreviation, slang word or proper name that you would find in a dictionary or in ordinary texts, or an ordinary combination of such words. An obvious misspelling of ONE clear word is corrected by rule 1 and exists = true. exists = false if the typed word is not established (e.g. "coverman" → caveman (пещерный человек), cameraman (оператор); "snorfle"), even if its parts look meaningful: do NOT guess or invent a meaning from its parts. Then: headword = the typed text, correction = empty string, senses = empty array, and alternatives = 2–4 real English words or expressions the learner may have meant (similar in spelling or sound, most likely first), note = short Russian translation.`;
 function promptAnalyze(text, exact, wantRu){
-  return {sys:S.lang==="tr" ? ANALYZE_RULES_TR : ANALYZE_RULES, user:`The learner typed: «${text}»${exact ? "\nEXACT HEADWORD" : ""}${wantRu ? `\nThe learner is looking for the meaning «${wantRu}»: put the sense that covers it first.` : ""}`};
+  return {sys:{tr:ANALYZE_RULES_TR, ar:ANALYZE_RULES_AR}[S.lang] || ANALYZE_RULES, user:`The learner typed: «${text}»${exact ? "\nEXACT HEADWORD" : ""}${wantRu ? `\nThe learner is looking for the meaning «${wantRu}»: put the sense that covers it first.` : ""}`};
 }
 const CARD_RULES = `Create ONE vocabulary flashcard for a Russian-speaking learner of English. The request gives the word and either ONE chosen meaning, SEVERAL chosen meanings or "all meanings".
 - If ONE meaning is given, the card covers ONLY that meaning. Everything on the card — translations, patterns, collocations, examples, synonyms, antonyms — must be about this meaning only. Never add collocations or translations that belong to other meanings of the word.
@@ -1143,9 +1166,45 @@ All Russian must be natural Russian. All Turkish must be natural, modern Turkish
 - examples: exactly 3 natural, short, clear sentences at about the word's level, each logically coherent and something a native speaker would really say. Example 1 must use collocation 1, example 2 collocation 2, example 3 collocation 3 (inflected as needed). If there are 2 patterns, the second pattern must also appear in an example: write example 3 so that it uses collocation 3 AND pattern 2, or, if that sounds unnatural, pattern 2 instead of collocation 3. Turkish in "en", natural Russian translation in "ru".
 - synonyms: 0–4 real synonyms of the chosen meaning (same part of speech) that could replace the headword in a typical sentence; never a word that is part of the headword phrase, never a merely related word; an empty array if there are none. After each, one pair of round brackets with FIRST its short Russian translation (1–3 words, of the synonym itself), then " · " and a very short Russian note (1–3 words) on its style or origin that helps choose between them, WITHOUT commas inside the brackets, e.g. for "cevap": "yanıt (ответ · чисто турецкое)"; for "dil": "lisan (язык · книжное)"; for "vazgeçmek": "bırakmak (бросить · разговорное)". If the headword itself has a common synonym pair of Arabic/Persian vs Turkish origin, always include the pair. antonyms: 0–3 direct opposites only, otherwise an empty array; each is the Turkish word followed by a short Russian translation in round brackets, e.g. "tecrübesizlik (неопытность)", "devam etmek (продолжать)".
 - family: 0–3 common words from the same root in other parts of speech (e.g. sevmek → sevgi, sevgili; bilmek → bilgi, bilgili). NOT inflected forms. For an idiom or compound verb, never list the words it consists of (for "gözden düşmek" not "göz", "düşmek"); usually an empty array, or its derived form if common ("gözden düşürmek"). Empty array rather than weak ones. Turkish in "en", Russian in "ru".`;
+// Арабский: литературный язык, всё с огласовками. Вид карточки зависит от слова, а не от уровня ученика.
+const AR_VOWELS = "Write ALL Arabic fully vowelled (every short vowel, shadda, sukun and tanwin). Headwords and single words have no changeable case ending on the last letter (مَدِينَة, not مَدِينَةٌ); verbs keep their final vowel (كَتَبَ).";
+const AR_FIELDS = ["gender", "plural", "feminine", "elative", "present", "masdar", "pastI", "root"];
+const {irregular:_irr, ...CARD_COMMON} = SCH_CARD.properties;
+const SCH_CARD_AR = OBJ({...CARD_COMMON, ...Object.fromEntries(AR_FIELDS.map(k=>[k, STR]))});
+const ANALYZE_RULES_AR = `You help a Russian-speaking learner of Arabic (Modern Standard Arabic, fusha) make vocabulary flashcards. The request gives what the learner typed, usually without diacritics. ${AR_VOWELS}
+1. If the request says "EXACT HEADWORD": the learner already chose this word; use it as the headword (only add missing diacritics); correction = empty string, alternatives = empty array; skip the rest of points 1–3.
+Otherwise: fix spelling mistakes (including missing hamza, ه for ة, ي for ى) and convert it to the dictionary form: verbs → past tense, 3rd person masculine singular (e.g. "يكتبون" → "كَتَبَ"); nouns → indefinite singular without article, attached pronouns or prefixes (e.g. "وكتابها" → "كِتَاب", "المدن" → "مَدِينَة"); adjectives → masculine singular. Keep expressions and everyday phrases whole (e.g. "عَلَى الرَّغْمِ مِنْ", "كَيْفَ حَالُكَ؟"). Do not add a preposition to a verb.
+2. correction: if the typed form is a different form of the word, a short Russian explanation of what it means, WITHOUT repeating the typed word and WITHOUT grammar terms except tense and person, e.g. for "يكتبون": "«они пишут»"; for "المدن": "«города»"; or "исправлена опечатка". Adding diacritics is NOT a correction. Empty string if nothing else changed.
+3. alternatives: unvowelled Arabic often has several readings. The headword is the most common reading; list the OTHER common readings that are different dictionary words (e.g. "علم" → "عِلْم" (знание), "عَلَم" (флаг), "عَلِمَ" (узнать), "عَلَّمَ" (обучать)): vowelled headword + short Russian note. Only readings a learner can really meet, at most 4. Otherwise an empty array.
+4. senses: group the meanings of the headword (this reading only). Similar or related meanings must be ONE group; make separate groups only for really different ideas that a learner must tell apart, including a verb whose meaning changes with its preposition (e.g. "رَغِبَ": желать (فِي) / не желать (عَنْ)). When in doubt, merge. Each group: ru (main Russian translations, 1–5 words, with the preposition in brackets if it makes the difference) and level (CEFR). If there is basically one meaning, return exactly one group. At most 5 groups, most common first.
+5. inLanguage: true if the input is Arabic, with or without diacritics, also misspelled; false only if it is clearly another language or not words at all.
+6. kind: "word" for a single word; "phrase" for a collocation, set expression or everyday formula that is learned whole, including greetings and short formulas with a verb or a question word (e.g. "كَيْفَ حَالُكَ؟", "صَبَاحُ الْخَيْرِ", "إِنْ شَاءَ اللَّهُ"); "sentence" for any other full sentence.
+7. items: ONLY if kind = "sentence": the words and expressions from this sentence most worth learning, in dictionary form, vowelled, set expressions kept whole. Each: headword, ru (short Russian translation in this sentence), level. At most 6, most useful first. Otherwise items = empty array.
+8. simple: ONLY if kind = "sentence": all other simple content words (A1–A2) of the sentence that are not in items, in dictionary form, in sentence order, without function words, names or numbers. Each: headword, ru, level. At most 10. Otherwise an empty array.
+9. exists: decide this FIRST and honestly. true if it is an established word or expression of Modern Standard Arabic, a proper name or an ordinary combination of such words. Words used only in a dialect: exists = false, and alternatives give the standard words with the same meaning. exists = false also if the typed word is not established, even if its root looks meaningful: do NOT invent a meaning from the root. Then: headword = the typed text, correction = empty string, senses = empty array, alternatives = 2–4 real words the learner may have meant, note = short Russian translation.`;
+const CARD_RULES_AR = `Create ONE vocabulary flashcard for a Russian-speaking learner of Arabic (Modern Standard Arabic, fusha; no dialect). The request gives the word and either ONE chosen meaning, SEVERAL chosen meanings or "all meanings". Field names say "en" for historical reasons — put ARABIC text there and natural Russian in "ru".
+${AR_VOWELS} In collocations and examples write the correct case endings in context; the last word of an example may keep its ending. Never use transliteration.
+The card grows with the WORD: a basic word (A1) gets a simple card with very short examples of basic words, an advanced word gets a richer one. The learner may be a beginner, so an example must never be harder than the word itself: for an A1–A2 word use only A1–A2 words.
+- If ONE meaning is given, everything on the card must be about this meaning only. If SEVERAL are given, the card covers exactly these, in the given order, separated by "; ". If "all meanings": put the common meanings into this one card. If the request lists "Other meanings", they have their own cards: keep away from them. If it lists collocations to avoid, do not use them.
+Accuracy over quantity: the learner will memorise this. If you are not sure that a form exists, leave the field empty — NEVER invent a form or build it by analogy. Never pad a list.
+Never use Arabic grammar terms or case names anywhere in the Russian (no «идафа», «мансуб», «родительный падеж»).
+- pos: in RUSSIAN, one of: глагол, существительное, прилагательное, наречие, предлог, частица, местоимение, числительное, выражение, фраза.
+- patterns: what the word requires. For a verb (or noun / adjective) used with a fixed preposition: the word + the preposition and nothing else, e.g. "بَحَثَ عَنْ" (искать что-то), "رَغِبَ فِي" (желать чего-то), "ذَهَبَ إِلَى" (пойти куда-то). Only a preposition that belongs to the verb. A preposition that merely tells where, when or with whom is NOT one: دَرَسَ فِي الْجَامِعَةِ, عَمِلَ فِي شَرِكَةٍ, سَكَنَ فِي الْمَدِينَةِ → nothing. For a verb that takes a direct object: nothing. For a particle or an expression: the construction with a real word in it, e.g. "لَمْ أَفْهَمْ" (я не понял), "لَنْ أَذْهَبَ" (я не пойду). ru: short Russian equivalent, 2–5 words. Up to 2. Empty array if nothing special is required.
+- meaning: 1–4 main Russian translations, most common first, separated by "; ". Verbs as a Russian infinitive. No rare, old or specialist meanings. For an A1–A2 word only the 1–2 basic meanings a beginner meets, and nothing else on the card about other meanings (طَالِب: студент; ученик — not «соискатель»).
+- level: CEFR level of the word. freq: integer 1–10. style: 1–2 Russian words (нейтральный, книжный, официальный…).
+- gender: nouns only: "м. р." or "ж. р." (watch feminine nouns without ة: شَمْس, أَرْض, يَد, نَفْس, أُخْت).
+- plural: nouns: the plural or, if two are equally common, two separated by " / " (really different plurals: طُلَّاب / طَلَبَة); a regular plural only as مُدَرِّسُون, never also مُدَرِّسِين; adjectives: the plural used for people. Not the plural of a different word that looks similar (for جَمِيل not جِمَال, "camels").
+- feminine: adjectives: the feminine singular. Demonstratives: the feminine (هَذَا → هَذِهِ). Phrases said differently to a woman: the whole phrase as said to a woman (e.g. "كَيْفَ حَالُكِ؟"). Otherwise empty.
+- elative: adjectives: the comparative (أَجْمَل), if it is in real use.
+- present, masdar: verbs only: 3rd person masculine singular present (يَكْتُبُ) and the verbal noun used for this meaning (كِتَابَة). pastI: ONLY for verbs whose stem changes in the past with "I" (قَالَ → قُلْتُ, نَامَ → نِمْتُ, رَدَّ → رَدَدْتُ, مَشَى → مَشَيْتُ); otherwise empty.
+- root: the root letters separated by spaces, e.g. "ب ح ث", for verbs, adjectives and nouns that have one, also when a root letter is not visible in the word (اِسْم → "س م و", أَب → "أ ب و"); empty for loanwords, particles and phrases.
+- collocations: 1–3 genuinely frequent combinations of this word with other words; no combination that is only a grammatical form. For an adjective include one with a noun. Empty array for a whole phrase or a particle that has none.
+- examples: exactly 3 short, natural, complete sentences, each useful in real life, built on the collocations where there are any, otherwise of very simple words. Let them show the word in DIFFERENT forms: for a verb different persons and tenses, one of them may be a request or "don't" (تَرَكْتُ الْكِتَابَ فِي الْبَيْتِ. / تَرَكَ أَخِي الْعَمَلَ. / لَا تَتْرُكِ الْبَابَ مَفْتُوحًا.); for a noun or adjective different simple sentences, not one sentence with a word replaced. Only for a whole everyday phrase: 1–2, the phrase in use and a typical answer to it. If the word requires a preposition, every example with the verb uses it.
+- synonyms: 0–3 and antonyms: 0–2, only direct ones at about the same level, otherwise empty arrays; each is the vowelled Arabic word followed by a short Russian translation in round brackets, without commas inside, e.g. "قَدِيم (старый)".
+- family: 0–5 common, useful words of the SAME ROOT whose meaning is clearly linked to this word, most useful first (e.g. for عِلْم: عَالِم — учёный, مُعَلِّم — учитель, تَعَلَّمَ — учиться; for تَرَكَ not تُرْك, "Turks": same letters, no link); never forms already given above (masdar, plural, feminine) and never a word from another root, however close in meaning (طَالِب does not belong to د ر س). Only words you are sure exist. Empty array rather than weak ones.`;
 // met — где слово встретилось: {text: предложение, ru: значение, которое выбрал ученик}
 function promptCard(head, sense, avoid, others, met){
-  return {sys:S.lang==="tr" ? CARD_RULES_TR : CARD_RULES, user:`Word: «${head}»
+  return {sys:{tr:CARD_RULES_TR, ar:CARD_RULES_AR}[S.lang] || CARD_RULES, user:`Word: «${head}»
 ${sense ? (sense.parts ? `SEVERAL chosen meanings: ${sense.parts.map(x=>`«${x}»`).join("; ")}` : `ONE meaning: «${sense.ru}»${sense.level ? ` (level about ${sense.level})` : ""}`) : "All meanings"}${others?.length ? `\nOther meanings: ${others.map(x=>`«${x}»`).join("; ")}` : ""}${avoid?.length ? `\nCollocations to avoid: ${avoid.join("; ")}` : ""}${met?.text ? `\nThe learner met the word in this sentence: «${met.text}»${met.ru ? `, where it means «${met.ru}»` : ""}. ${sense ? "Use it only to understand the chosen meaning." : "The card MUST cover the meaning the word has in this sentence: put its translation first and use this meaning in collocation 1 and example 1. Its other common meanings come after it."} Do not copy the sentence into the card.` : ""}`};
 }
 function promptExample(c, i, mode){
@@ -1163,6 +1222,7 @@ Return en (the sentence in ${LANGS[S.lang].ai}), ru (natural Russian translation
 // «reluctant to admit» при «reluctant to do something», «decision on the budget» при «decision about/on something».
 // Устойчивые выражения со словом в середине («pay attention to», «take advantage of») — не повтор.
 function overlapColl(card){
+  if (S.lang==="ar") return []; // «بَحَثَ عَنْ عَمَلٍ» при «بَحَثَ عَنْ» — то, что нужно
   const toks = s => s.toLowerCase().replace(/someone's|somebody's|one's|someone|somebody|something|doing|\bdo\b|\bsb\b|\bsth\b|[\/(),.]/g, " ").split(/\s+/).filter(Boolean);
   const hw = toks(card.word), head = " " + hw.join(" ") + " ";
   const preps = new Set((card.pat||[]).flatMap(p=>toks(p[0])).filter(x=>!hw.includes(x)));
@@ -1178,7 +1238,7 @@ const collKey = t => t.toLowerCase().replace(/[^\p{L}\s]/gu, " ").replace(/\b(th
 const sharedColl = (card, taken) => { const t = new Set(taken.map(collKey)); return card.coll.map(c=>c[0]).filter(x=>t.has(collKey(x))); };
 // others — остальные значения слова, taken — сочетания с других его карточек
 async function aiCard(head, sense, {others=[], taken=[], met=null} = {}){
-  const make = async avoid => buildCard(head, await gemini(promptCard(head, sense, avoid, others, met), SCH_CARD), sense);
+  const make = async avoid => buildCard(head, await gemini(promptCard(head, sense, avoid, others, met), S.lang==="ar" ? SCH_CARD_AR : SCH_CARD), sense);
   const bad = c => [...new Set([...overlapColl(c), ...sharedColl(c, taken)])];
   let card = await make(taken);
   const dup = bad(card);
@@ -1186,8 +1246,11 @@ async function aiCard(head, sense, {others=[], taken=[], met=null} = {}){
     try { const again = await make([...new Set([...taken, ...dup])]);
       if (again.coll.length && again.ex.length && bad(again).length < dup.length) card = again; } catch(e){}
   }
+  if (card.ar) card.ar.chk = await arCheck(card);
   return card;
 }
+// Без сочетаний карточка неполная; у арабских фраз и частиц их может не быть
+const incomplete = c => !c.ex.length || !c.meaning || (!c.coll.length && S.lang!=="ar");
 function buildCard(head, r, sense){
   const pairs = a => (a||[]).filter(x => x && x.en).map(x => [x.en, x.ru||""]);
   const lvl = LEVELS.includes(r.level) ? r.level : "B1";
@@ -1195,14 +1258,15 @@ function buildCard(head, r, sense){
     freq:Math.max(1, Math.min(10, Math.round(+r.freq||5))), style:r.style||"нейтральный",
     irr: r.irregular?.has && r.irregular.forms ? {label:r.irregular.label||"Особая форма", forms:r.irregular.forms, say:!!r.irregular.speak} : null,
     coll:pairs(r.collocations).slice(0,3), ex:pairs(r.examples).slice(0,3).map(p=>[p[0], p[1], lvl]),
-    syn:(r.synonyms||[]).slice(0,4), ant:(r.antonyms||[]).slice(0,3), fam:pairs(r.family).slice(0,4) };
+    syn:(r.synonyms||[]).slice(0,4), ant:(r.antonyms||[]).slice(0,3), fam:pairs(r.family).slice(0,4), ...(S.lang==="ar" ? arCard(r, head, pairs(r.family)) : {}) };
 }
 
 /* ---------- Помощники ---------- */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const spk = t => `<button class="spk" data-say="${esc(t)}" aria-label="Озвучить">${SPK}</button>`;
-const say = t => `<span class="say" data-say="${esc(t)}">${esc(t)}</span>`;
+const arAttr = () => S.lang==="ar" ? ' lang="ar" dir="rtl"' : ""; // арабский текст внутри русского: справа налево, свой шрифт
+const say = t => `<span class="say"${arAttr()} data-say="${esc(t)}">${esc(t)}</span>`;
 const L = () => S.langs[S.lang];
 const words = () => Object.values(L().words);
 // catId: "all", одна категория или список категорий (выбор галочками на экране «Учить»)
@@ -1326,31 +1390,156 @@ function renderCard(w, editable){
   const words = (arr) => arr.map(x => say(x)).join(", ");
   // синоним с пометкой: «yanıt (чисто турецкое · официальнее)» → слово и пометка отдельно
   const synSplit = x => { const m = String(x).match(/^(.+?)\s*\((.+)\)$/); return m ? [m[1], m[2]] : [String(x), ""]; };
-  let h = `<div class="card">
-    <div class="w-top"><div class="w-head"><span class="w-word">${esc(c.word)}</span> ${spk(c.word)} <span class="w-pos">${esc(c.pos)}</span></div>${editable ? `<span class="headbtns">${busy ? `<span class="spin exspin" title="ИИ обновляет карточку"></span>` : `<button class="iconbtn editbtn" data-act="cardrefresh" aria-label="Обновить карточку" title="Обновить карточку">${REFRESH}</button>`}<button class="iconbtn editbtn" data-act="editcard" ${busy?"disabled":""} aria-label="Редактировать" title="Редактировать"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></span>` : ""}</div>
+  const btns = editable ? `<span class="headbtns">${busy ? `<span class="spin exspin" title="ИИ обновляет карточку"></span>` : `<button class="iconbtn editbtn" data-act="cardrefresh" aria-label="Обновить карточку" title="Обновить карточку">${REFRESH}</button>`}<button class="iconbtn editbtn" data-act="editcard" ${busy?"disabled":""} aria-label="Редактировать" title="Редактировать"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></span>` : "";
+  let h = `<div class="card">${c.ar ? arHead(c, true, btns) : `
+    <div class="w-top"><div class="w-head"><span class="w-word">${esc(c.word)}</span> ${spk(c.word)} <span class="w-pos">${esc(c.pos)}</span></div>${btns}</div>
     ${(c.pat||[]).length ? `<div class="pat"><span class="small muted">Употребляется:</span>${c.pat.map(p=>`<div>${say(p[0])} <span class="muted">— ${esc(p[1])}</span></div>`).join("")}</div>` : ""}
-    <p style="margin:10px 0 0">${esc(c.meaning)}</p>
+    <p style="margin:10px 0 0">${esc(c.meaning)}</p>`}
     ${w.seenAs ? `<p class="small muted" style="margin:4px 0 0">Встретилось как: ${say(w.seenAs)}</p>` : ""}
     ${w.seenIn ? `<p class="small muted" style="margin:4px 0 0">Встретилось в: <i>${say(w.seenIn)}</i></p>` : ""}
-    <div class="meta"><span class="chip">Уровень: ${esc(c.level)}</span><span class="chip">Частотность: ${c.freq}/10</span><span class="chip">Стиль: ${esc(c.style)}</span></div>`;
+    <div class="meta"><span class="chip">Уровень: ${esc(c.level)}</span>${c.ar ? "" : `<span class="chip">Частотность: ${c.freq}/10</span>`}${c.ar && /^нейтр/i.test(c.style) ? "" : `<span class="chip">Стиль: ${esc(c.style)}</span>`}</div>`;
   if (c.irr) h += `<div class="irr"><b>${esc(c.irr.label)}:</b> ${c.irr.say ? `<span class="say" data-say="${esc(c.irr.forms.replace(/—/g,","))}">${esc(c.irr.forms)}</span>` : esc(c.irr.forms)}</div>`;
-  h += `<h3>Сочетания</h3><ul class="plain">${list(c.coll)}</ul>`;
+  if (c.coll.length) h += `<h3>Сочетания</h3><ul class="plain">${list(c.coll)}</ul>`;
   h += `<h3>Примеры (${esc(c.level)})</h3>`;
   c.ex.forEach((e,i) => {
     const busy = V.exBusy && V.exBusy.wid===w.id && V.exBusy.i===i, msg = V.exMsg && V.exMsg.wid===w.id && V.exMsg.i===i ? V.exMsg.msg : "";
-    h += `<div class="ex"><div class="exrow"><div class="extext">${say(e[0])}</div>
-      ${busy ? `<span class="spin exspin" title="ИИ пишет новый пример"></span>`
+    h += `<div class="ex"><div class="exrow"><div class="extext">${say(e[0])}${c.ar && e[1] ? `<div class="muted" id="tr${w.id}-${i}" hidden>${esc(e[1])}</div>` : ""}</div>
+      ${c.ar ? (e[1] ? `<button class="exref extr" data-reveal="${w.id}-${i}" title="Перевод" aria-label="Перевод" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>` : "")
+        : busy ? `<span class="spin exspin" title="ИИ пишет новый пример"></span>`
         : `<button class="exref" data-exm="replace" data-exi="${i}" data-exw="${w.id}" aria-label="Другой пример" title="Другой пример" ${V.exBusy||V.ref?.busy?"disabled":""}>${REFRESH}</button>`}</div>
       ${msg ? `<div class="small" style="color:var(--bad);margin-top:6px">${esc(msg)}</div>` : ""}</div>`;
   });
   // Синонимы и антонимы оформлены одинаково: если у синонимов есть пометки — оба блоком (по одному в строке), иначе оба строкой
-  const asBlock = [...c.syn, ...c.ant].some(x=>synSplit(x)[1]);
+  const asBlock = !!c.ar || [...c.syn, ...c.ant].some(x=>synSplit(x)[1]);
   const block = (title, arr) => `<h3>${title}</h3><ul class="plain">${arr.map(synSplit).map(x=>`<li>${say(x[0])}${x[1] ? ` <span class="muted">— ${esc(x[1])}</span>` : ""}</li>`).join("")}</ul>`;
   if (c.syn.length) h += asBlock ? block("Синонимы", c.syn) : `<p style="margin:14px 0 4px"><span class="muted">Синонимы:</span> ${words(c.syn)}</p>`;
   if (c.ant.length) h += asBlock ? block("Антонимы", c.ant) : `<p style="margin:4px 0"><span class="muted">Антонимы:</span> ${words(c.ant)}</p>`;
-  if ((c.fam||[]).length) h += `<h3>Семья слов</h3><ul class="plain">${list(c.fam)}</ul>`;
+  if (c.ar){
+    const fam = c.fam||[];
+    if (c.ar.root || fam.length) h += `<h3>${c.ar.root ? "Корень" : "Родственные слова"}</h3>${c.ar.root ? `<div class="arroot"><bdi lang="ar">${esc(c.ar.root)}</bdi></div>` : ""}<ul class="plain">${list(fam)}</ul>`;
+    h += arChk(c);
+  } else if ((c.fam||[]).length) h += `<h3>Семья слов</h3><ul class="plain">${list(c.fam)}</ul>`;
   if (w.id) h += `<p class="small muted" style="margin:10px 0 0">Категории: ${w.cats.map(id=>esc(catName(id))).join(", ")} · ${statusChip(w)}</p>`;
   return h + `</div>`;
+}
+
+/* ---------- Арабский ---------- */
+// c.ar = {gender, forms:[[название, форма]], masdar, root, chk:{s:"ok"} | {s:"diff"|"none", t}}
+const arStrip = s => String(s||"").normalize("NFC").replace(/[\u0610-\u061A\u064B-\u065F\u0670\u0640]/g, ""); // без огласовок
+// Для поиска: ещё и без хамзы, ى = ي, ة = ه — как набирают на обычной клавиатуре
+const arBare = s => arStrip(s).replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[؟!.،]/g, "").trim();
+const arVowelled = s => /[\u064B-\u0650\u0652]/.test(s);
+// Одно и то же чтение при разной подробности огласовок: сукун, гласная перед долгой и изменяемое окончание не важны
+function arKey(s){
+  return String(s||"").normalize("NFC").replace(/[\u0640\u0652؟!.،]/g, "").replace(/ٱ/g, "ا").replace(/\u064E?\u0670/g, "\u064E").trim()
+    .replace(/[\u064B-\u064D\u064F](\u0651?)(?=\s|$)/g, "$1").replace(/(^|\s)ا[\u064E-\u0650]/g, "$1ا")
+    .replace(/\u064E(\u0651?)(?=[اىة])/g, "$1").replace(/\u0650(\u0651?)(?=ي(?![\u064B-\u0651]))/g, "$1").replace(/\u064F(\u0651?)(?=و(?![\u064B-\u0651]))/g, "$1");
+}
+// Слово набрано без огласовок — подходит любое чтение; с огласовками — только то же самое
+function sameWord(a, b){
+  if (S.lang!=="ar") return low(a)===low(b);
+  return arVowelled(a||"") && arVowelled(b||"") ? arKey(a)===arKey(b) : arBare(a)===arBare(b);
+}
+// Формы зависят от части речи: глагол, прилагательное, фраза или существительное. Самого слова среди них нет: оно в заголовке
+function arData(r, head){
+  const g = k => String(r[k]||"").trim(), pos = g("pos").toLowerCase();
+  const pl = g("plural").split(/\s*\/\s*/), many = (pl.some(x=>/ون$/.test(arStrip(x))) ? pl.filter(x=>!/ين$/.test(arStrip(x))) : pl).join(" / "); // ـون и ـين — одно и то же множественное
+  const forms = pos.includes("глагол") ? [["настоящее", g("present")], ["я (прош.)", g("pastI")]]
+    : pos.includes("прилаг") ? [["она", g("feminine")], ["много", many], ["более", g("elative")]]
+    : pos.includes("местоим") ? [["она", g("feminine")]]
+    : /фраз|выраж/.test(pos) ? [["женщине", g("feminine")]]
+    : pos.includes("существ") ? [["много", many]] : [];
+  return {gender:/^[мж]/.test(g("gender")) ? g("gender") : "", forms:forms.filter(x=>x[1]), masdar:g("masdar"), root:g("root"),
+    chk:null};
+}
+// Однокоренные: без повторов форм и только с буквами корня (و ي и хамза в словах меняются, удвоенная буква пишется один раз)
+function arCard(r, head, fam){
+  const ar = arData(r, head), used = new Set([head, ar.masdar, ...ar.forms.flatMap(x=>x[1].split(/\s*\/\s*/))].filter(Boolean).map(arKey));
+  const root = arStrip(ar.root).replace(/[^\u0621-\u064A]|[اويىأإآءؤئ]/g, "").replace(/(.)\1/g, "$1");
+  const same = x => { let i = 0; for (const ch of arStrip(x)) if (ch===root[i]) i++; return i===root.length; };
+  return {ar, fam:fam.filter(x=>{ const k = arKey(x[0]); return same(x[0]) && !used.has(k) && used.add(k); }).slice(0,5)};
+}
+const arForms = c => [...c.ar.forms, ...(c.ar.masdar ? [["масдар", c.ar.masdar]] : [])];
+// «بَحَثَ عَنْ»: слово и его предлог — одно целое, поэтому они в заголовке. Только предлог: «شُكْرًا لَكَ» — уже пример
+const AR_PREP = new Set(["في", "من", "إلى", "على", "عن", "مع", "ب", "ل"]);
+const arWithPrep = (c, p) => { const rest = p?.[0]?.startsWith(c.word + " ") ? p[0].slice(c.word.length+1).trim() : ""; return AR_PREP.has(arStrip(rest)); };
+const arTitle = c => arWithPrep(c, c.pat?.[0]) ? c.pat[0][0] : c.word;
+const wordSay = c => c.ar ? arTitle(c) : c.word;
+const arText = t => esc(t).replace(/[\u0600-\u06FF]+(?:[ /،]+[\u0600-\u06FF]+)*/g, m=>`<bdi lang="ar">${m}</bdi>`);
+function arHead(c, full, btns=""){
+  const pat = (c.pat||[]).slice(arWithPrep(c, c.pat?.[0]) ? 1 : 0), tiles = full ? arForms(c) : c.ar.forms;
+  return `${btns}<div class="arhead${arStrip(arTitle(c)).length > 8 ? " long" : ""}"><div class="w-word" lang="ar" dir="rtl">${esc(arTitle(c))}</div>
+    <div class="arsub"><span class="w-pos">${esc([c.pos, c.ar.gender].filter(Boolean).join(", "))}</span> ${spk(arTitle(c))}</div>
+    <p style="margin:8px 0 0">${esc(c.meaning)}</p></div>
+    ${pat.length ? `<div class="pat"><span class="small muted">Употребляется:</span><ul class="plain">${pat.map(p=>arLi(p[0], p[1])).join("")}</ul></div>` : ""}
+    ${tiles.length ? `<div class="arforms${tiles.length > 3 ? " four" : ""}" dir="rtl">${tiles.map(x=>`<div>${say(x[1])}<span class="small muted">${esc(x[0])}</span></div>`).join("")}</div>` : ""}`;
+}
+const arLi = (ar, ru) => `<li>${say(ar)} <span class="muted">— ${esc(ru||"")}</span></li>`;
+// Сверка с Викисловарём: совпало — молчим. В короткой карточке — только расхождение
+function arChk(c, short){
+  const k = c.ar.chk; if (!k || k.s==="ok" || (short && k.s!=="diff")) return "";
+  return `<p class="small" style="margin:12px 0 0;color:var(--${k.s==="diff" ? "warn" : "muted"})">${k.s==="diff" ? "! " : ""}${arText(k.t)}</p>`;
+}
+// Вопрос при повторении. «Убирать потом»: после трёх «Помню» — без огласовок, если слово не спутать с другим из словаря
+function arFront(w, s, twin){
+  const c = w.card, t = arTitle(c), bare = S.settings.harakat==="fade" && w.stage >= 3 && s.vow !== s.i && !words().some(x=>x.id!==w.id && arBare(x.card.word)===arBare(c.word));
+  return `<div class="w-word" lang="ar" dir="rtl">${esc(bare ? arStrip(t) : t)}</div>${twin && c.ex?.[0]?.[0] ? `<div class="muted" lang="ar" dir="rtl" style="margin-top:10px">${esc(c.ex[0][0])}</div>` : ""}
+    <div style="margin-top:12px">${spk(t)}</div>${bare ? `<button class="reveal" data-act="vowels" style="margin-top:14px">Показать огласовки</button>` : ""}`;
+}
+function arSave(c, v){
+  const rows = parsePairs(v("e-forms")).filter(x=>x[1]), masdar = rows.find(x=>low(x[0])==="масдар")?.[1] || "";
+  Object.assign(c.ar, {forms:rows.filter(x=>low(x[0])!=="масдар"), masdar, root:v("e-root"), chk:null}); // исправлено вручную — прежняя сверка не действует
+}
+/* Сверка форм с английским Викисловарём: отправляется только само слово */
+async function arWiki(word){
+  const u = new URL("https://en.wiktionary.org/w/api.php");
+  u.search = new URLSearchParams({action:"parse", format:"json", formatversion:"2", prop:"text", redirects:"1", origin:"*", page:arStrip(word).replace(/[؟!.،]/g, "").trim()});
+  const ctl = new AbortController(), tm = setTimeout(()=>ctl.abort(), 8000);
+  try { const j = await (await fetch(u, {signal:ctl.signal})).json(); return j.parse ? arEntries(j.parse.text) : []; }
+  finally { clearTimeout(tm); }
+}
+function arEntries(html){
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  return [...doc.querySelectorAll(".headword-line")].map(el=>{
+    const heads = [...el.querySelectorAll('strong.headword[lang="ar"]')].map(x=>x.textContent.trim()), forms = {}; let label = "";
+    el.querySelectorAll('i, b[lang="ar"]').forEach(x=>{ const t = x.textContent.trim(); if (x.tagName==="B"){ if (label) (forms[label] ||= []).push(t); } else if (t!=="or") label = t; });
+    return {heads, forms, gender:el.querySelector(".gender")?.textContent || ""};
+  }).filter(x=>x.heads.length);
+}
+function arCompare(c, all){
+  if (!all.length) return {s:"none", t:"Не сверено: в Викисловаре этого слова нет"};
+  const verb = c.pos.includes("глагол"), uniq = a => [...new Set(a)];
+  const list = all.filter(x=>verb === !!x.forms["non-past"] && x.heads.some(h=>arKey(h)===arKey(c.word)));
+  if (!list.length){
+    const heads = uniq(all.filter(x=>verb === !!x.forms["non-past"]).flatMap(x=>x.heads)).slice(0,3);
+    return heads.length ? {s:"diff", t:`Проверьте огласовки: в Викисловаре ${heads.join(" / ")}`} : {s:"none", t:"Не сверено: в Викисловаре нет такой части речи"};
+  }
+  const bad = [], miss = [], of = re => uniq(list.flatMap(x=>Object.entries(x.forms).filter(([k])=>re.test(k)).flatMap(([,v])=>v)));
+  const test = (name, mine, re) => { if (!mine) return; const wiki = of(re), keys = wiki.map(arKey);
+    if (!wiki.length) miss.push(name); else if (!mine.split(/[/،,]/).every(x=>keys.includes(arKey(x)))) bad.push(`${name} — ${wiki.slice(0,3).join(" / ")}`); };
+  const form = k => c.ar.forms.find(x=>x[0]===k)?.[1];
+  if (verb){ test("настоящее", form("настоящее"), /^non-past$/); test("масдар", c.ar.masdar, /^verbal noun$/); }
+  else { test("множественное", form("много"), /plural$/); test("женский род", form("она"), /^feminine$/); test("сравнение", form("более"), /^elative$/);
+    const g = list.map(x=>x.gender).join(" "); if (c.ar.gender && /[mf]/.test(g) && !g.includes(c.ar.gender[0]==="ж" ? "f" : "m")) bad.push(`род — ${g.includes("f") ? "женский" : "мужской"}`); }
+  if (bad.length) return {s:"diff", t:`В Викисловаре иначе: ${bad.join("; ")}`};
+  return miss.length ? {s:"none", t:`Не сверено, нет в Викисловаре: ${miss.join(", ")}`} : {s:"ok"};
+}
+// Однокоренное, которого с такими огласовками нет в Викисловаре, не показываем: ИИ мог его придумать. Нет связи — остаётся
+async function arFamCheck(c){
+  const real = await Promise.all(c.fam.map(x=>arWiki(x[0]).then(all=>all.some(y=>y.heads.some(h=>arKey(h)===arKey(x[0])))).catch(()=>true)));
+  c.fam = c.fam.filter((x,i)=>real[i]);
+}
+async function arCheck(c){
+  const fam = arFamCheck(c);
+  try { const all = await arWiki(c.word); await fam; return arCompare(c, all); } catch(e){ return {s:"none", t:"Не сверено: нет связи с Викисловарём"}; }
+}
+// Карточки из чата: сверяем после показа, по две сразу. Карточку успели сохранить — сверка всё равно доходит до конца
+async function arCheckAll(chat){
+  const todo = chat.items.filter(x=>x.card?.ar && !x.card.ar.chk);
+  const next = async () => { for (let x; x = todo.shift();){ x.card.ar.chk = await arCheck(x.card);
+    if (V.adding?.chat===chat){ chatSave(); render(); }
+    else if (words().some(w=>w.card===x.card)){ save(); if (!V.adding && !V.editCard && !document.activeElement?.matches?.("input,textarea")) render(); } } };
+  await Promise.all([next(), next()]);
 }
 
 /* ---------- Экраны ---------- */
@@ -1538,8 +1727,8 @@ function addFormInner(){
 // Строчные буквы по правилам изучаемого языка: в турецком I → ı, İ → i
 const low = s => String(s||"").toLocaleLowerCase(S.lang);
 // Для поиска ı и i — одно и то же: слово найдётся и без турецкой клавиатуры
-const lowFind = s => S.lang==="tr" ? low(s).replace(/ı/g, "i") : low(s);
-function existingFor(head){ const k = low(head); return words().filter(w=>low(w.card.word)===k); }
+const lowFind = s => S.lang==="tr" ? low(s).replace(/ı/g, "i") : S.lang==="ar" ? arBare(low(s)) : low(s);
+function existingFor(head){ return words().filter(w=>sameWord(w.card.word, head)); }
 // Карточка, которая уже есть на это значение: сначала по сверке ИИ (s.has), иначе по точному тексту
 // parts — значения, объединённые в одной карточке; sense — они же одной строкой
 const sensesOf = c => c.parts || (c.sense ? [c.sense] : []);
@@ -1584,6 +1773,7 @@ function chatOpen(){
     } else { c.step = "words"; c.rows = chatRows([...c.rows, ...typed]); }
   }
   if (!c.rows.length) c.rows = [""];
+  if (S.lang==="ar") arCheckAll(c); // окно закрыли во время сверки — досверяем
   if (ok && L().cats.some(c=>c.id===s.cat)) a.cat = s.cat;
   chatSave(); render();
 }
@@ -1598,7 +1788,7 @@ function chatRequest(items){
   const one = x => {
     if (/[.!?…]$/.test(x.word) && !x.sense) return `### Request ${x.n}\nSentence: «${x.word}»`;
     const ex = existingFor(x.word); return `### Request ${x.n}\n` + promptCard(x.word, x.sense ? {ru:x.sense} : null, ex.flatMap(w=>(w.card.coll||[]).map(c=>c[0])), [], x.sentence ? {text:x.sentence} : null).user; };
-  const eg = {en:" (e.g. went → go)", tr:" (e.g. geldim → gelmek)"}[S.lang] || "";
+  const eg = {en:" (e.g. went → go)", tr:" (e.g. geldim → gelmek)", ar:" and fully vowelled (e.g. أَكْتُبُ → كَتَبَ); if the request gives a Russian word, its most common Arabic equivalent"}[S.lang] || "";
   return `${promptCard("", null).sys.replace("Create ONE vocabulary flashcard", "Create vocabulary flashcards")}
 
 ---
@@ -1616,7 +1806,8 @@ Answer ONLY with a JSON array inside one code block, nothing else. Use straight 
   "level": "A1|A2|B1|B2|C1|C2",
   "freq": 1-10,
   "style": "",
-  "irregular": {"has": false, "label": "", "forms": "", "speak": false},
+${S.lang==="ar" ? `  "gender": "", "plural": "", "feminine": "", "elative": "", "present": "", "masdar": "", "pastI": "",
+  "root": "",` : `  "irregular": {"has": false, "label": "", "forms": "", "speak": false},`}
   "collocations": [{"en": "", "ru": ""}, {"en": "", "ru": ""}, {"en": "", "ru": ""}],
   "examples": [{"en": "", "ru": ""}, {"en": "", "ru": ""}, {"en": "", "ru": ""}],
   "synonyms": [""],
@@ -1661,7 +1852,7 @@ function chatClean(r){
   const s = chatStr, arr = x => Array.isArray(x) ? x : typeof x==="string" ? x.split(/[,;](?![^(]*\))/) : [], pairs = x => (Array.isArray(x) ? x : []).map(p=>({en:s(p?.en), ru:s(p?.ru)})).filter(p=>p.en), ir = r.irregular;
   const list = x => arr(x).map(w=>w?.en ? s(w.en) + (w.ru ? ` (${s(w.ru)})` : "") : s(w)).filter(Boolean);
   return {pos:s(r.pos), patterns:pairs(r.patterns), meaning:Array.isArray(r.meaning) ? r.meaning.map(s).filter(Boolean).join("; ") : s(r.meaning), level:(s(r.level).toUpperCase().match(/[ABC][12]/)||[""])[0], freq:parseFloat(r.freq), style:s(r.style), irregular:{has:ir?.has===true, label:s(ir?.label), forms:s(ir?.forms), speak:ir?.speak===true},
-    collocations:pairs(r.collocations), examples:pairs(r.examples), synonyms:list(r.synonyms), antonyms:list(r.antonyms), family:pairs(r.family)};
+    collocations:pairs(r.collocations), examples:pairs(r.examples), synonyms:list(r.synonyms), antonyms:list(r.antonyms), family:pairs(r.family), ...(S.lang==="ar" ? {...Object.fromEntries(AR_FIELDS.map(k=>[k, s(r[k])]))} : {})};
 }
 // Слово из ответа в том виде, в каком оно хранится: «to harvest», «a harvest», «Harvest (noun)» → harvest
 function chatHead(r, items){
@@ -1679,11 +1870,11 @@ function chatRead(){
   const c = V.adding.chat, found = chatObjects(c.text), free = new Set(c.items.filter(x=>!x.card));
   if (!found.length){ c.msg = c.text.trim() ? "Здесь нет карточек в нужном виде. Скопируйте ответ чата целиком или попросите чат ответить строго по запросу." : "Поле пустое: вставьте в него ответ чата."; return render(); }
   let n = 0; const groups = new Map(); // одна строка может дать несколько карточек: предложение или слова через запятую
-  const all = [...c.items], parts = x => x.word.split(/[,;]/).map(s=>low(s.trim())).filter(Boolean);
-  const wordOf = r => chatHead(r, c.items), other = (r, x) => wordOf(r) && low(wordOf(r))!==low(x.word);
+  const all = [...c.items], parts = x => x.word.split(/[,;،؛]/).map(s=>low(s.trim())).filter(Boolean);
+  const wordOf = r => chatHead(r, c.items), other = (r, x) => wordOf(r) && !sameWord(wordOf(r), x.word);
   for (const r of found){
-    const word = wordOf(r), left = [...free], same = left.filter(x=>low(x.word)===low(word)), open = [...left, ...groups.keys()];
-    const inList = word && open.find(x=>parts(x).length>1 && parts(x).includes(low(word))), src = inList || open.find(x=>x.n===+r.n);
+    const word = wordOf(r), left = [...free], same = left.filter(x=>sameWord(x.word, word)), open = [...left, ...groups.keys()];
+    const inList = word && open.find(x=>parts(x).length>1 && parts(x).some(y=>sameWord(y, word))), src = inList || open.find(x=>x.n===+r.n);
     const fromSent = src && !inList && other(r, src) && src.word.split(/\s+/).length>2 && (r.sentence===true || /[.!?…]$/.test(src.word) || found.filter(y=>+y.n===src.n && other(y, src)).length>1);
     let x;
     if (inList || fromSent){
@@ -1691,7 +1882,7 @@ function chatRead(){
       if ((fromSent && list.length >= 3) || list.some(y=>low(y.word)===low(word))) continue;
       x = {n:Math.max(...all.map(y=>y.n)) + 1, word, sense:"", from:src.word, ...(fromSent ? {sentence:src.word} : {})}; all.push(x); list.push(x); n++;
     } else { x = same.find(x=>x.n===+r.n) || same[0] || left.find(x=>x.n===+r.n); if (!x) continue; free.delete(x); n++; }
-    const q = chatClean(r), miss = [!q.meaning && "значения", !q.collocations.length && "сочетаний", !q.examples.length && "примеров"].filter(Boolean);
+    const q = chatClean(r), miss = [!q.meaning && "значения", !q.collocations.length && S.lang!=="ar" && "сочетаний", !q.examples.length && "примеров"].filter(Boolean);
     x.miss = miss.length ? "Не хватает: " + miss.join(", ") : "";
     if (!miss.length){ x.card = buildCard(word || x.word, q, x.sense ? {ru:x.sense} : null); x.on = x.sense ? !chatTwin(x) : !existingFor(x.card.word).length; }
   }
@@ -1702,7 +1893,7 @@ function chatRead(){
   c.items.forEach(x=>{ if (x.card && (!best.has(key(x)) || (x.sentence && !best.get(key(x)).sentence))) best.set(key(x), x); });
   c.items = c.items.filter(x=>!x.card || best.get(key(x))===x);
   c.items.forEach(x=>{ if (!x.card && !x.miss) x.miss = "Нет в ответе"; });
-  c.msg = ""; c.text = ""; c.open = null; c.step = "check"; chatSave(); render();
+  c.msg = ""; c.text = ""; c.open = null; c.step = "check"; chatSave(); render(); if (S.lang==="ar") arCheckAll(c);
 }
 async function chatCopy(items, note = ""){
   const c = V.adding.chat, text = chatRequest(items); let ok = false;
@@ -1718,7 +1909,7 @@ async function chatPaste(){
 }
 function chatForm(catSel){
   const c = V.adding.chat, msg = c.msg ? `<div class="notice warn">${esc(c.msg)}</div>` : "";
-  if (c.step==="words") return `<div class="card"><b>Через чат с ИИ</b><div class="small muted" style="margin:4px 0 6px">Нужное значение укажите в скобках: ${S.lang==="tr" ? "çıkmak (выходить)" : "bring up (воспитывать)"}.</div>
+  if (c.step==="words") return `<div class="card"><b>Через чат с ИИ</b><div class="small muted" style="margin:4px 0 6px">Нужное значение укажите в скобках: ${{tr:"çıkmak (выходить)", ar:`<bdi lang="ar">علم</bdi> (знание)`}[S.lang] || "bring up (воспитывать)"}.</div>
     ${c.rows.map((v,i)=>`<div class="brow"><span class="bnum">${i+1}.</span><input class="full" aria-label="Слово ${i+1}" data-chrow="${i}" value="${esc(v)}" autocapitalize="off" autocomplete="off" spellcheck="false" enterkeyhint="next"><button class="bdel" data-act="chatdel" data-i="${i}" aria-label="${c.rows.length>1 ? "Убрать" : "Очистить"}">×</button></div>`).join("")}
     ${c.rows.length<CHAT_MAX ? `<button class="moreword" data-act="chatadd" aria-label="Ещё слово"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>` : ""}
     ${catSel}${msg}<div class="row rate" style="margin-top:12px"><button class="btn sec" data-act="chatcancel">Отмена</button><button class="btn" data-act="chatcopy" style="flex:1.7">Скопировать запрос</button></div></div>`;
@@ -1731,7 +1922,7 @@ function chatForm(catSel){
   return `<div class="card"><b>Готово ${good.length} из ${c.items.length}</b>
     ${good.map(x=>{ const twin = chatTwin(x), ex = existingFor(x.card.word).length, w = x.card.word;
       const open = c.open===x.n, sub = s => `<span class="chatsub">${s}</span>`;
-      return `<div class="chatitem"><div class="mean ${twin?"dis":""}"><input type="checkbox" data-chpick="${x.n}" aria-label="${esc(w)}" ${x.on&&!twin?"checked":""} ${twin?"disabled":""}><button class="chatrow" data-act="chatopen" data-n="${x.n}" aria-expanded="${c.open===x.n}"><span><b>${esc(w)}</b> <span class="muted small">${esc(x.card.level)}${ex?" · уже есть":""}</span>${open ? "" : (low(w)!==low(x.word) ? sub(`Вы ввели: ${esc(x.word)}`) : "") + (x.sentence ? sub(`Из предложения: <i>${esc(x.sentence)}</i>`) : "") + sub(esc(x.card.meaning))}</span><span class="muted">${open?"▴":"▾"}</span></button></div>${open ? `<div class="chatprev">${renderCard({id:"", card:x.card, cats:[V.adding.cat], status:"new", stage:0, seenIn:x.sentence}, false)}</div>` : ""}</div>`; }).join("")}
+      return `<div class="chatitem"><div class="mean ${twin?"dis":""}"><input type="checkbox" data-chpick="${x.n}" aria-label="${esc(w)}" ${x.on&&!twin?"checked":""} ${twin?"disabled":""}><button class="chatrow" data-act="chatopen" data-n="${x.n}" aria-expanded="${c.open===x.n}"><span><b>${esc(w)}</b> <span class="muted small">${esc(x.card.level)}${ex?" · уже есть":""}</span>${open ? "" : (!sameWord(w, x.word) ? sub(`Вы ввели: ${esc(x.word)}`) : "") + (x.sentence ? sub(`Из предложения: <i>${esc(x.sentence)}</i>`) : "") + sub(esc(x.card.meaning))}</span><span class="muted">${open?"▴":"▾"}</span></button></div>${open ? `<div class="chatprev">${renderCard({id:"", card:x.card, cats:[V.adding.cat], status:"new", stage:0, seenIn:x.sentence}, false)}</div>` : ""}</div>`; }).join("")}
     ${bad.map(x=>`<div class="mean" style="cursor:default"><span style="color:var(--warn);width:20px;text-align:center;flex:none">!</span><span><b>${esc(x.word)}</b>${x.sense ? ` <span class="muted small">(${esc(x.sense)})</span>` : ""}<span class="chatsub">${esc(x.miss)}</span></span></div>`).join("")}
     ${bad.length ? `<button class="linebtn" data-act="chatbad" style="margin-top:8px">Скопировать запрос для ${bad.length===1 ? "этого слова" : `этих слов (${bad.length})`}</button>` : ""}
     ${catSel}${msg}<div class="row rate" style="margin-top:12px"><button class="btn sec" data-act="chatcancel">Отмена</button><button class="btn" data-act="chatsave" ${on?"":"disabled"}>Сохранить${on>1?` (${on})`:""}</button></div></div>`;
@@ -1845,12 +2036,12 @@ function editForm(w){
     ${f("e-word","Слово",c.word)}${f("e-pos","Часть речи",c.pos)}
     ${f("e-pat","Употребляется",pairLines(c.pat),2)}
     ${f("e-meaning","Значение",c.meaning,3)}
-    ${f("e-irr","Неправильные формы",c.irr?c.irr.forms:"")}
+    ${c.ar ? f("e-forms","Формы (название — слово)",arForms(c).map(x=>x[0]+" — "+x[1]).join("\n"),3) + f("e-root","Корень",c.ar.root) : f("e-irr","Неправильные формы",c.irr?c.irr.forms:"")}
     ${f("e-coll","Сочетания",pairLines(c.coll),3)}
-    ${f("e-ex","Примеры",(c.ex||[]).map(e=>e[0]).join("\n"),4)}
+    ${f("e-ex","Примеры",c.ar ? pairLines(c.ex) : (c.ex||[]).map(e=>e[0]).join("\n"),c.ar ? 6 : 4)}
     ${f("e-syn","Синонимы (через запятую)",(c.syn||[]).join(", "))}
     ${f("e-ant","Антонимы (через запятую)",(c.ant||[]).join(", "))}
-    ${f("e-fam","Семья слов",pairLines(c.fam),3)}
+    ${f("e-fam",c.ar ? "Слова того же корня" : "Семья слов",pairLines(c.fam),3)}
     <label class="set small">Категории</label>${L().cats.map(ct=>`<label class="mean"><input type="checkbox" data-wcat="${ct.id}" ${w.cats.includes(ct.id)?"checked":""}>${catIcon(ct, "sm")}<span>${esc(ct.name)}</span></label>`).join("")}
     <div class="row rate" style="margin-top:14px"><button class="btn sec" data-act="editcancel">Отмена</button><button class="btn" data-act="editsave">Сохранить</button></div></div>`;
 }
@@ -1864,9 +2055,10 @@ function saveEdit(id){
   c.pat = parsePairs(v("e-pat")); c.coll = parsePairs(v("e-coll")); c.fam = parsePairs(v("e-fam"));
   const old = c.ex || [];
   c.ex = v("e-ex").split("\n").map(s=>s.trim()).filter(Boolean).map((s,i)=>[s, old[i]?.[0]===s ? old[i][1] : "", old[i]?.[2] || c.level]);
+  if (c.ar) c.ex = parsePairs(v("e-ex")).map((p,i)=>[...p, old[i]?.[2] || c.level]); // в арабском правится и перевод примера
   const byComma = t => t.split(/,(?![^(]*\))/).map(s=>s.trim()).filter(Boolean); // запятые внутри скобок (в переводе) не делят
   c.syn = byComma(v("e-syn")); c.ant = byComma(v("e-ant"));
-  const irr = v("e-irr"); c.irr = irr ? {label:c.irr?.label || "Особая форма", forms:irr, say:c.irr ? c.irr.say : true} : null;
+  if (c.ar) arSave(c, v); else { const irr = v("e-irr"); c.irr = irr ? {label:c.irr?.label || "Особая форма", forms:irr, say:c.irr ? c.irr.say : true} : null; }
   save(); V.editCard = null; render();
 }
 // «Обновить карточку»: ИИ делает карточку заново по нынешним правилам; прогресс, категории и «Встретилось в» не меняются.
@@ -1885,7 +2077,7 @@ async function refreshCard(wid){
   try {
     const twins = old.sense ? existingFor(old.word).filter(x=>x.id!==wid) : []; // другие карточки этого слова
     const card = await aiCard(old.word, old.sense ? {ru:old.sense, level:old.level, parts:old.parts} : null, {others:twins.flatMap(x=>sensesOf(x.card)), taken:twins.flatMap(x=>(x.card.coll||[]).map(c=>c[0])), met:w.seenIn ? {text:w.seenIn} : null});
-    if (!card.coll.length || !card.ex.length || !card.meaning) throw new Error("ИИ вернул неполную карточку. Попробуйте ещё раз.");
+    if (incomplete(card)) throw new Error("ИИ вернул неполную карточку. Попробуйте ещё раз.");
     const now = S.langs[lang].words[wid]; // пока ИИ думал, слово могли удалить или данные могли прийти из облака
     if (!now){ V.ref = null; return render(); }
     now.card = card; now.key = null; V.ref = {wid, old}; save(); render();
@@ -1910,11 +2102,11 @@ function cardBlock(w, s){
   const c = w.card;
   if (s.expanded) return renderCard(w) + `<button class="btn" data-act="practice" data-wid="${w.id}">Практика</button>
     <button class="btn sec" data-act="collapse" style="margin:10px 0 12px">Свернуть ▴</button>`;
-  return `<div class="card">
+  return `<div class="card">${c.ar ? arHead(c) + arChk(c, true) : `
     <div class="w-head"><span class="w-word">${esc(c.word)}</span> ${spk(c.word)} <span class="w-pos">${esc(c.pos)}</span></div>
     ${(c.pat||[]).length ? `<div class="pat"><span class="small muted">Употребляется:</span>${c.pat.map(p=>`<div>${say(p[0])} <span class="muted">— ${esc(p[1])}</span></div>`).join("")}</div>` : ""}
     <p style="margin:10px 0 0">${esc(c.meaning)}</p>
-    ${c.irr ? `<div class="irr"><b>${esc(c.irr.label)}:</b> ${esc(c.irr.forms)}</div>` : ""}
+    ${c.irr ? `<div class="irr"><b>${esc(c.irr.label)}:</b> ${esc(c.irr.forms)}</div>` : ""}`}
   </div><button class="btn sec" data-act="expand" style="margin-bottom:12px">Развернуть карточку ▾</button>`;
 }
 function viewSession(){
@@ -1927,9 +2119,9 @@ function viewSession(){
   }
   if (!s.shown){
     // у слова несколько карточек на разные значения — английский пример подсказывает, какое вспоминать (без перевода)
-    const twin = w.card.sense && words().some(x=>x.id!==w.id && x.card.sense && low(x.card.word)===low(w.card.word));
+    const twin = w.card.sense && words().some(x=>x.id!==w.id && x.card.sense && sameWord(x.card.word, w.card.word));
     const front = S.settings.front==="en"
-      ? `<div class="w-word">${esc(w.card.word)}</div>${(w.card.pat||[]).length ? `<div class="muted" style="margin-top:6px">${w.card.pat.map(p=>esc(p[0])).join(" · ")}</div>` : ""}${twin && w.card.ex?.[0]?.[0] ? `<div class="muted small" style="margin-top:10px;font-style:italic">${esc(w.card.ex[0][0])}</div>` : ""}<div style="margin-top:12px">${spk(w.card.word)}</div>`
+      ? w.card.ar ? arFront(w, s, twin) : `<div class="w-word">${esc(w.card.word)}</div>${(w.card.pat||[]).length ? `<div class="muted" style="margin-top:6px">${w.card.pat.map(p=>esc(p[0])).join(" · ")}</div>` : ""}${twin && w.card.ex?.[0]?.[0] ? `<div class="muted small" style="margin-top:10px;font-style:italic">${esc(w.card.ex[0][0])}</div>` : ""}<div style="margin-top:12px">${spk(w.card.word)}</div>`
       : `<div style="font-size:22px;font-weight:600">${esc(w.card.meaning)}</div><div class="muted small" style="margin-top:8px">${esc(w.card.pos)}</div>`;
     h += pos + `<div class="card front">${front}</div><button class="btn" data-act="show">Показать</button>`;
     return h;
@@ -2108,7 +2300,7 @@ async function restoreBackup(raw, undo=false){
 
   const next = normalizeLangs(b.data);
   // Не переносим привязку к чужому аккаунту, ключи или настройки устройства из файла.
-  for (const k of [...AI_KEYS,...LOCAL_ONLY,"voice_tr"]){
+  for (const k of [...AI_KEYS,...LOCAL_ONLY,"voice_tr","voice_ar"]){
     delete next.settings[k];
     if (S.settings[k]!==undefined) next.settings[k]=S.settings[k];
   }
@@ -2199,7 +2391,7 @@ function alertMsg(m, ok){ V.exMsg = null; V.toast = m; V.toastOk = !!ok; render(
 /* ---------- Практика: свои предложения со словом — сколько угодно, без этапов ---------- */
 // Каждое предложение проверяет ИИ; в карточке ничего не сохраняется — список только на этот раз.
 const SCH_CHECK = OBJ({wordUsedCorrectly:BOOL, otherMistakes:BOOL, corrected:STR, commentRu:STR, natural:STR, naturalRu:STR});
-const normAns = s => String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[.,!?;:"«»()]/g, " ").replace(/\s+/g, " ").trim();
+const normAns = s => (S.lang==="ar" ? arStrip(s) : String(s)).toLowerCase().replace(/[’‘`]/g, "'").replace(/[.,!?;:"«»()،؛؟]/g, " ").replace(/\s+/g, " ").trim();
 // Автоозвучка — только если включена в настройках; кнопки озвучки работают всегда
 function autoSpeak(text){ if (S.settings.autoSpeak) speak(text); }
 const resBox = (ok, title, body="") => `<div class="res ${ok?"ok":"bad"}"><div class="res-h">${title}</div>${body}</div>`;
@@ -2214,7 +2406,7 @@ function viewPractice(){
   const c = w.card, coll = c.coll || [], pat = c.pat || [];
   let h = header("",{back:true}) + `<div class="progress">Практика</div>`;
   h += `<div class="card front tcard"><div class="muted small">Придумайте предложение со словом или словосочетанием</div>
-    <div class="task">${pat.length ? pat.map(x=>esc(x[0])).join("<br>") : esc(c.word)} ${spk(c.word)}</div><div class="muted small">${esc(c.meaning.split(";").slice(0,2).join(";"))}</div>
+    <div class="task">${pat.length ? pat.map(x=>esc(x[0])).join("<br>") : esc(c.word)} ${spk(wordSay(c))}</div><div class="muted small">${esc(c.meaning.split(";").slice(0,2).join(";"))}</div>
     ${coll.length ? `<div class="tcoll"><div class="muted small" style="margin:0 0 4px">Сочетания</div>${coll.map(x=>`<div>${say(x[0])} <span class="muted">— ${esc(x[1])}</span></div>`).join("")}</div>` : ""}</div>`;
   h += `<textarea class="full" id="tin" rows="3" autocapitalize="sentences" spellcheck="false" ${t.busy?"disabled":""}>${esc(t.text||"")}</textarea>`;
   if (t.hint && c.ex?.length){ const ex = c.ex[(t.hint-1) % c.ex.length][0]; h += `<div class="notice"><span class="muted">Пример:</span> ${say(ex)}</div>`; }
@@ -2244,7 +2436,7 @@ Sentence: «${val}»
 - corrected: the corrected, natural version of the whole sentence, keeping its meaning (the same sentence if there are no mistakes).
 - commentRu: a very short explanation in Russian (1–2 sentences) of what is wrong; empty string if nothing is wrong.
 - natural: ONLY if a native speaker would clearly say this more naturally (even when the sentence is already correct), give the more natural version, keeping the learner's meaning and keeping «${c.word}» in it. Do not change it just for a personal style preference, and never only for contractions (he is → he's), punctuation or one tiny word. If the corrected sentence already sounds natural, empty string.
-- naturalRu: if natural is not empty, a very short explanation in Russian (1 sentence) of why it sounds more natural; otherwise empty string.`, SCH_CHECK);
+- naturalRu: if natural is not empty, a very short explanation in Russian (1 sentence) of why it sounds more natural; otherwise empty string.${S.lang==="ar" ? "\nMissing diacritics, hamza on alif (ا for أ / إ) and final punctuation are NOT mistakes. " + AR_VOWELS : ""}`, SCH_CHECK);
     if (V.screen!==t) return;
     t.busy = false;
     if (r.wordUsedCorrectly){
@@ -2280,6 +2472,9 @@ function viewSettings(){
     ${seg("last", [30,60,90,180].map(d=>[String(d), String(d)]), String(S.settings.lastDays||60))}
     <div class="set">При повторении сначала показывать</div>
     ${seg("front", [["en",LANGS[S.lang].adj[0].toUpperCase()+LANGS[S.lang].adj.slice(1)+" слово"],["ru","Русское значение"]], S.settings.front||"en")}
+    ${S.lang==="ar" ? `<div class="set">Огласовки в вопросе</div>
+    ${seg("harakat", [["always","Всегда"],["fade","Убирать потом"]], S.settings.harakat||"always")}
+    <div class="segnote">${S.settings.harakat==="fade" ? "После трёх «Помню» слово показывается без огласовок" : "Слово всегда показывается с огласовками"}</div>` : ""}
   </div>
   <div class="card">
     <label class="switch" for="s-auto" style="margin-top:0"><span>Озвучивать автоматически<br><span class="small muted" style="font-weight:400">Слово звучит само при показе карточки и после верного ответа. Если выключено — только по нажатию.</span></span><input type="checkbox" id="s-auto" ${S.settings.autoSpeak?"checked":""}></label>
@@ -2302,7 +2497,7 @@ function viewSettings(){
     <button class="btn" style="margin-top:10px" data-act="checkkey" ${V.keyMsg?.busy?"disabled":""}>Проверить ключ</button>
     ${V.keyMsg ? `<div class="notice ${V.keyMsg.busy?"":V.keyMsg.ok?"ok":"warn"}">${esc(V.keyMsg.text)}</div>` : ""}</div>`}
   <div class="card"><b>Резервная копия</b>
-    <p class="small muted" style="margin:6px 0 10px">Файл со всеми словами, категориями и прогрессом (обоих языков). Ключ ИИ в файл не попадает.</p>
+    <p class="small muted" style="margin:6px 0 10px">Файл со всеми словами, категориями и прогрессом (всех языков). Ключ ИИ в файл не попадает.</p>
     <div class="row rate"><button class="btn sec" data-act="export">Скачать копию</button><button class="btn sec" data-act="import">Загрузить копию</button></div>
     <input type="file" id="importfile" accept=".json,application/json" hidden>
     ${hasUndo() ? `<button class="btn sec" style="margin-top:10px" data-act="undoimport">Вернуть данные до восстановления</button>` : ""}
@@ -2336,7 +2531,7 @@ function render(){
   // значок «нет сети» — в шапке рядом с флажком языка (см. flagHtml)
   if (saveFailed) h = `<div class="notice warn" role="alert" style="margin-top:calc(12px + env(safe-area-inset-top))"><b>Не удалось сохранить на этом устройстве.</b> Не закрывайте HEYDI: скачайте копию и освободите место.<button class="btn sec" style="margin-top:10px" data-act="export">Скачать копию</button></div>` + h;
   if (V.toast) h += `<div class="toast ${V.toastOk?"ok":""}">${esc(V.toast)}</div>`;
-  document.getElementById("app").innerHTML = h;
+  const app = document.getElementById("app"); app.classList.toggle("ar-ui", S.lang==="ar"); app.innerHTML = h;
   renderTabs();
   const f = document.getElementById("newword") || document.getElementById("newcat");
   if (f && !f.dataset.done){ f.focus(); f.setSelectionRange?.(f.value.length, f.value.length); }
@@ -2466,7 +2661,7 @@ async function moreOptions(){
     ? `A Russian-speaking learner of ${ai} chooses what to learn from this sentence: «${sent}»
 Already shown to the learner:
 ${shown}
-The learner did not find what they need. List OTHER words and expressions that really occur in this sentence: single words, collocations, set phrases, phrasal or compound verbs, of any level. Dictionary form (verbs in the infinitive without "to", nouns in the singular without suffixes). No function words, names or numbers; nothing that is already shown, not even in another form. Each: headword, ru (short Russian translation in this sentence), level (CEFR). At most 5, most useful first. Empty array if nothing is left.`
+The learner did not find what they need. List OTHER words and expressions that really occur in this sentence: single words, collocations, set phrases, phrasal or compound verbs, of any level. Dictionary form (verbs in the infinitive without "to", nouns in the singular without suffixes). No function words, names or numbers; nothing that is already shown, not even in another form. Each: headword, ru (short Russian translation in this sentence), level (CEFR). At most 5, most useful first. Empty array if nothing is left.${S.lang==="ar" ? " " + AR_VOWELS : ""}`
     : `${ai} word «${r.headword}». A Russian-speaking learner was shown these meanings:
 ${shown}
 The learner did not find the meaning they need. List OTHER real meanings of this word that are in use in modern ${ai}, including less frequent, informal and figurative ones. A meaning counts as other only if its idea differs from every shown one: no rewordings, no narrower or wider variants of a shown meaning, no invented or archaic meanings. Each: headword (the same word), ru (main Russian translations, 1–5 words), level (CEFR). At most 3, most common first. Empty array if there are no others.`;
@@ -2500,7 +2695,7 @@ async function findWords(mode, text, more){
 List the real ${ai} words or expressions that native speakers actually use for it, the most common and natural first. Dictionary form.${a.typed ? ` The learner first typed «${a.typed}», so if a fitting word looks or sounds similar, put it first.` : ""}`
     : `A Russian-speaking learner of ${ai} typed «${text}», which is not a real word. List real ${ai} words or expressions they may have meant: similar in spelling or sound, most likely first. Dictionary form.`)
     + `${shown}
-Each: headword, ru (short Russian translation that shows how this option differs from the others), level (CEFR). At most 4; only options that really fit, never invented words, no spelling variants of the same word. ru: at most 8 words. Empty array if there are none.`;
+Each: headword, ru (short Russian translation that shows how this option differs from the others), level (CEFR). At most 4; only options that really fit, never invented words, no spelling variants of the same word. ru: at most 8 words. Empty array if there are none.${S.lang==="ar" ? " " + AR_VOWELS : ""}`;
   try {
     const f = await gemini(prompt, SCH_MORE, true);
     if (V.adding!==a) return;
@@ -2558,7 +2753,7 @@ async function makeSentenceCards(){
       a.busy = todo.length>1 ? `ИИ создаёт карточку ${n+1} из ${todo.length}…` : "ИИ создаёт карточку…"; render();
       const card = await aiCard(it.headword, null, {met:{text:a.sentence, ru:it.ru}});
       if (V.adding!==a) return;
-      if (!card.coll.length || !card.ex.length || !card.meaning) throw new Error("ИИ вернул неполную карточку. Попробуйте ещё раз.");
+      if (incomplete(card)) throw new Error("ИИ вернул неполную карточку. Попробуйте ещё раз.");
       const id = uid();
       L().words[id] = { id, key:null, card, cats:[a.cat], status:"new", stage:0, due:0, note:"", added:Date.now()+n, started:0, seenAs:"", seenIn:a.sentence };
       ids.push(id); a.picked.delete(todo[n]); save();
@@ -2590,7 +2785,7 @@ async function makeCards(){
   a.busy = senses.length > 1 ? `ИИ создаёт карточки (${senses.length})…` : "ИИ создаёт карточку…"; a.msg = ""; render();
   // карточки одного слова знают об остальных его значениях и не повторяют сочетания уже готовых карточек
   const ready = existingFor(r.headword).flatMap(w=>(w.card.coll||[]).map(c=>c[0]));
-  const one = async (s, taken=ready) => { const c = await aiCard(r.headword, s, s ? {others:r.senses.map(x=>x.ru).filter(x=>!(s.parts||[s.ru]).includes(x)), taken} : {}); if (!c.coll.length || !c.ex.length || !c.meaning) throw new Error("ИИ вернул неполную карточку. Попробуйте ещё раз."); return c; };
+  const one = async (s, taken=ready) => { const c = await aiCard(r.headword, s, s ? {others:r.senses.map(x=>x.ru).filter(x=>!(s.parts||[s.ru]).includes(x)), taken} : {}); if (incomplete(c)) throw new Error("ИИ вернул неполную карточку. Попробуйте ещё раз."); return c; };
   // Claude и ChatGPT — одновременно (столько же времени, сколько одна карточка); бесплатный Gemini — по очереди, чтобы не упереться в лимит
   let results;
   if (isClaude() || isOpenAI()) results = await Promise.allSettled(senses.map(s=>one(s)));
@@ -2693,13 +2888,14 @@ document.addEventListener("click", e => {
   if (t.dataset.cat){ V.adding=null; return go({type:"cat", id:t.dataset.cat}); }
   if (t.dataset.word) return go({type:"word", id:t.dataset.word, from:V.screen});
   if (t.dataset.rate) return rate(+t.dataset.rate);
-  if (t.dataset.reveal !== undefined){ const el=document.getElementById("tr"+t.dataset.reveal); el.hidden=false; t.remove(); return; }
+  if (t.dataset.reveal !== undefined){ const el=document.getElementById("tr"+t.dataset.reveal); el.hidden=!el.hidden; t.setAttribute("aria-expanded", !el.hidden); return; }
   if (t.dataset.seg){ // кнопки выбора в «Меню»
     const v = t.dataset.segval, st = S.settings;
     if (t.dataset.seg==="merge"){ if (V.adding) V.adding.merge = v==="one"; return render(); } // выбор значений: отдельные карточки или одна
     if (t.dataset.seg==="mode") st.mode = v;
     if (t.dataset.seg==="last") st.lastDays = +v;
     if (t.dataset.seg==="front") st.front = v;
+    if (t.dataset.seg==="harakat") st.harakat = v;
     if (t.dataset.seg==="prov"){ st.aiProvider = v; preloadClaude(); }
     save(); return render(); }
   if (t.dataset.draft){ V.draftOpen = V.draftOpen===t.dataset.draft ? null : t.dataset.draft; V.draftEdit = null; return render(); }
@@ -2741,7 +2937,8 @@ document.addEventListener("click", e => {
   if (a==="pcheck") return practiceCheck();
   if (a==="expand"){ V.screen.expanded = true; return render(); }
   if (a==="collapse"){ V.screen.expanded = false; render(); window.scrollTo(0,0); return; }
-  if (a==="show"){ V.screen.shown=true; window.scrollTo(0,0); render(); const w=L().words[V.screen.queue[V.screen.i]]; if (S.settings.front==="ru") autoSpeak(w.card.word); return; }
+  if (a==="vowels"){ V.screen.vow = V.screen.i; return render(); }
+  if (a==="show"){ V.screen.shown=true; window.scrollTo(0,0); render(); const w=L().words[V.screen.queue[V.screen.i]]; if (S.settings.front==="ru") autoSpeak(wordSay(w.card)); return; }
   if (a==="learnword"||a==="skipword"){
     const s=V.screen, w=L().words[s.queue[s.i]];
     // «Учить» — первое повторение через 30 минут, слово идёт в дневную норму новых слов
